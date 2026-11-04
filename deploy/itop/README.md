@@ -1,14 +1,14 @@
 # iTop on the Bhaddru VM (ITSM Phase 1, step 1)
 
-`install.sh` installs [iTop](https://www.combodo.com/itop) (open-source ITSM/CMDB, 3.2 LTS) on the existing
+`install.sh` installs [iTop](https://www.combodo.com/itop) (open-source ITSM/CMDB) on the existing
 Google Cloud e2-micro VM (Ubuntu, ~1 GB RAM + 2 GB swap), next to Caddy and the Bhaddru agent. No VM resize, so cost stays $0.
 
 iTop is served on **127.0.0.1:8090 only**. It is not public; reach it through an SSH tunnel.
 
 ## What the script does
-- Installs PHP-FPM (distro default; iTop 3.2 supports PHP 7.4–8.3) with the needed extensions, and MariaDB.
+- Installs PHP-FPM (distro default; check the [iTop requirements](https://www.itophub.io/wiki/page?id=latest:install:requirements) match the PHP version) with the needed extensions, and MariaDB.
 - Tunes MariaDB and PHP-FPM for low memory (below).
-- Downloads iTop from the official GitHub release and verifies its SHA-256 (pinned in the script).
+- Downloads the latest stable iTop release from the official [GitHub releases](https://github.com/Combodo/iTop/releases) and verifies it against the SHA-256 digest GitHub publishes for that file. Pin a release with `ITOP_TAG=<tag>`, or pass your own `ITOP_URL` and `ITOP_SHA256` (for example from [SourceForge](https://sourceforge.net/projects/itop/files/)). With no digest available the script stops unless you set `ITOP_ALLOW_UNVERIFIED=1`.
 - Installs to `/var/www/itop`; creates DB `itop` and user `itop` with a random password in `/etc/itsm/env` (root, mode 600). The password is printed once at the end of the first run.
 - Writes `/etc/caddy/conf.d/itsm.caddy`. `/etc/caddy/Caddyfile` is never overwritten; `import /etc/caddy/conf.d/*.caddy` is appended only if missing, then `caddy validate` runs before reload (on failure the Caddyfile is restored).
 - Installs a nightly systemd timer (`itsm-backup.timer`, ~03:30) writing DB dump + `conf/` to `/var/backups/itsm/`, keeping 7 days.

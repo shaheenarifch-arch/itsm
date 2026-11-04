@@ -5,11 +5,14 @@
 set -euo pipefail
 
 # ---- Settings (override via environment) -----------------------------------
-# iTop 3.2.x is the current LTS line (supports PHP 7.4 - 8.3).
-ITOP_VERSION="${ITOP_VERSION:-3.2.3-3}"
-ITOP_URL="${ITOP_URL:-https://github.com/Combodo/iTop/releases/download/3.2.3-3/iTop-3.2.3-3-21709.zip}"
-# SHA-256 as published by GitHub for the asset above. Set ITOP_SHA256 when overriding ITOP_URL.
-ITOP_SHA256="${ITOP_SHA256:-b233df9d821315ef8f369017f91dc1a26312bcb6fc13cf8f797a2ba1c32b65c2}"
+# By default the script installs the latest stable iTop release from GitHub
+# (Combodo/iTop) and verifies the zip against the SHA-256 digest GitHub
+# publishes for that release asset. Pin a release with ITOP_TAG=<tag>, or
+# give ITOP_URL + ITOP_SHA256 yourself (e.g. a SourceForge mirror).
+ITOP_TAG="${ITOP_TAG:-}"
+ITOP_URL="${ITOP_URL:-}"
+ITOP_SHA256="${ITOP_SHA256:-}"
+ITOP_VERSION="${ITOP_VERSION:-}"
 ITOP_DIR="${ITOP_DIR:-/var/www/itop}"
 ITOP_PORT="${ITOP_PORT:-8090}"
 DB_NAME="${DB_NAME:-itop}"
@@ -150,11 +153,42 @@ SQL
 
 # ---- iTop files -------------------------------------------------------------
 MARKER="${ITOP_DIR}/.itsm-version"
-if [ -f "$MARKER" ] && [ "$(cat "$MARKER")" = "$ITOP_VERSION" ]; then
-  log "iTop ${ITOP_VERSION} already installed in ${ITOP_DIR}; skipping download"
+resolve_release() {
+  # Fills ITOP_URL, ITOP_SHA256 and ITOP_VERSION from the GitHub release API.
+  local api json
+  if [ -n "$ITOP_TAG" ]; then
+    api="https://api.github.com/repos/Combodo/iTop/releases/tags/${ITOP_TAG}"
+  else
+    api="https://api.github.com/repos/Combodo/iTop/releases/latest"
+  fi
+  json="$(curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' "$api")" \
+    || die "could not read iTop release info from $api"
+  # php-cli is installed above; use it to parse the JSON (no jq needed).
+  local out
+  # shellcheck disable=SC2016  # PHP code: the $vars belong to PHP
+  out="$(printf '%s' "$json" | php -r '
+    $r = json_decode(stream_get_contents(STDIN), true);
+    foreach (($r["assets"] ?? []) as $a) {
+      if (preg_match("/^iTop-.*\\.zip$/", $a["name"])) {
+        $d = $a["digest"] ?? "";
+        echo $r["tag_name"], "\n", $a["browser_download_url"], "\n", preg_replace("/^sha256:/", "", $d), "\n";
+        exit(0);
+      }
+    }
+    exit(1);')" || die "no iTop-*.zip asset found in the release at $api"
+  ITOP_VERSION="$(printf '%s\n' "$out" | sed -n 1p)"
+  ITOP_URL="$(printf '%s\n' "$out" | sed -n 2p)"
+  ITOP_SHA256="$(printf '%s\n' "$out" | sed -n 3p)"
+}
+if [ -f "$MARKER" ]; then
+  log "iTop $(cat "$MARKER") already installed in ${ITOP_DIR}; skipping download (upgrades are manual, see README)"
 elif [ -f "${ITOP_DIR}/conf/production/config-itop.php" ]; then
   log "iTop is already configured in ${ITOP_DIR}; not touching it (upgrades are manual, see README)"
 else
+  if [ -z "$ITOP_URL" ]; then
+    resolve_release
+  fi
+  [ -n "$ITOP_VERSION" ] || ITOP_VERSION="custom"
   log "Downloading iTop ${ITOP_VERSION}"
   WORK="$(mktemp -d)"
   trap 'rm -rf "$WORK"' EXIT
@@ -164,8 +198,10 @@ else
     echo "${ITOP_SHA256}  $WORK/dl/itop.zip" | sha256sum -c - >/dev/null \
       || die "checksum mismatch for downloaded iTop archive"
     echo "Checksum OK"
+  elif [ "${ITOP_ALLOW_UNVERIFIED:-0}" = "1" ]; then
+    echo "WARNING: no SHA-256 available; archive not verified (ITOP_ALLOW_UNVERIFIED=1)" >&2
   else
-    echo "WARNING: no ITOP_SHA256 set; archive not verified" >&2
+    die "no SHA-256 published for ${ITOP_URL}; set ITOP_SHA256, or ITOP_ALLOW_UNVERIFIED=1 to skip the check"
   fi
   unzip -q "$WORK/dl/itop.zip" -d "$WORK/x"
   [ -d "$WORK/x/web" ] || die "unexpected archive layout (no web/ directory)"
@@ -257,7 +293,7 @@ HOSTNAME_NOW="$(hostname)"
 cat <<EOM
 
 ============================================================
-iTop ${ITOP_VERSION} files are installed. Setup wizard not run yet.
+iTop $(cat "$MARKER" 2>/dev/null || echo "") files are installed. Setup wizard not run yet.
 
 1) From Google Cloud Shell, open an SSH tunnel:
      gcloud compute ssh ${HOSTNAME_NOW} --zone <ZONE> -- -L ${ITOP_PORT}:127.0.0.1:${ITOP_PORT}
