@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "ref": "C-000001",
+    "title": "Upgrade core switch firmware",
+    "description": "Patch core switches to the vendor-recommended release.",
+    "status": "planned",
+    "category": "network",
+    "type": "RoutineChange",
+    "requestor": {
+      "id": 2,
+      "name": "Bob Nguyen"
+    },
+    "manager": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "createdAt": "2026-10-20T18:00:00Z",
+    "updatedAt": "2026-10-20T19:00:00Z",
+    "startAt": "2026-10-21T18:00:00Z",
+    "endAt": "2026-10-21T20:00:00Z"
+  },
+  {
+    "id": 2,
+    "ref": "C-000002",
+    "title": "Migrate file share to new storage",
+    "description": "Move departmental shares to the new NAS.",
+    "status": "approved",
+    "category": "hardware",
+    "type": "NormalChange",
+    "requestor": {
+      "id": 2,
+      "name": "Bob Nguyen"
+    },
+    "manager": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "createdAt": "2026-10-21T04:00:00Z",
+    "updatedAt": "2026-10-21T05:00:00Z",
+    "startAt": "2026-10-22T04:00:00Z",
+    "endAt": "2026-10-22T10:00:00Z"
+  },
+  {
+    "id": 3,
+    "ref": "C-000003",
+    "title": "Emergency patch for VPN gateway",
+    "description": "Apply security fix to VPN gateway.",
+    "status": "implemented",
+    "category": "network",
+    "type": "EmergencyChange",
+    "requestor": {
+      "id": 2,
+      "name": "Bob Nguyen"
+    },
+    "manager": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "createdAt": "2026-10-21T14:00:00Z",
+    "updatedAt": "2026-10-21T15:00:00Z",
+    "startAt": "2026-10-22T14:00:00Z",
+    "endAt": "2026-10-22T15:00:00Z"
+  },
+  {
+    "id": 4,
+    "ref": "C-000004",
+    "title": "Rotate ERP database credentials",
+    "description": "Scheduled rotation of service credentials.",
+    "status": "new",
+    "category": "software",
+    "type": "RoutineChange",
+    "requestor": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "manager": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "createdAt": "2026-10-22T00:00:00Z",
+    "updatedAt": "2026-10-22T01:00:00Z",
+    "startAt": "2026-10-23T00:00:00Z",
+    "endAt": "2026-10-23T01:00:00Z"
+  },
+  {
+    "id": 5,
+    "ref": "C-000005",
+    "title": "Decommission legacy print server",
+    "description": "Retire the old print server after migration.",
+    "status": "closed",
+    "category": "hardware",
+    "type": "NormalChange",
+    "requestor": {
+      "id": 1,
+      "name": "Alice Morgan"
+    },
+    "manager": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "createdAt": "2026-10-20T13:00:00Z",
+    "updatedAt": "2026-10-20T14:00:00Z",
+    "startAt": "2026-10-21T13:00:00Z",
+    "endAt": "2026-10-21T16:00:00Z"
+  }
+]

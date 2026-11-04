@@ -1,0 +1,124 @@
+# ITSM API
+
+A small Node.js 22 service between the custom ITSM UI (and later the Bhaddru builder chat) and iTop.
+It owns login, hides iTop's REST details behind clean JSON, and lets us swap engines or add tenants later.
+No npm dependencies: built-in `node:http`, `fetch` and `node:test`.
+
+- Contract: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). The UI is built against this file.
+- Runs next to iTop on the Bhaddru VM, `127.0.0.1:8091`, behind Caddy at `https://itsm-api.getservices.ai`.
+- Memory: about 59 MB RSS idle on Node 22 (Node itself is about 44 MB of that). The systemd unit caps the heap and sets `MemoryMax=200M`.
+
+## Quick start (mock mode, no iTop)
+
+```bash
+cd server
+npm run start:mock          # = ITSM_MOCK=1 ITSM_COOKIE_SECURE=0 node src/index.js on :8091
+curl -i -c jar -H 'Content-Type: application/json' \
+  -d '{"login":"alice","password":"demo"}' http://127.0.0.1:8091/api/auth/login
+curl -b jar 'http://127.0.0.1:8091/api/incidents?status=new&limit=5'
+```
+
+Mock mode serves the sample data in `mock/*.json` from memory (changes reset on restart).
+Logins: `alice` (Service Desk Agent), `bob`, `carol` (Administrator), `dave`, `erin` (Portal user); password is
+`demo` (override with `ITSM_MOCK_PASSWORD`). **Never enable mock mode in production.**
+
+```bash
+npm test                    # node:test: auth, mapping, every endpoint (mock), fake-iTop login
+```
+
+## Configuration
+
+Read from `/etc/itsm/env` (override the path with `ITSM_ENV_FILE`), then overridden by real environment variables.
+Format: `KEY=value` lines. The file holds secrets: keep it `root:itsm-api 0640`; it is never committed.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ITSM_ITOP_URL` | `http://127.0.0.1:8090/webservices/rest.php` | iTop REST endpoint |
+| `ITSM_ITOP_USER` / `ITSM_ITOP_PASSWORD` | required | iTop service account (see below) |
+| `ITSM_SESSION_SECRET` | required, 32+ chars | Signs the session cookie. `openssl rand -base64 48` |
+| `ITSM_ALLOWED_ORIGINS` | `https://itsm.getservices.ai` | Comma-separated UI origins allowed by CORS (with credentials) |
+| `ITSM_MOCK` | off | `1` = mock data, no iTop |
+| `ITSM_HOST` / `ITSM_PORT` | `127.0.0.1` / `8091` | Listen address |
+| `ITSM_COOKIE_SECURE` | `1` | Set `0` only for plain-http local dev |
+| `ITSM_TRUST_PROXY` | `0` (installer sets `1`) | Use the last `X-Forwarded-For` hop as client IP (needed behind Caddy for rate limiting and logs) |
+| `ITSM_SESSION_TTL_HOURS` | `8` | Session lifetime |
+| `ITSM_LOGIN_MAX_ATTEMPTS` | `5` | Failed logins per IP+login per window (per IP: 4x) |
+| `ITSM_LOGIN_WINDOW_SECONDS` | `900` | Rate-limit window |
+| `ITSM_LOG_DIR` | `/var/log/itsm-api` | Where `auth.jsonl` is written |
+
+### iTop service account
+
+Create a user in iTop (Admin tools > Users) with its own strong password, with profiles:
+
+- **REST Services User** (allows `/webservices/rest.php`), and
+- **Administrator** for now. The service needs to read `User`/profiles (for `/api/me` roles and `core/check_credentials`) and read/write Incident, UserRequest, Person, Team, FunctionalCI, Change. Tighten later once the needed rights are confirmed on the installed iTop version.
+
+The service account acts on behalf of every user; the logged-in user's login is recorded in the iTop change history comment of each write, and as the author of comments in this API's output.
+
+## Auth
+
+- `POST /api/auth/login` `{login, password}`: checks iTop's `core/check_credentials`, reads the user's profiles, and sets the `itsm_session` cookie: `HttpOnly; Secure; SameSite=Lax`. The cookie is `id.HMAC`; sessions live server-side in memory (restart = everyone logs in again).
+- `POST /api/auth/logout`, `GET /api/me` (`login, name, email, roles`).
+- Rate limit: after `ITSM_LOGIN_MAX_ATTEMPTS` failures the IP+login pair gets `429` + `Retry-After` (even with the right password) until the window ends.
+- CSRF/CORS: non-GET requests with an `Origin` not in `ITSM_ALLOWED_ORIGINS` get `403`, and bodies must be `application/json`.
+- **Login monitoring:** every event is appended to `$ITSM_LOG_DIR/auth.jsonl`, one JSON object per line, never with passwords:
+
+  ```json
+  {"ts":"2026-11-04T10:00:00.000Z","event":"login_failed","login":"alice","ip":"203.0.113.9","userAgent":"...","reason":"invalid_credentials"}
+  ```
+  `event` is one of `login`, `login_failed`, `login_rate_limited`, `logout`. Handy: `jq -c 'select(.event!="login")' /var/log/itsm-api/auth.jsonl`.
+
+## Endpoints
+
+All JSON; lists are `{items,total,limit,offset}` with `?limit` (1-200, default 50) `&offset`, `?q` free text, and simple field filters (`?status=new,assigned&team=2`; comma = OR). Unknown filters return `400`. Lists are ordered by id ascending (iTop's OQL has no ORDER BY).
+
+| Method | Path | Notes |
+|---|---|---|
+| GET, POST | `/api/incidents` | POST requires `title`, `description`; `caller` defaults to you |
+| GET, PATCH | `/api/incidents/:id` | detail includes `solution`, `comments` |
+| POST | `/api/incidents/:id/comments` | `{message}` |
+| GET, POST | `/api/requests` | user requests; extra `requestType` |
+| GET, PATCH | `/api/requests/:id` | |
+| GET | `/api/changes`, `/api/changes/:id` | read-only |
+| GET | `/api/cis`, `/api/cis/:id` | functional CIs, read-only |
+| GET | `/api/users`, `/api/teams` (+ `/:id`) | iTop Person and Team |
+| GET | `/api/stats/summary` | counts by status/priority for incidents and requests, by status for changes (cached 30 s) |
+| GET | `/healthz` | no auth |
+
+`PATCH ... {"status": "resolved"}` runs iTop's lifecycle transition (stimulus): `assigned`→`ev_assign`, `pending`→`ev_pending`, `resolved`→`ev_resolve`, `closed`→`ev_close`. iTop can refuse (e.g. a missing `solution`), which returns `409 transition_refused`.
+
+Errors: `{"error":{"code","message","details?"}}`.
+
+## Field mapping
+
+Defined in one place, [`src/mapping.js`](src/mapping.js). References come back as `{id,name}` (or `null`) and are written as an id. Dates are ISO 8601 UTC (iTop `YYYY-MM-DD HH:MM:SS` is assumed to be UTC; set the VM/iTop timezone accordingly).
+
+| API resource | iTop class | API field → iTop attribute |
+|---|---|---|
+| incidents | `Incident` | `ref`→ref, `title`, `description`, `status`, `impact`(1-3), `urgency`(1-4), `priority`(ro), `origin`, `caller`→caller_id, `team`→team_id, `agent`→agent_id, `service`→service_id, `solution`, `createdAt`→start_date, `updatedAt`→last_update, `resolvedAt`→resolution_date, `closedAt`→close_date, `comments`→public_log |
+| requests | `UserRequest` | as incidents, plus `requestType`→request_type |
+| changes | `Change` (all subclasses) | `ref`, `title`, `description`, `status`, `category`, `type`→finalclass, `requestor`→requestor_id, `manager`→manager_id, `createdAt`→creation_date, `updatedAt`→last_update, `startAt`→start_date, `endAt`→end_date |
+| cis | `FunctionalCI` | `name`, `description`, `type`→finalclass, `status`, `criticality`→business_criticity, `organization`→org_id, `productionAt`→move2production |
+| users | `Person` | `name`→friendlyname, `firstName`→first_name, `lastName`→name, `email`, `phone`, `function`, `status`, `organization`→org_id |
+| teams | `Team` | `name`, `email`, `phone`, `status`, `organization`→org_id |
+
+Status values are iTop's own lifecycle codes (e.g. `new`, `assigned`, `escalated_ttr`, `resolved`, `closed`). Attribute availability varies with the iTop version and data model (Change especially); adjust `mapping.js` if your install differs. `organization` of a new ticket is taken from the caller's person.
+
+Not implemented yet: ticket writes beyond the listed fields (e.g. `resolution_code` required by some iTop 3.x setups), attachments, per-user permissions inside the API (iTop sees only the service account).
+
+## Deploy
+
+```bash
+sudo ./deploy/api/install.sh
+sudoedit /etc/itsm/env      # set ITSM_ITOP_USER / ITSM_ITOP_PASSWORD
+sudo systemctl restart itsm-api
+```
+
+The script creates the `itsm-api` system user, copies the code to `/opt/itsm-api`, creates `/etc/itsm/env` (mode 0640, with a generated session secret; existing values are never overwritten), installs a hardened systemd unit, writes `/etc/caddy/conf.d/itsm-api.caddy` (`itsm-api.getservices.ai` → `127.0.0.1:8091`), and only adds `import /etc/caddy/conf.d/*.caddy` to the main Caddyfile if it is missing. It needs DNS: `itsm-api` A record → VM IP in Cloudflare (DNS only, or proxied; the API sets its own CORS).
+
+## Help links
+
+- iTop REST/JSON: <https://www.itophub.io/wiki/page?id=latest:advanced:rest>
+- iTop REST operations (`core/get`, `core/create`, `core/update`, `core/apply_stimulus`, `core/check_credentials`): same page
+- OQL (query language used for filters): <https://www.itophub.io/wiki/page?id=latest:oql:start>
+- iTop data model reference: <https://www.itophub.io/wiki/page?id=latest:datamodel:start>

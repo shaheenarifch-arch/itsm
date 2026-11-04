@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "name": "Alice Morgan",
+    "firstName": "Alice",
+    "lastName": "Morgan",
+    "email": "alice.morgan@example.com",
+    "phone": "+1 555 0200",
+    "function": "Support Agent",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "login": "alice",
+    "profiles": [
+      "Service Desk Agent",
+      "REST Services User"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Bob Nguyen",
+    "firstName": "Bob",
+    "lastName": "Nguyen",
+    "email": "bob.nguyen@example.com",
+    "phone": "+1 555 0201",
+    "function": "Network Engineer",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "login": "bob",
+    "profiles": [
+      "Support Agent"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Carol Schmidt",
+    "firstName": "Carol",
+    "lastName": "Schmidt",
+    "email": "carol.schmidt@example.com",
+    "phone": "+1 555 0202",
+    "function": "IT Manager",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "login": "carol",
+    "profiles": [
+      "Administrator"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Dave Okafor",
+    "firstName": "Dave",
+    "lastName": "Okafor",
+    "email": "dave.okafor@example.com",
+    "phone": "+1 555 0203",
+    "function": "Accountant",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "login": "dave",
+    "profiles": [
+      "Portal user"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Erin Fischer",
+    "firstName": "Erin",
+    "lastName": "Fischer",
+    "email": "erin.fischer@example.com",
+    "phone": "+1 555 0204",
+    "function": "Sales Manager",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "login": "erin",
+    "profiles": [
+      "Portal user"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Frank Diaz",
+    "firstName": "Frank",
+    "lastName": "Diaz",
+    "email": "frank.diaz@example.com",
+    "phone": "+1 555 0205",
+    "function": "Warehouse Lead",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    }
+  }
+]

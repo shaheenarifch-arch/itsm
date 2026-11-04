@@ -1,0 +1,295 @@
+[
+  {
+    "id": 1,
+    "ref": "R-000001",
+    "title": "New laptop for new hire",
+    "description": "Standard developer laptop, start date next Monday.",
+    "status": "assigned",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "portal",
+    "requestType": "service_request",
+    "caller": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "team": {
+      "id": 1,
+      "name": "Service Desk"
+    },
+    "agent": {
+      "id": 1,
+      "name": "Alice Morgan"
+    },
+    "service": {
+      "id": 4,
+      "name": "Workstations"
+    },
+    "solution": null,
+    "createdAt": "2026-10-20T10:00:00Z",
+    "updatedAt": "2026-10-20T12:00:00Z",
+    "resolvedAt": null,
+    "closedAt": null,
+    "comments": [
+      {
+        "date": "2026-10-20T11:00:00Z",
+        "author": "alice",
+        "message": "Looking into this now."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "ref": "R-000002",
+    "title": "Access to ERP finance module",
+    "description": "Please grant read access.",
+    "status": "waiting_for_approval",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "portal",
+    "requestType": "service_request",
+    "caller": {
+      "id": 4,
+      "name": "Dave Okafor"
+    },
+    "team": {
+      "id": 3,
+      "name": "Application Support"
+    },
+    "agent": null,
+    "service": {
+      "id": 3,
+      "name": "ERP"
+    },
+    "solution": null,
+    "createdAt": "2026-10-20T16:00:00Z",
+    "updatedAt": "2026-10-20T18:00:00Z",
+    "resolvedAt": null,
+    "closedAt": null,
+    "comments": []
+  },
+  {
+    "id": 3,
+    "ref": "R-000003",
+    "title": "Software install: Visio",
+    "description": "Need Visio for network diagrams.",
+    "status": "new",
+    "impact": 3,
+    "urgency": 4,
+    "priority": 4,
+    "origin": "mail",
+    "requestType": "service_request",
+    "caller": {
+      "id": 2,
+      "name": "Bob Nguyen"
+    },
+    "team": {
+      "id": 1,
+      "name": "Service Desk"
+    },
+    "agent": null,
+    "service": {
+      "id": 4,
+      "name": "Workstations"
+    },
+    "solution": null,
+    "createdAt": "2026-10-20T22:00:00Z",
+    "updatedAt": "2026-10-21T00:00:00Z",
+    "resolvedAt": null,
+    "closedAt": null,
+    "comments": []
+  },
+  {
+    "id": 4,
+    "ref": "R-000004",
+    "title": "Mailbox size increase",
+    "description": "Mailbox is almost full.",
+    "status": "resolved",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "portal",
+    "requestType": "service_request",
+    "caller": {
+      "id": 5,
+      "name": "Erin Fischer"
+    },
+    "team": {
+      "id": 1,
+      "name": "Service Desk"
+    },
+    "agent": {
+      "id": 1,
+      "name": "Alice Morgan"
+    },
+    "service": {
+      "id": 1,
+      "name": "Email and Calendar"
+    },
+    "solution": "Resolved by support; confirmed with the user.",
+    "createdAt": "2026-10-21T06:00:00Z",
+    "updatedAt": "2026-10-21T08:00:00Z",
+    "resolvedAt": "2026-10-21T08:00:00Z",
+    "closedAt": null,
+    "comments": [
+      {
+        "date": "2026-10-21T07:00:00Z",
+        "author": "alice",
+        "message": "Looking into this now."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "ref": "R-000005",
+    "title": "VPN token for contractor",
+    "description": "Contractor starts Tuesday.",
+    "status": "assigned",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "portal",
+    "requestType": "service_request",
+    "caller": {
+      "id": 3,
+      "name": "Carol Schmidt"
+    },
+    "team": {
+      "id": 2,
+      "name": "Network Operations"
+    },
+    "agent": {
+      "id": 2,
+      "name": "Bob Nguyen"
+    },
+    "service": {
+      "id": 2,
+      "name": "VPN"
+    },
+    "solution": null,
+    "createdAt": "2026-10-21T17:00:00Z",
+    "updatedAt": "2026-10-21T19:00:00Z",
+    "resolvedAt": null,
+    "closedAt": null,
+    "comments": [
+      {
+        "date": "2026-10-21T18:00:00Z",
+        "author": "bob",
+        "message": "Looking into this now."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "ref": "R-000006",
+    "title": "Reported issue: monitor flicker",
+    "description": "Second monitor flickers.",
+    "status": "new",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "portal",
+    "requestType": "incident",
+    "caller": {
+      "id": 6,
+      "name": "Frank Diaz"
+    },
+    "team": {
+      "id": 1,
+      "name": "Service Desk"
+    },
+    "agent": null,
+    "service": {
+      "id": 4,
+      "name": "Workstations"
+    },
+    "solution": null,
+    "createdAt": "2026-10-22T01:00:00Z",
+    "updatedAt": "2026-10-22T03:00:00Z",
+    "resolvedAt": null,
+    "closedAt": null,
+    "comments": []
+  },
+  {
+    "id": 7,
+    "ref": "R-000007",
+    "title": "Shared mailbox for HR",
+    "description": "Create hr-inbox shared mailbox.",
+    "status": "closed",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "mail",
+    "requestType": "service_request",
+    "caller": {
+      "id": 5,
+      "name": "Erin Fischer"
+    },
+    "team": {
+      "id": 1,
+      "name": "Service Desk"
+    },
+    "agent": {
+      "id": 1,
+      "name": "Alice Morgan"
+    },
+    "service": {
+      "id": 1,
+      "name": "Email and Calendar"
+    },
+    "solution": "Resolved by support; confirmed with the user.",
+    "createdAt": "2026-10-22T08:00:00Z",
+    "updatedAt": "2026-10-22T10:00:00Z",
+    "resolvedAt": "2026-10-22T10:00:00Z",
+    "closedAt": "2026-10-22T11:00:00Z",
+    "comments": [
+      {
+        "date": "2026-10-22T09:00:00Z",
+        "author": "alice",
+        "message": "Looking into this now."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "ref": "R-000008",
+    "title": "Meeting room screen not working",
+    "description": "HDMI input is dead.",
+    "status": "pending",
+    "impact": 3,
+    "urgency": 3,
+    "priority": 3,
+    "origin": "phone",
+    "requestType": "incident",
+    "caller": {
+      "id": 4,
+      "name": "Dave Okafor"
+    },
+    "team": {
+      "id": 1,
+      "name": "Service Desk"
+    },
+    "agent": {
+      "id": 1,
+      "name": "Alice Morgan"
+    },
+    "service": {
+      "id": 4,
+      "name": "Workstations"
+    },
+    "solution": null,
+    "createdAt": "2026-10-22T18:00:00Z",
+    "updatedAt": "2026-10-22T20:00:00Z",
+    "resolvedAt": null,
+    "closedAt": null,
+    "comments": [
+      {
+        "date": "2026-10-22T19:00:00Z",
+        "author": "alice",
+        "message": "Looking into this now."
+      }
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "name": "Service Desk",
+    "email": "servicedesk@example.com",
+    "phone": "+1 555 0100",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    }
+  },
+  {
+    "id": 2,
+    "name": "Network Operations",
+    "email": "netops@example.com",
+    "phone": "+1 555 0101",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    }
+  },
+  {
+    "id": 3,
+    "name": "Application Support",
+    "email": "appsupport@example.com",
+    "phone": "+1 555 0102",
+    "status": "active",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    }
+  }
+]
