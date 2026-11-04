@@ -1,4 +1,5 @@
 import { createMock, HttpError } from './mock';
+import { createApiAdapter } from './adapter';
 export { HttpError };
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'https://itsm-api.getservices.ai';
@@ -10,20 +11,27 @@ export const setToken = (t: string | null) => (t ? localStorage.setItem(TOKEN_KE
 
 export type Transport = (method: string, path: string, body?: unknown) => Promise<any>;
 
+// The ITSM API uses an httpOnly session cookie (no token in JS), so requests
+// carry credentials. itsm.getservices.ai and itsm-api.getservices.ai are the
+// same site, so the SameSite=Lax cookie is sent.
 const http: Transport = async (method, path, body) => {
-  const token = getToken();
   const res = await fetch(API_URL + path, {
     method,
-    headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    credentials: 'include',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new HttpError(res.status, data?.message || data?.error || res.statusText);
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!res.ok) {
+    const e = data?.error;
+    throw new HttpError(res.status, (typeof e === 'object' ? e?.message : e) || data?.message || res.statusText || 'Request failed');
+  }
   return data;
 };
 
-let transport: Transport = USE_MOCK ? createMock() : http;
+let transport: Transport = USE_MOCK ? createMock() : createApiAdapter(http);
 /** Tests (or alternative backends) can swap the transport. */
 export const setTransport = (t: Transport) => { transport = t; };
 export const useFreshMock = () => { transport = createMock(0); };
