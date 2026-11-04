@@ -1,0 +1,711 @@
+openapi: 3.1.0
+info:
+  title: ITSM API
+  version: 0.1.0
+  description: |
+    JSON API in front of iTop. The custom ITSM UI is built against this file.
+    All endpoints except `/api/auth/login`, `/api/auth/logout` and `/healthz` need the
+    `itsm_session` cookie (httpOnly, set by login). Send requests with `credentials: 'include'`.
+    Lists are paginated with `limit` (1-200, default 50) and `offset` and ordered by id ascending.
+    Dates are ISO 8601 UTC. Errors always use the `Error` schema.
+servers:
+  - url: https://itsm-api.getservices.ai
+  - url: http://127.0.0.1:8091
+security:
+  - sessionCookie: []
+tags:
+  - name: auth
+  - name: incidents
+  - name: requests
+  - name: changes
+  - name: cis
+  - name: directory
+  - name: stats
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, mode]
+                properties:
+                  ok: { type: boolean }
+                  mode: { type: string, enum: [itop, mock] }
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Log in with iTop credentials
+      description: Rate limited per IP and per IP+login. Successful and failed attempts are written to the auth log.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login: { type: string, maxLength: 200 }
+                password: { type: string, maxLength: 512 }
+      responses:
+        '200':
+          description: Logged in; `Set-Cookie` carries the session.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429':
+          description: Too many attempts.
+          headers:
+            Retry-After:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: End the session
+      security: []
+      responses:
+        '204': { description: Logged out (idempotent); cookie cleared. }
+  /api/me:
+    get:
+      tags: [auth]
+      summary: Current user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/incidents:
+    get:
+      tags: [incidents]
+      summary: List incidents
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/ticketStatus'
+        - $ref: '#/components/parameters/impact'
+        - $ref: '#/components/parameters/urgency'
+        - $ref: '#/components/parameters/priority'
+        - $ref: '#/components/parameters/origin'
+        - $ref: '#/components/parameters/caller'
+        - $ref: '#/components/parameters/team'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/service'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentPage' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [incidents]
+      summary: Create an incident
+      description: '`caller` defaults to the logged-in user.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketCreate' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Incident' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/incidents/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [incidents]
+      summary: Get an incident (includes comments)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentDetail' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [incidents]
+      summary: Update an incident
+      description: |
+        Setting `status` triggers the matching iTop lifecycle transition
+        (`assigned`, `pending`, `resolved`, `closed`). iTop may refuse it (409) e.g. when
+        `solution` is required to resolve.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketUpdate' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/incidents/{id}/comments:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [incidents]
+      summary: Add a public comment to an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 10000 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comment' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/requests:
+    get:
+      tags: [requests]
+      summary: List user requests
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/ticketStatus'
+        - $ref: '#/components/parameters/impact'
+        - $ref: '#/components/parameters/urgency'
+        - $ref: '#/components/parameters/priority'
+        - $ref: '#/components/parameters/origin'
+        - $ref: '#/components/parameters/caller'
+        - $ref: '#/components/parameters/team'
+        - $ref: '#/components/parameters/agent'
+        - $ref: '#/components/parameters/service'
+        - name: requestType
+          in: query
+          schema: { type: string, enum: [incident, service_request] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequestPage' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [requests]
+      summary: Create a user request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TicketCreate'
+                - type: object
+                  properties:
+                    requestType: { type: string, enum: [incident, service_request] }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Request' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/requests/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [requests]
+      summary: Get a user request
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequestDetail' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [requests]
+      summary: Update a user request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketUpdate' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequestDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/changes:
+    get:
+      tags: [changes]
+      summary: List changes (read-only)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/q'
+        - { name: status, in: query, description: Comma-separated., schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: type, in: query, description: 'iTop change subclass, e.g. NormalChange.', schema: { type: string } }
+        - { name: requestor, in: query, description: Person id., schema: { type: integer } }
+        - { name: manager, in: query, description: Person id., schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChangePage' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/changes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [changes]
+      summary: Get a change
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Change' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/cis:
+    get:
+      tags: [cis]
+      summary: List functional CIs (CMDB, read-only)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/q'
+        - { name: type, in: query, description: 'iTop class, e.g. Server.', schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: criticality, in: query, schema: { type: string } }
+        - { name: organization, in: query, description: Organization id., schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CIPage' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/cis/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [cis]
+      summary: Get a functional CI
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CI' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/users:
+    get:
+      tags: [directory]
+      summary: List people (iTop Person)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/q'
+        - { name: status, in: query, schema: { type: string } }
+        - { name: organization, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPage' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [directory]
+      summary: Get a person
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/teams:
+    get:
+      tags: [directory]
+      summary: List teams
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/q'
+        - { name: status, in: query, schema: { type: string } }
+        - { name: organization, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TeamPage' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/teams/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [directory]
+      summary: Get a team
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Team' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/stats/summary:
+    get:
+      tags: [stats]
+      summary: Counts by status and priority for the dashboard (cached 30 s)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsSummary' }
+        '401': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: itsm_session
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, maximum: 5000, default: 0 }
+    q:
+      name: q
+      in: query
+      description: Free-text search (substring match on title/ref/description, or name/email for directory and CIs).
+      schema: { type: string, maxLength: 200 }
+    ticketStatus:
+      name: status
+      in: query
+      description: Comma-separated iTop status codes, e.g. `new,assigned`.
+      schema: { type: string }
+    impact: { name: impact, in: query, description: Comma-separated 1-3., schema: { type: string } }
+    urgency: { name: urgency, in: query, description: Comma-separated 1-4., schema: { type: string } }
+    priority: { name: priority, in: query, description: Comma-separated 1-4., schema: { type: string } }
+    origin: { name: origin, in: query, schema: { type: string, enum: [mail, phone, portal, monitoring] } }
+    caller: { name: caller, in: query, description: Person id., schema: { type: string } }
+    team: { name: team, in: query, description: Team id., schema: { type: string } }
+    agent: { name: agent, in: query, description: Person id., schema: { type: string } }
+    service: { name: service, in: query, description: Service id., schema: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              examples: [validation_failed, unauthenticated, invalid_credentials, rate_limited, not_found, origin_not_allowed, upstream_error, transition_refused]
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+    Ref:
+      type: [object, 'null']
+      description: Reference to another object, or null.
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    Me:
+      type: object
+      required: [login, name, email, roles]
+      properties:
+        login: { type: string }
+        name: { type: string }
+        email: { type: [string, 'null'] }
+        roles:
+          type: array
+          description: iTop profile names.
+          items: { type: string }
+    Comment:
+      type: object
+      required: [date, author, message]
+      properties:
+        date: { type: string, format: date-time }
+        author: { type: string, description: iTop login of the author. }
+        message: { type: string }
+    Ticket:
+      type: object
+      required: [id, ref, title, status, impact, urgency, priority, caller, team, agent, service, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        ref: { type: string, examples: [I-000012] }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        status:
+          type: string
+          description: iTop lifecycle state, e.g. new, assigned, escalated_tto, escalated_ttr, waiting_for_approval, pending, resolved, closed.
+        impact: { type: [integer, 'null'], description: '1 = department, 2 = service, 3 = person' }
+        urgency: { type: [integer, 'null'], description: '1 = critical ... 4 = low' }
+        priority: { type: [integer, 'null'], description: '1 = critical ... 4 = low (computed by iTop)' }
+        origin: { type: [string, 'null'], enum: [mail, phone, portal, monitoring, null] }
+        caller: { $ref: '#/components/schemas/Ref' }
+        team: { $ref: '#/components/schemas/Ref' }
+        agent: { $ref: '#/components/schemas/Ref' }
+        service: { $ref: '#/components/schemas/Ref' }
+        createdAt: { type: [string, 'null'], format: date-time }
+        updatedAt: { type: [string, 'null'], format: date-time }
+        resolvedAt: { type: [string, 'null'], format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+    TicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/Ticket'
+        - type: object
+          properties:
+            solution: { type: [string, 'null'] }
+            comments:
+              type: array
+              items: { $ref: '#/components/schemas/Comment' }
+    Incident:
+      $ref: '#/components/schemas/Ticket'
+    IncidentDetail:
+      $ref: '#/components/schemas/TicketDetail'
+    Request:
+      allOf:
+        - $ref: '#/components/schemas/Ticket'
+        - type: object
+          properties:
+            requestType: { type: [string, 'null'], enum: [incident, service_request, null] }
+    RequestDetail:
+      allOf:
+        - $ref: '#/components/schemas/TicketDetail'
+        - type: object
+          properties:
+            requestType: { type: [string, 'null'], enum: [incident, service_request, null] }
+    TicketCreate:
+      type: object
+      additionalProperties: false
+      required: [title, description]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        impact: { type: integer, enum: [1, 2, 3] }
+        urgency: { type: integer, enum: [1, 2, 3, 4] }
+        origin: { type: string, enum: [mail, phone, portal, monitoring] }
+        caller: { type: [integer, 'null'], description: Person id; defaults to the logged-in user. }
+        team: { type: [integer, 'null'], description: Team id. }
+        agent: { type: [integer, 'null'], description: Person id. }
+        service: { type: [integer, 'null'], description: Service id. }
+        requestType: { type: string, enum: [incident, service_request], description: User requests only. }
+    TicketUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [assigned, pending, resolved, closed] }
+        solution: { type: string }
+        impact: { type: integer, enum: [1, 2, 3] }
+        urgency: { type: integer, enum: [1, 2, 3, 4] }
+        origin: { type: string, enum: [mail, phone, portal, monitoring] }
+        caller: { type: [integer, 'null'] }
+        team: { type: [integer, 'null'] }
+        agent: { type: [integer, 'null'] }
+        service: { type: [integer, 'null'] }
+        requestType: { type: string, enum: [incident, service_request] }
+    Change:
+      type: object
+      required: [id, ref, title, status]
+      properties:
+        id: { type: integer }
+        ref: { type: string }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        status: { type: [string, 'null'] }
+        category: { type: [string, 'null'] }
+        type: { type: [string, 'null'], description: iTop change subclass. }
+        requestor: { $ref: '#/components/schemas/Ref' }
+        manager: { $ref: '#/components/schemas/Ref' }
+        createdAt: { type: [string, 'null'], format: date-time }
+        updatedAt: { type: [string, 'null'], format: date-time }
+        startAt: { type: [string, 'null'], format: date-time }
+        endAt: { type: [string, 'null'], format: date-time }
+    CI:
+      type: object
+      required: [id, name, type]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        type: { type: string, description: 'iTop class, e.g. Server, NetworkDevice.' }
+        status: { type: [string, 'null'], description: 'production, implementation, stock, obsolete' }
+        criticality: { type: [string, 'null'], description: 'high, medium, low' }
+        organization: { $ref: '#/components/schemas/Ref' }
+        productionAt: { type: [string, 'null'], format: date-time }
+    User:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        firstName: { type: [string, 'null'] }
+        lastName: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        function: { type: [string, 'null'] }
+        status: { type: [string, 'null'] }
+        organization: { $ref: '#/components/schemas/Ref' }
+    Team:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        status: { type: [string, 'null'] }
+        organization: { $ref: '#/components/schemas/Ref' }
+    Page:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        total: { type: integer, description: Total rows matching the filters. }
+        limit: { type: integer }
+        offset: { type: integer }
+    IncidentPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Incident' } }
+    RequestPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Request' } }
+    ChangePage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Change' } }
+    CIPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/CI' } }
+    UserPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/User' } }
+    TeamPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Team' } }
+    Counts:
+      type: object
+      additionalProperties: { type: integer }
+    StatsSummary:
+      type: object
+      required: [generatedAt, incidents, requests, changes]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        incidents: { $ref: '#/components/schemas/TicketStats' }
+        requests: { $ref: '#/components/schemas/TicketStats' }
+        changes:
+          type: object
+          properties:
+            total: { type: integer }
+            byStatus: { $ref: '#/components/schemas/Counts' }
+    TicketStats:
+      type: object
+      properties:
+        total: { type: integer }
+        byStatus: { $ref: '#/components/schemas/Counts' }
+        byPriority:
+          allOf:
+            - $ref: '#/components/schemas/Counts'
+          description: Keys are "1".."4" (or "none").

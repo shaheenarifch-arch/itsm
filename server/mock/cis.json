@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "name": "core-sw-01",
+    "description": "Core switch, rack A1",
+    "type": "NetworkDevice",
+    "status": "production",
+    "criticality": "high",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-28T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "name": "core-sw-02",
+    "description": "Core switch, rack A2",
+    "type": "NetworkDevice",
+    "status": "production",
+    "criticality": "high",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-27T00:00:00Z"
+  },
+  {
+    "id": 3,
+    "name": "vpn-gw-01",
+    "description": "VPN gateway",
+    "type": "Server",
+    "status": "production",
+    "criticality": "high",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-26T00:00:00Z"
+  },
+  {
+    "id": 4,
+    "name": "erp-app-01",
+    "description": "ERP application server",
+    "type": "Server",
+    "status": "production",
+    "criticality": "high",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-25T00:00:00Z"
+  },
+  {
+    "id": 5,
+    "name": "erp-db-01",
+    "description": "ERP database server",
+    "type": "Server",
+    "status": "production",
+    "criticality": "high",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-24T00:00:00Z"
+  },
+  {
+    "id": 6,
+    "name": "file-srv-01",
+    "description": "Departmental file server",
+    "type": "Server",
+    "status": "production",
+    "criticality": "medium",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-23T00:00:00Z"
+  },
+  {
+    "id": 7,
+    "name": "print-srv-old",
+    "description": "Legacy print server",
+    "type": "Server",
+    "status": "obsolete",
+    "criticality": "low",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-22T00:00:00Z"
+  },
+  {
+    "id": 8,
+    "name": "mail-gw-01",
+    "description": "Mail gateway",
+    "type": "Server",
+    "status": "production",
+    "criticality": "high",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-21T00:00:00Z"
+  },
+  {
+    "id": 9,
+    "name": "nas-02",
+    "description": "New storage array",
+    "type": "NAS",
+    "status": "implementation",
+    "criticality": "medium",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-20T00:00:00Z"
+  },
+  {
+    "id": 10,
+    "name": "floor2-printer",
+    "description": "Floor 2 shared printer",
+    "type": "Printer",
+    "status": "production",
+    "criticality": "low",
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "productionAt": "2026-07-19T00:00:00Z"
+  }
+]

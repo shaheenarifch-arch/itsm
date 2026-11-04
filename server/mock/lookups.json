@@ -1,0 +1,26 @@
+{
+  "organizations": [
+    {
+      "id": 1,
+      "name": "Demo Company"
+    }
+  ],
+  "services": [
+    {
+      "id": 1,
+      "name": "Email and Calendar"
+    },
+    {
+      "id": 2,
+      "name": "VPN"
+    },
+    {
+      "id": 3,
+      "name": "ERP"
+    },
+    {
+      "id": 4,
+      "name": "Workstations"
+    }
+  ]
+}

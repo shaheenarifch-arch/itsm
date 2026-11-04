@@ -1,0 +1,13 @@
+{
+  "name": "itsm-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small JSON API in front of iTop for the custom ITSM UI",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "start:mock": "ITSM_MOCK=1 ITSM_COOKIE_SECURE=0 ITSM_LOG_DIR=./logs node src/index.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}
