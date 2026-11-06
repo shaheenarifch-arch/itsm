@@ -306,6 +306,82 @@
   .sbar .n{width:34px;text-align:right}
   .signout{font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 8px;border-radius:8px}
   .signout:hover{background:var(--surface-2)}
+
+  /* ---- studio ---- */
+  .cmd-input .micbtn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+  .micbtn:hover{background:var(--brand-soft);color:var(--brand)}
+  .micbtn.rec{background:var(--crit);color:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .mic-help{color:var(--muted);cursor:help;font-size:14px;flex-shrink:0}
+  .cmd-chip .ref,.cmd-chip .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .studio-btn{padding:7px 12px}
+  .st-tabs{display:inline-flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:4px;margin-bottom:12px}
+  .st-tabs button{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:700;color:var(--muted)}
+  .st-tabs button.on{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+  .st-prompt{background:var(--surface);border:1.5px solid var(--border-2);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+  .st-prompt:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+  .st-prompt .p-h{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px}
+  .st-prompt textarea{width:100%;min-height:78px;border:none;outline:none;resize:vertical;background:none;color:var(--fg);font:inherit}
+  .st-prompt .p-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .st-prompt .grow{flex:1}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chipbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border-2);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--fg-dim);text-align:left}
+  .chipbtn:hover{background:var(--surface-2);border-color:var(--brand)}
+  .btn:disabled,.mini:disabled{opacity:.55;cursor:not-allowed}
+  .thread{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+  .bubble{align-self:flex-end;max-width:80%;background:var(--brand);color:#fff;border-radius:14px 14px 4px 14px;padding:10px 14px;font-weight:500;white-space:pre-wrap}
+  .says{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--fg-dim)}
+  .says .cop-logo{width:30px;height:30px;font-size:14px;flex-shrink:0}
+  .says .spin{width:16px;height:16px;border-width:2px}
+  .says .chip{margin-left:auto}
+  .qcard label{display:block;font-weight:700;margin:12px 0 4px}
+  .qcard .hint{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:4px}
+  .qcard textarea,.adj textarea{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font:inherit;resize:vertical}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .flow{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 0 10px}
+  .flow .node{white-space:nowrap;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:12.5px;border-radius:10px;padding:7px 12px}
+  .flow .arr{color:var(--muted)}
+  .steps{list-style:none;margin:8px 0 0;padding:0}
+  .stp{border:1px solid var(--border);border-radius:11px;margin-bottom:8px;background:var(--surface)}
+  .stp>summary{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;font-weight:600;list-style:none}
+  .stp>summary::-webkit-details-marker{display:none}
+  .stp .tick{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;border:2px solid var(--border-2);color:var(--muted)}
+  .stp.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+  .stp.failed .tick{background:var(--crit);border-color:var(--crit);color:#fff}
+  .stp.running .tick{border-color:var(--brand);border-top-color:transparent;animation:spin .8s linear infinite}
+  .stp .sb{padding:2px 12px 12px 41px;color:var(--fg-dim);font-size:13px}
+  .worker{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:9px;padding:7px 10px;margin:6px 0;font-weight:600;font-size:12.5px}
+  .gate{border:1.5px solid var(--warn);border-radius:11px;padding:11px;margin:8px 0;background:color-mix(in srgb,var(--warn) 6%,var(--surface))}
+  .gate.approved{border-color:var(--ok)} .gate.rejected{border-color:var(--crit)}
+  .gate .g-h{display:flex;align-items:center;gap:8px;font-weight:800;flex-wrap:wrap}
+  .gate pre.code{background:var(--surface-2);border-radius:8px;margin:8px 0}
+  .dev{background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-radius:10px;padding:9px 12px;margin-top:10px;font-size:13px}
+  .cp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cp b{flex:1;min-width:160px}
+  .items{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+  .items li{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--border)}
+  .items .ty{color:var(--muted);width:96px;flex-shrink:0}
+  table.mini-t{min-width:0;font-size:13px}
+  .rep h4{margin:14px 0 6px;font-size:13px;font-weight:800}
+  .rep ol,.rep ul{margin:0;padding-left:20px}
+  .rep .chk{list-style:none;padding:0}
+  .rep .chk li::before{content:"✓ ";color:var(--ok);font-weight:800}
+  .fu{display:block;text-align:left;width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);margin-bottom:6px;font-weight:600}
+  .fu:hover{background:var(--surface-2)}
+  .panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);z-index:130;display:flex;flex-direction:column}
+  .panel .ph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);font-weight:800;padding-top:max(14px,env(safe-area-inset-top,0px))}
+  .panel .pb{overflow:auto;padding:14px 16px 40px}
+  @media (min-width:900px){body.panel-open .body{margin-right:min(560px,46vw)}}
+  .navrow{position:relative}
+  .navrow .nav-i{padding-right:34px}
+  .navrow .star{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:7px;color:var(--muted);opacity:0;font-size:14px}
+  .navrow:hover .star,.navrow .star:focus-visible,.navrow .star.on{opacity:1}
+  .navrow .star.on{color:var(--warn)}
+  @media (hover:none){.navrow .star{opacity:1}}
+  .noted{color:var(--ok);font-weight:700}
+  .lnk2{color:var(--brand);font-weight:700;text-align:left;padding:0}
+  .lnk2:hover{text-decoration:underline}
+  .cmd-chip{min-width:0}
 </style>
 </head>
 <body>
@@ -320,15 +396,18 @@
     <div class="cmd">
       <div class="cmd-input">
         <span class="spark">✦</span>
-        <input id="cmd" autocomplete="off" placeholder="Ask or build in plain English — e.g. “create a dashboard of P1 incidents”">
-        <kbd>⏎</kbd>
+        <input id="cmd" autocomplete="off" aria-label="Search records, ask a question, or build something" placeholder="Search records, ask a question, or describe what to build…">
+        <button class="micbtn" id="cmdMic" type="button" title="Speak instead of typing" aria-label="Speak instead of typing" aria-pressed="false">🎙</button>
+        <span class="mic-help" id="cmdMicHelp" hidden title="Voice input needs a browser that supports speech recognition, such as Chrome, Edge or Safari.">ⓘ</span>
+        <kbd title="Press / or Ctrl+K to jump here">/</kbd>
       </div>
       <div class="cmd-pop" id="cmdPop" hidden></div>
     </div>
     <div class="top-actions">
+      <button class="btn p studio-btn" id="studioBtn" title="Build anything by describing it">✦ <span>Studio</span></button>
       <a class="iconbtn" title="Help" href="mailto:agents@getservices.ai?subject=ITSM%20help" style="text-decoration:none;display:grid;place-items:center;color:inherit">?</a>
       <button class="iconbtn" id="themeBtn" title="Theme">◐</button>
-      <button class="iconbtn menu-toggle" id="copToggle" title="Floppy">✦</button>
+      <button class="iconbtn menu-toggle" id="copToggle" title="Floppy" aria-label="Floppy">F</button>
       <div class="avatar" id="who" title="" hidden></div>
       <button class="signout" id="signout" hidden>Sign out</button>
     </div>
@@ -340,6 +419,7 @@
     <aside class="cop" id="cop"></aside>
   </div>
 </div>
+<aside class="panel" id="sidePanel" hidden aria-label="Details"></aside>
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast"></div>
 
@@ -348,6 +428,7 @@
 const NAV = [
   {g:"Operate"},
   {id:"overview", label:"Overview", ic:"▦", ac:"--brand", ct:""},
+  {id:"studio", label:"Studio", ic:"✦", ac:"--brand-2", tag:"Build"},
   {id:"incidents", label:"Incidents", ic:"◆", ac:"--c-inc", ct:""},
   {id:"requests", label:"User Requests", ic:"✚", ac:"--c-req", ct:""},
   {id:"problems", label:"Problems", ic:"◈", ac:"--c-prob", ct:""},
@@ -416,17 +497,31 @@ const errorHtml=()=>`<div class="state err" role="alert"><b>Can't reach the serv
   <div><button class="btn p" data-retry>Try again</button> &nbsp; <a href="${SUPPORT}">Contact support →</a></div></div>`;
 
 /* ---------------- nav ---------------- */
+let navTab="all";
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 function renderNav(){
-  let h=`<div class="tabs"><button class="on">All</button><button>Favorites</button><button>Recent</button></div>`;
-  for(const n of NAV){
-    if(n.g){h+=`<div class="grp">${n.g}</div>`;continue;}
-    const on=n.id===view||(n.id==="incidents"&&view==="record");
-    h+=`<button class="nav-i ${on?'on':''}" style="--ac:var(${n.ac})" data-v="${n.id}">
+  const favs=lsGet("itsm.favs",[]),rec=lsGet("itsm.recent",[]);
+  let h=`<div class="tabs" role="tablist">${[["all","All"],["fav","Favorites"],["recent","Recent"]].map(([k,l])=>`<button role="tab" aria-selected="${navTab===k}" class="${navTab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>`;
+  const row=n=>{
+    const on=n.id===view||(n.id==="incidents"&&(view==="record"||view==="newinc"));
+    const f=favs.includes(n.id);
+    return `<div class="navrow"><button class="nav-i ${on?'on':''}" style="--ac:var(${n.ac})" data-v="${n.id}">
       <span class="ic">${n.ic}</span><span>${n.label}</span>
-      ${n.tag?`<span class="tag">${n.tag}</span>`:(n.id==="incidents"&&counts.incidents!=null)?`<span class="ct">${counts.incidents}</span>`:''}</button>`;
+      ${n.tag?`<span class="tag">${n.tag}</span>`:(n.id==="incidents"&&counts.incidents!=null)?`<span class="ct">${counts.incidents}</span>`:''}</button>
+      <button class="star ${f?"on":""}" data-star="${n.id}" aria-pressed="${f}" aria-label="${f?"Remove":"Add"} ${n.label} ${f?"from":"to"} favorites" title="${f?"Remove from favorites":"Add to favorites"}">${f?"★":"☆"}</button></div>`;};
+  const items=NAV.filter(n=>!n.g);
+  if(navTab==="all"){for(const n of NAV){if(n.g)h+=`<div class="grp">${n.g}</div>`;else h+=row(n);}}
+  else{
+    const ids=navTab==="fav"?favs:rec;
+    const list=ids.map(id=>items.find(n=>n.id===id)).filter(Boolean);
+    h+=list.length?list.map(row).join(""):`<div class="help" style="margin:10px 4px">${navTab==="fav"?"Star a page (☆) and it shows up here.":"Pages you open show up here."}</div>`;
   }
   $("#rail").innerHTML=h;
   $("#rail").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{go(b.dataset.v);closeDrawers();});
+  $("#rail").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{navTab=b.dataset.tab;renderNav();});
+  $("#rail").querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{const id=b.dataset.star;const l=lsGet("itsm.favs",[]);
+    lsSet("itsm.favs",l.includes(id)?l.filter(x=>x!==id):[...l,id]);renderNav();});
 }
 
 /* ---------------- views ---------------- */
@@ -467,7 +562,7 @@ async function vOverview(){
       <div class="c-b">${chart}</div></div>
     <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3></div>
       <div class="c-b">${emptyHtml("No change-failure alerts yet","When a new incident matches a recent change on the same item, it will show up here.")}
-        <div class="help" style="margin-top:4px">Change-failure alerts link a new incident to a recent completed change, scored 0–100. <a href="${SUPPORT}">Ask how scoring works →</a></div>
+        <div class="help" style="margin-top:4px">Change-failure alerts link a new incident to a recent completed change, scored 0–100. <button class="lnk2" data-ask="How does change-failure scoring work?">How scoring works →</button></div>
       </div></div>
   </div>`;
 }
@@ -641,10 +736,13 @@ function vModule(id){
     <div class="mh-ic" style="background:var(${ac})">${ic}</div>
     <div><h1 class="h1">${name} ${phase?`<span class="tag" style="--ac:var(${ac});font-size:11px;vertical-align:middle">${phase}</span>`:''}</h1>
       <p class="sub">${esc(desc)}</p></div>
-    <div style="margin-left:auto">${phase?`<button class="btn g">Notify me</button>`:`<button class="btn p" style="background:var(${ac})">✦ Build with words</button>`}</div>
+    <div style="margin-left:auto">${phase?(lsGet("itsm.notify",[]).includes(id)
+      ?`<span class="noted">✓ Noted — coming in ${phase}. <a href="${SUPPORT}" style="color:var(--brand)">Ask a question →</a></span>`
+      :`<button class="btn g" data-notify="${id}">Notify me</button>`)
+      :`<button class="btn p" style="background:var(${ac})" data-build="${esc(sampleCmd(id))}">✦ Build with words</button>`}</div>
   </div>
   <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
-  <div class="help" style="margin-top:16px;max-width:640px">💡 Everything here is driven by the command bar. Try: <b>“${sampleCmd(id)}”</b> &nbsp; <a href="#">See docs →</a></div>`;
+  <div class="help" style="margin-top:16px;max-width:640px">💡 ${phase?`This arrives in ${phase}. <button class="lnk2" data-ask="When will ${esc(name)} be available, and what will it do?">Ask Floppy about it →</button>`:`Everything here is built in Studio. Try: <button class="lnk2" data-build="${esc(sampleCmd(id))}">“${esc(sampleCmd(id))}”</button>`} &nbsp; <a href="${SUPPORT}">Get help →</a></div>`;
 }
 function sampleCmd(id){return ({
   requests:"create a request type for new laptop with manager approval",changes:"raise a standard change to patch the payroll DB tonight",
@@ -657,14 +755,278 @@ function sampleCmd(id){return ({
   assets:"(available in Phase 2)",spm:"(available in Phase 3)"
 }[id]||"create a dashboard of P1 incidents");}
 
+/* ---------------- studio ---------------- */
+const ST={mode:"build",prompt:"",session:null,busy:false,err:"",timer:null,fails:0,open:{},sig:"",answers:{},note:"",shown:{}};
+const SKEY="itsm.studio.session";
+const CHIPS={
+  build:[["⟐","A workflow that notifies the on-call team and opens a bridge when a P1 is created"],["◳","A dashboard of SLA breaches by service"],["⚿","A role that can close incidents but not delete them"]],
+  ask:[["◆","How many open P1 incidents do we have?"],["⇄","Which changes were completed this week?"],["◐","Which team has the most open incidents?"]]};
+const isAdmin=()=>!!(me&&(me.roles||[]).some(r=>/^administrator$/i.test(r)));
+const stWatch=s=>!!s&&(["building","testing","awaiting_gate","planning"].includes(s.status)||(s.status==="clarifying"&&!s.clarify));
+const looksLikeQuestion=t=>/\?\s*$/.test(t)||/^(what|how|why|who|when|where|which|show|list|count|are|is|do|does|can|give me)\b/i.test(t.trim());
+
+function stStop(){clearTimeout(ST.timer);ST.timer=null;}
+function stReset(){stStop();ST.session=null;ST.err="";ST.answers={};ST.note="";ST.sig="";ST.open={};ST.fails=0;try{sessionStorage.removeItem(SKEY);}catch(e){}closePanel();}
+function openStudio({q="",mode,run=false}={}){
+  stReset();ST.prompt=q;if(mode)ST.mode=mode;
+  go("studio");
+  if(run&&q.trim())setTimeout(stStart,0);
+}
+function stFail(e){
+  if(e.status===401){showLogin("Your session has ended — please sign in again.");return;}
+  ST.err=e.status?e.message:"Can't reach the service desk — try again or contact support.";
+}
+function stSet(s){
+  ST.session=s;ST.err="";
+  try{sessionStorage.setItem(SKEY,s.id);}catch(e){}
+  if(s.mode==="ask"&&s.status==="answered"&&s.answer&&(s.answer.rows||[]).length&&!ST.shown[s.id]){ST.shown[s.id]=1;openAnswer(s);}
+  stPoll();
+}
+function stPoll(){
+  stStop();const s=ST.session;
+  if(view!=="studio"||!stWatch(s))return;
+  ST.timer=setTimeout(async()=>{
+    try{
+      const n=await api("GET","/api/studio/sessions/"+encodeURIComponent(s.id));
+      if(!ST.session||ST.session.id!==s.id)return;
+      ST.fails=0;stSet(n);stPaint();
+    }catch(e){
+      if(!ST.session||ST.session.id!==s.id)return;
+      if(e.status===401){showLogin("Your session has ended — please sign in again.");return;}
+      if(e.status===404){stReset();ST.err="That Studio session is no longer available. Start a new one.";stPaint();return;}
+      if(++ST.fails>=5){ST.err="Lost touch with Studio — check your connection, then reload to resume.";stPaint();return;}
+      stPoll();
+    }
+  },1500);
+}
+async function stCall(method,path,body,ok){
+  if(ST.busy)return;ST.busy=true;ST.err="";stPaint();
+  try{const r=await api(method,path,body);if(ok)ok(r);}
+  catch(e){stFail(e);}
+  ST.busy=false;stPaint();
+}
+const sp=()=>"/api/studio/sessions/"+encodeURIComponent(ST.session.id);
+function stStart(){
+  const text=(ST.prompt||"").trim();if(!text||ST.busy)return;
+  ST.answers={};ST.note="";ST.open={};ST.sig="";
+  stCall("POST","/api/studio/sessions",{mode:ST.mode,prompt:text},s=>stSet(s));
+}
+const stAnswer=skip=>stCall("POST",sp()+"/answers",{answers:skip?{}:ST.answers},s=>{ST.answers={};stSet(s);});
+const stApprove=()=>stCall("POST",sp()+"/plan",{decision:"approve"},s=>stSet(s));
+function stAdjust(){const n=(ST.note||"").trim();if(!n){toast("Say what to change first");return;}
+  stCall("POST",sp()+"/plan",{decision:"adjust",note:n},s=>{ST.note="";stSet(s);});}
+const stGate=(g,d)=>stCall("POST",sp()+"/gates/"+encodeURIComponent(g),{decision:d},s=>stSet(s));
+function stRestore(cp,name){
+  if(!confirm(`Restore ${name}? This puts everything back to how it was at that checkpoint.`))return;
+  stCall("POST",sp()+"/checkpoints/"+encodeURIComponent(cp)+"/restore",{},s=>{stSet(s);toast("Restored "+name);});}
+async function stReview(cp){
+  try{
+    const r=await api("GET",sp()+"/checkpoints/"+encodeURIComponent(cp));
+    const c=r.checkpoint||{};
+    openPanel("Review · "+(c.name||"checkpoint"),`
+      <p style="margin-top:0">${esc(r.description||"")}</p>
+      ${(r.groups||[]).map(g=>`<div class="card" style="margin-bottom:10px"><div class="c-h"><h3>${esc(g.category)}</h3><span class="chip">${g.count}</span></div>
+        <div class="c-b"><ul class="items" style="margin:0">${(g.items||[]).map(i=>`<li><span class="ty">${esc(i.type)}</span><b style="flex:1">${esc(i.name)}</b><span class="chip ${i.change==="New"?"ok":"info"}">${esc(i.change)}</span></li>`).join("")}</ul></div></div>`).join("")}
+      <div class="help">💡 Restore puts everything back to this version. <a href="${SUPPORT}">How checkpoints work →</a></div>`);
+  }catch(e){if(e.status===401){showLogin("Your session has ended — please sign in again.");return;}toast(e.status?e.message:"Can't reach the service desk — try again or contact support.");}
+}
+function openAnswer(s){
+  const a=s.answer||{};
+  const t=(a.rows||[]).length?`<div class="tbl-wrap"><table class="mini-t"><thead><tr>${(a.columns||[]).map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${a.rows.map(r=>`<tr style="cursor:default">${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:"";
+  openPanel("Results",`<p style="margin-top:0">${esc(a.text||"")}</p>${t}`);
+}
+function openPanel(title,html){
+  const p=$("#sidePanel");
+  p.innerHTML=`<div class="ph"><span style="flex:1">${esc(title)}</span><button class="iconbtn" id="panelX" aria-label="Close panel">✕</button></div><div class="pb">${html}</div>`;
+  p.hidden=false;document.body.classList.add("panel-open");$("#panelX").onclick=closePanel;
+}
+function closePanel(){const p=$("#sidePanel");if(p){p.hidden=true;p.innerHTML="";}document.body.classList.remove("panel-open");}
+
+const helpLine=(txt)=>`<div class="help" style="margin-top:12px">💡 ${txt} <a href="${SUPPORT}">Learn more →</a></div>`;
+const isOpenK=(k,def)=>ST.open[k]===undefined?def:ST.open[k];
+function flowHtml(a){return `<div class="flow" aria-label="Flow diagram">${(a||[]).map((n,i)=>(i?`<span class="arr">→</span>`:"")+`<span class="node">${esc(n&&n.label||n)}</span>`).join("")}</div>`;}
+
+function gateHtml(g){
+  const pend=g.state==="pending";
+  return `<div class="gate ${esc(g.state)}"><div class="g-h"><span class="chip ${g.kind==="code"?"info":"warn"}">${g.kind==="code"?"Code change":"Script"}</span><span>${esc(g.title)}</span>
+    <span class="chip ${g.state==="approved"?"ok":g.state==="rejected"?"crit":"warn"}" style="margin-left:auto">${pend?"Needs your approval":g.state==="approved"?"Approved":"Rejected"}</span></div>
+    <div style="font-size:13px;margin-top:6px"><b>Why:</b> ${esc(g.purpose||"")}<br><b>Scope:</b> ${esc(g.scope||"")}</div>
+    <pre class="code">${esc(g.code||"")}</pre>
+    ${pend?`<div class="acts" style="margin-top:0"><button class="btn p" data-act="gate" data-g="${esc(g.id)}" data-d="approve" ${ST.busy?"disabled":""}>Approve</button>
+      <button class="btn g" data-act="gate" data-g="${esc(g.id)}" data-d="reject" ${ST.busy?"disabled":""}>Reject</button></div>
+      ${helpLine("Once approved, a script can't be edited by hand. Changes go through Studio and need approval again.")}`:""}
+  </div>`;
+}
+function stepsHtml(s){
+  const p=s.plan;
+  return `<ol class="steps">${p.steps.map(st=>{
+    const gs=(s.gates||[]).filter(g=>g.stepId===st.id);
+    const w=st.worker;const hasBody=!!(st.detail||w||gs.length);
+    const open=isOpenK("step-"+st.id,st.state==="running"||gs.some(g=>g.state==="pending"));
+    const tick=st.state==="done"?"✓":st.state==="failed"?"✕":"";
+    return `<li><details class="stp ${esc(st.state)}" data-k="step-${esc(st.id)}" ${open&&hasBody?"open":""}>
+      <summary><span class="tick">${tick}</span><span>${esc(st.title)}</span></summary>
+      ${hasBody?`<div class="sb">${st.detail?`<div>${esc(st.detail)}</div>`:""}
+        ${w?`<div class="worker">${w.running?`<span class="spin"></span>`:"✓"} ${esc(w.label||"Sub-agent")} · ${w.running?"Running":"Finished"} · ${Number(w.tools)||0} tools</div>`:""}
+        ${gs.map(gateHtml).join("")}</div>`:""}
+    </details></li>`;}).join("")}</ol>`;
+}
+function threadHtml(){
+  const s=ST.session;let h="";
+  if(ST.err)h+=`<div class="state err" role="alert" style="padding:14px"><b>${esc(ST.err)}</b><div><a href="${SUPPORT}">Contact support →</a></div></div>`;
+  if(!s)return h;
+  h+=`<div class="bubble">${esc(s.prompt||"")}</div>`;
+  const busyNow=stWatch(s)&&s.status!=="awaiting_gate";
+  h+=`<div class="says"><div class="cop-logo">F</div><span>${esc(s.statusLine||"")}</span>${busyNow?`<span class="spin"></span>`:""}
+    ${s.cost!=null?`<span class="chip" title="What this has cost so far">$${Number(s.cost).toFixed(2)}</span>`:""}</div>`;
+  if(s.demo)h+=`<div class="help">Demo mode: the real builder isn't connected, so this walks through the steps with sample content.</div>`;
+  if(s.status==="clarifying"&&s.clarify){
+    const integ=/integrat|connect|webhook|\bapi\b|oauth/i.test(s.prompt||"");
+    h+=`<div class="card qcard"><div class="c-h"><h3>A few quick questions</h3><span class="chip">${s.clarify.questions.length} of up to 4</span></div><div class="c-b">
+      ${s.clarify.questions.map(q=>`<label for="q-${esc(q.id)}">${esc(q.text)}</label>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:""}
+        <textarea id="q-${esc(q.id)}" data-in="ans" data-q="${esc(q.id)}" maxlength="2000">${esc(ST.answers[q.id]||"")}</textarea>`).join("")}
+      ${integ?`<div class="dev"><b>Connecting another system?</b> Tell me the vendor, the purpose (send, pull, or two-way), the type (REST, webhook or email) and how it signs in (basic, OAuth or API key). A link to their API docs helps a lot.</div>`:""}
+      <div class="acts"><button class="btn p" data-act="answer" ${ST.busy?"disabled":""}>Continue</button><button class="btn g" data-act="skip" ${ST.busy?"disabled":""}>Skip — use sensible defaults</button></div>
+      ${helpLine("Loose answers are fine. Floppy turns them into a spec and shows you what it assumed.")}</div></div>`;
+  }
+  if(s.plan){
+    const p=s.plan,total=p.total||p.steps.length,done=p.done!=null?p.done:p.steps.filter(x=>x.state==="done").length;
+    const wait=s.status==="awaiting_approval";
+    h+=`<div class="card"><div class="c-h"><h3>Plan</h3><span class="chip ${wait?"warn":done===total?"ok":"info"}">${wait?"Waiting for approval":done===total?"Complete":"In progress"} · ${done}/${total}</span></div><div class="c-b">
+      ${p.summary?`<div style="font-weight:700;margin-bottom:4px">${esc(p.summary)}</div>`:""}
+      ${flowHtml(p.flow)}
+      ${stepsHtml(s)}
+      ${(p.deviations||[]).length?`<div class="dev"><b>Where this differs from what you asked, and why</b><ul style="margin:6px 0 0;padding-left:18px">${p.deviations.map(d=>`<li>${esc(d.what)} <span style="color:var(--muted)">— ${esc(d.why)}</span></li>`).join("")}</ul></div>`:""}
+      ${wait?`<div class="acts"><button class="btn p" data-act="approve" ${ST.busy?"disabled":""}>Approve</button></div>
+        <div class="adj" style="margin-top:12px"><label for="adjNote" style="font-weight:700;font-size:13px">Suggest adjustments</label>
+          <textarea id="adjNote" data-in="note" maxlength="2000" placeholder="For example: use 48 hours instead of 24">${esc(ST.note)}</textarea>
+          <div class="acts"><button class="btn g" data-act="adjust" ${ST.busy?"disabled":""}>Send adjustments</button></div></div>
+        ${helpLine("Nothing is built until you approve. Every script and code change is shown to you first.")}`:""}
+    </div></div>`;
+  }
+  if((s.selfCheck||[]).length)h+=`<div class="card"><div class="c-h"><h3>Self-check</h3></div><div class="c-b"><ul class="items" style="margin:0">${s.selfCheck.map(c=>`<li><span class="chip ${c.result==="ok"?"ok":c.result==="fixed"?"info":"crit"}">${c.result==="ok"?"OK":c.result==="fixed"?"Fixed":"Problem"}</span><span style="flex:1">${esc(c.text)}</span></li>`).join("")}</ul></div></div>`;
+  for(const c of s.checkpoints||[])h+=`<div class="card"><div class="c-b"><div class="cp"><b>${esc(c.name)}</b>
+    ${c.restoredAt?`<span class="chip ok">Restored</span>`:""}
+    <button class="btn g" data-act="review" data-cp="${esc(c.id)}">Review</button>
+    <button class="btn g" data-act="restore" data-cp="${esc(c.id)}" data-n="${esc(c.name)}" ${ST.busy?"disabled":""}>Restore</button></div>
+    <ul class="items">${(c.items||[]).map(i=>`<li><span class="ty">${esc(i.type)}</span><span style="flex:1">${esc(i.name)}</span><span class="chip ${i.change==="New"?"ok":"info"}">${esc(i.change)}</span></li>`).join("")}</ul></div></div>`;
+  if(s.test)h+=`<div class="card"><div class="c-h"><h3>Test</h3><span class="chip">dedicated test records only</span></div><div class="c-b"><ol class="steps">${s.test.plan.map(t=>`<li><div class="stp ${esc(t.state)}"><div style="display:flex;gap:9px;align-items:center;padding:9px 12px;font-weight:600"><span class="tick">${t.state==="done"?"✓":""}</span>${esc(t.title)}</div></div></li>`).join("")}</ol>${s.test.cleanedUp?`<div class="noted">✓ Test records cleaned up</div>`:""}</div></div>`;
+  if(s.report){const r=s.report;
+    h+=`<div class="card rep"><div class="c-h"><h3>Final report</h3></div><div class="c-b">
+      <h4>Architecture</h4>${flowHtml(r.architecture)}
+      <h4>What's installed</h4><div class="tbl-wrap"><table class="mini-t"><thead><tr><th>Name</th><th>Type</th><th>Purpose</th></tr></thead><tbody>${(r.installed||[]).map(i=>`<tr style="cursor:default"><td>${esc(i.name)}</td><td>${esc(i.type)}</td><td>${esc(i.purpose)}</td></tr>`).join("")}</tbody></table></div>
+      <h4>How it works</h4><ol>${(r.how||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+      <h4>What was validated</h4><ul class="chk">${(r.validated||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <h4>What next?</h4>${(r.followups||[]).map((x,i)=>`<button class="fu" data-act="followup" data-t="${esc(x)}">${i+1}. ${esc(x)}</button>`).join("")}
+    </div></div>`;}
+  if(s.status==="answered"&&s.answer){const a=s.answer;
+    h+=`<div class="card"><div class="c-b"><div style="white-space:pre-wrap">${esc(a.text||"")}</div>
+      ${(a.rows||[]).length?`<div class="acts"><button class="btn g" data-act="results">View results (${a.rows.length}) ▸</button></div>`:""}
+      ${helpLine("Answers come from your live data. Wide tables open in the side panel.")}</div></div>`;}
+  if(["done","failed","answered"].includes(s.status))h+=`<div class="acts" style="margin-top:0"><button class="btn p" data-act="new">${s.status==="failed"?"Start again":"New request"}</button></div>`;
+  return h;
+}
+function vStudio(){
+  const ask=ST.mode==="ask",can=ask||isAdmin();
+  return `
+  <div class="crumb"><b>✦ Studio</b></div>
+  <div class="pagehead"><div><h1 class="h1">✦ Studio</h1>
+    <p class="sub">Say what you want in plain words. Floppy asks, plans, and builds it once you approve.</p></div></div>
+  <div id="stRoot">
+    <div class="st-tabs" role="tablist"><button role="tab" aria-selected="${!ask}" class="${ask?"":"on"}" data-act="mode" data-m="build">Build</button>
+      <button role="tab" aria-selected="${ask}" class="${ask?"on":""}" data-act="mode" data-m="ask">Ask about your data</button></div>
+    <div class="st-prompt">
+      <div class="p-h" id="stLabel">${ask?"What do you want to know?":"What do you want to build?"}
+        <span class="mic-help" id="stMicHelp" hidden title="Voice input needs a browser that supports speech recognition, such as Chrome, Edge or Safari.">ⓘ</span></div>
+      <textarea id="stPrompt" data-in="prompt" maxlength="4000" aria-labelledby="stLabel" placeholder="${ask?"For example: how many P1 incidents were opened this week?":"For example: a workflow that sends an approval to the manager when someone asks for a laptop"}">${esc(ST.prompt)}</textarea>
+      <div class="p-f"><button class="micbtn" id="stMic" type="button" title="Speak your request" aria-label="Speak your request" aria-pressed="false">🎙</button><span class="grow"></span>
+        <button class="btn p" id="stSend" data-act="send" ${can?"":"disabled"}>${ask?"Ask Floppy":"Build with Floppy"}</button></div>
+    </div>
+    ${can?"":`<div class="help" style="margin-top:10px">Only administrators can build. You can still use <b>Ask about your data</b>. <a href="${SUPPORT}">Ask for access →</a></div>`}
+    <div class="chips">${CHIPS[ST.mode].map(c=>`<button class="chipbtn" data-act="chip" data-t="${esc(c[1])}"><span>${c[0]}</span>${esc(c[1])}</button>`).join("")}</div>
+    ${helpLine(ask?"Ask a question about your incidents, requests, changes or teams. Answers are read-only.":"You can build tables, catalog items, workflows and approvals, roles and access, users, API endpoints, server and client logic, dashboards, reports and integrations. Floppy asks up to 4 questions, shows a plan, and only builds after you approve.")}
+    <div class="thread" id="stThread" aria-live="polite"></div>
+  </div>`;
+}
+function studioMount(){
+  const root=$("#stRoot");if(!root)return;
+  wireMic($("#stMic"),$("#stMicHelp"),$("#stPrompt"));
+  root.oninput=e=>{const t=e.target,k=t.dataset.in;if(!k)return;
+    if(k==="prompt")ST.prompt=t.value;else if(k==="note")ST.note=t.value;else if(k==="ans")ST.answers[t.dataset.q]=t.value;};
+  root.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.k)ST.open[e.target.dataset.k]=e.target.open;},true);
+  root.onclick=e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const d=b.dataset;
+    switch(d.act){
+      case "mode":ST.mode=d.m;render();break;
+      case "chip":ST.prompt=d.t;{const t=$("#stPrompt");t.value=d.t;t.focus();}break;
+      case "send":stStart();break;
+      case "answer":stAnswer(false);break;
+      case "skip":stAnswer(true);break;
+      case "approve":stApprove();break;
+      case "adjust":stAdjust();break;
+      case "gate":stGate(d.g,d.d);break;
+      case "review":stReview(d.cp);break;
+      case "restore":stRestore(d.cp,d.n);break;
+      case "results":openAnswer(ST.session);break;
+      case "followup":openStudio({q:d.t,mode:"build"});break;
+      case "new":stReset();ST.prompt="";render();break;
+    }};
+  ST.sig="";stPaint();
+  if(!ST.session){let id=null;try{id=sessionStorage.getItem(SKEY);}catch(e){}
+    if(id)api("GET","/api/studio/sessions/"+encodeURIComponent(id)).then(s=>{if(!ST.session&&view==="studio"){stSet(s);stPaint();}},e=>{if(e.status===401)showLogin("Your session has ended — please sign in again.");else try{sessionStorage.removeItem(SKEY);}catch(x){}});}
+  else stPoll();
+}
+function stPaint(){
+  const root=$("#stRoot");if(!root)return;
+  const sig=JSON.stringify([ST.session,ST.busy,ST.err]);if(sig===ST.sig)return;ST.sig=sig;
+  const a=document.activeElement,keep=a&&root.contains(a)&&a.id&&$("#stThread").contains(a)?{id:a.id,s:a.selectionStart}:null;
+  $("#stThread").innerHTML=threadHtml();
+  const send=$("#stSend");if(send)send.disabled=ST.busy||!(ST.mode==="ask"||isAdmin());
+  if(keep){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
+}
+
+/* ---------------- voice (browser speech recognition, no cost) ---------------- */
+function wireMic(btn,helpEl,input){
+  if(!btn)return;
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){btn.hidden=true;if(helpEl)helpEl.hidden=false;return;}
+  let rec=null;
+  btn.onclick=()=>{
+    if(rec){rec.stop();return;}
+    rec=new R();rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.continuous=false;
+    const base=input.value?input.value.replace(/\s*$/," "):"";
+    btn.classList.add("rec");btn.setAttribute("aria-pressed","true");
+    rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;input.value=base+t;input.dispatchEvent(new Event("input",{bubbles:true}));};
+    rec.onerror=e=>toast(e.error==="not-allowed"?"Microphone blocked — allow it in your browser settings":"Couldn't hear that — try again");
+    rec.onend=()=>{rec=null;btn.classList.remove("rec");btn.setAttribute("aria-pressed","false");input.focus();};
+    try{rec.start();}catch(e){rec=null;btn.classList.remove("rec");}
+  };
+}
+
+/* ---------------- new incident ---------------- */
+function vNewInc(){
+  return `
+  <div class="crumb"><span data-v="incidents" class="lnk">Incidents</span> › <b>New incident</b></div>
+  <div class="pagehead"><div><h1 class="h1">New incident</h1><p class="sub">Log what's wrong. You're recorded as the caller.</p></div></div>
+  <form class="card" id="nform" style="max-width:640px"><div class="c-b qcard">
+    <label for="nt" style="margin-top:0">Title</label><textarea id="nt" maxlength="200" rows="1" required></textarea>
+    <label for="nd">What happened?</label><textarea id="nd" maxlength="4000" rows="4" required></textarea>
+    <div class="err" id="nerr" role="alert" style="color:var(--crit);font-weight:600;margin-top:8px"></div>
+    <div class="acts"><button class="btn p" type="submit" id="nbtn">Create incident</button><button class="btn g" type="button" data-v="incidents">Cancel</button></div>
+    <div class="help" style="margin-top:12px">💡 Priority is worked out from urgency and impact. <a href="${SUPPORT}">Need help? →</a></div>
+  </div></form>`;
+}
+
 /* ---------------- render ---------------- */
 let renderSeq=0;
 async function render(){
   const c=$("#canvas");const seq=++renderSeq;
+  stStop();
   renderNav();
   const dyn={overview:[vOverview,"overview"],incidents:[vIncidents,"incidents"],record:[vRecord,"the incident"],board:[vBoard,"the board"]};
   let html;
   if(view==="rest")html=vRest();
+  else if(view==="studio")html=vStudio();
+  else if(view==="newinc")html=vNewInc();
   else if(dyn[view]){
     c.innerHTML=loadingHtml(dyn[view][1]);
     try{html=await dyn[view][0]();}
@@ -680,7 +1042,18 @@ async function render(){
   c.querySelectorAll("tr[data-id],.scard[data-id]").forEach(el=>el.onclick=()=>{recId=el.dataset.id;go("record");});
   c.querySelectorAll(".lnk,[data-v]").forEach(el=>{if(el.dataset.v)el.onclick=()=>go(el.dataset.v);});
   c.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>render());
-  const ni=$("#newInc");if(ni)ni.onclick=()=>toast("Say: “create an incident for …” — Floppy drafts it for approval");
+  c.querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>openStudio({q:b.dataset.build,mode:"build"}));
+  c.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>openStudio({q:b.dataset.ask,mode:"ask",run:true}));
+  c.querySelectorAll("[data-notify]").forEach(b=>b.onclick=()=>{lsSet("itsm.notify",[...lsGet("itsm.notify",[]),b.dataset.notify]);render();});
+  if(view==="studio")studioMount();
+  const ni=$("#newInc");if(ni)ni.onclick=()=>go("newinc");
+  const nf=$("#nform");if(nf){$("#nt").focus();nf.onsubmit=async ev=>{ev.preventDefault();
+    const title=$("#nt").value.trim(),description=$("#nd").value.trim(),err=$("#nerr"),btn=$("#nbtn");
+    if(!title||!description){err.textContent="Add a title and say what happened.";return;}
+    btn.disabled=true;err.textContent="";
+    try{const r=await api("POST","/api/incidents",{title,description});toast("Incident created");recId=r.id;go("record");}
+    catch(e){btn.disabled=false;if(e.status===401){showLogin("Your session has ended — please sign in again.");return;}
+      err.textContent=e.status?"Couldn't create the incident: "+e.message:"Can't reach the service desk — try again or contact support.";}};}
   const f=$("#incFilter");if(f)f.oninput=()=>{const q=f.value.trim().toLowerCase();
     c.querySelectorAll("#incBody tr").forEach(tr=>tr.hidden=!!q&&!tr.dataset.hay.includes(q));};
   const sr=$("#sendReq");if(sr)sr.onclick=async()=>{
@@ -697,51 +1070,82 @@ async function render(){
     catch(e){btn.disabled=false;toast(e.status===401?"Please sign in again":e.status?("Couldn't add the comment: "+e.message):"Can't reach the service desk — try again or contact support.");}
   };
 }
-function go(v){view=v;if(v!=="record")recId=null;render();}
+function hashFor(v){return "#/"+(v==="record"?"incidents/"+encodeURIComponent(recId):v==="newinc"?"incidents/new":v);}
+function applyHash(){
+  const h=location.hash.replace(/^#\/?/,""),[path,qs]=h.split("?"),seg=path.split("/").filter(Boolean),v=seg[0]||"overview";
+  recId=null;
+  if(v==="incidents"&&seg[1]==="new")view="newinc";
+  else if(v==="incidents"&&seg[1]){view="record";try{recId=decodeURIComponent(seg[1]);}catch(e){view="incidents";}}
+  else view=NAV.some(n=>n.id===v)?v:"overview";
+  if(view==="studio"&&qs){const q=new URLSearchParams(qs);if(q.get("mode")==="ask")ST.mode="ask";if(q.get("q")&&!ST.session)ST.prompt=q.get("q").slice(0,4000);}
+}
+function go(v){
+  view=v;if(v!=="record")recId=null;
+  const rc=lsGet("itsm.recent",[]);if(NAV.some(n=>n.id===v)){lsSet("itsm.recent",[v,...rc.filter(x=>x!==v)].slice(0,6));}
+  const h=hashFor(v);
+  if(location.hash===h)render();else location.hash=h; // hashchange re-renders
+}
+window.addEventListener("hashchange",()=>{if(!me)return;applyHash();render();});
 
 /* ---------------- copilot ---------------- */
 function renderCop(){
   $("#cop").innerHTML=`
-    <div class="cop-head"><div class="cop-logo">✦</div><div><div style="font-weight:800">Floppy</div>
+    <div class="cop-head"><div class="cop-logo">F</div><div><div style="font-weight:800">Floppy</div>
       <div style="color:var(--muted);font-size:12px;font-weight:600">Your ITSM copilot</div></div>
       <button class="iconbtn menu-toggle" id="copClose" style="margin-left:auto">✕</button></div>
     <div class="sug"><div class="s-top"><span class="s-ic" style="background:var(--c-fail)">⚡</span>No suggestions yet</div>
       <p>When Floppy spots something worth your attention — like a likely change-induced failure — it will show up here for you to approve or dismiss.</p></div>
+    <div class="acts" style="margin:0 0 12px"><button class="btn p" id="copStudio">✦ Open Studio</button></div>
     <div class="help">💡 Type a request up top in plain English. Floppy plans it, shows the cost, and waits for your approval before changing anything. <a href="${SUPPORT}">Learn more →</a></div>`;
   const cc=$("#copClose");if(cc)cc.onclick=()=>$("#cop").classList.remove("open");
+  $("#copStudio").onclick=()=>{closeDrawers();go("studio");};
 }
 
-/* ---------------- command bar ---------------- */
+/* ---------------- command bar: find records as you type; Enter opens Studio ---------------- */
 const CMDS=[
-  {t:"create a dashboard of P1 incidents",v:"dashboards",ic:"◳",c:"--c-rep"},
-  {t:"show me the sprint board",v:"board",ic:"▤",c:"--c-board"},
-  {t:"open the incident list",v:"incidents",ic:"◆",c:"--c-inc"},
-  {t:"connect to Jira with OAuth",v:"integrations",ic:"⇌",c:"--c-integ"},
-  {t:"build a record producer “Report Outage”",v:"catalog",ic:"▚",c:"--c-cat"},
-  {t:"set failure-detection window to 48h",v:"failure",ic:"⚡",c:"--c-fail"},
-  {t:"test a REST call to our incident API",v:"rest",ic:"{ }",c:"--c-integ"},
+  {t:"A dashboard of P1 incidents",mode:"build",ic:"◳",c:"--c-rep"},
+  {t:"A role that can close incidents but not delete them",mode:"build",ic:"⚿",c:"--c-admin"},
+  {t:"An API that returns open P1 incidents",mode:"build",ic:"{ }",c:"--c-integ"},
+  {t:"How many incidents are open right now?",mode:"ask",ic:"◆",c:"--c-inc"},
 ];
-function route(text){
-  const s=text.toLowerCase();
-  const map=[["dashboard","dashboards"],["report","reports"],["board","board"],["kanban","board"],["sprint","board"],
-    ["story","epics"],["epic","epics"],["incident","incidents"],["request","requests"],["problem","problems"],
-    ["change","changes"],["task","tasks"],["catalog","catalog"],["producer","catalog"],["cmdb","cmdb"],["ci ","cmdb"],
-    ["failure","failure"],["flow","flow"],["oauth","integrations"],["connect","integrations"],["integrat","integrations"],
-    ["rest","rest"],["api","rest"],["postman","rest"],["notif","notifications"],["email","notifications"],
-    ["role","roles"],["access","roles"],["user","users"],["group","users"],["asset","assets"],["portfolio","spm"],["spm","spm"]];
-  for(const [k,v] of map)if(s.includes(k))return v;
-  return "dashboards";
-}
 function initCmd(){
-  const inp=$("#cmd"),pop=$("#cmdPop");
-  const fill=()=>{pop.innerHTML=`<div class="lbl">Try saying…</div>`+CMDS.map(c=>
-    `<button class="cmd-chip" data-v="${c.v}" data-t="${esc(c.t)}"><span class="ci" style="background:var(${c.c})">${c.ic}</span>${esc(c.t)}</button>`).join("");
-    pop.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{run(b.dataset.t,b.dataset.v);});};
-  inp.onfocus=()=>{fill();pop.hidden=false;};
-  inp.onblur=()=>setTimeout(()=>pop.hidden=true,180);
-  inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim()){run(inp.value.trim(),route(inp.value));}};
-  function run(text,v){inp.value="";pop.hidden=true;go(v);
-    toast(`Opened ${v} for “${text.length>42?text.slice(0,40)+'…':text}”`);}
+  const inp=$("#cmd"),pop=$("#cmdPop");let seq=0,tm=null;
+  wireMic($("#cmdMic"),$("#cmdMicHelp"),inp);
+  const row=(attrs,ic,c,inner)=>`<button class="cmd-chip" ${attrs}><span class="ci" style="background:var(${c})">${ic}</span>${inner}</button>`;
+  async function fill(){
+    const q=inp.value.trim(),my=++seq;let recs=[];
+    if(q.length>=2&&me){try{recs=(await api("GET","/api/incidents?limit=5&q="+encodeURIComponent(q))).items||[];}catch(e){}}
+    if(my!==seq)return;
+    let h="";
+    if(recs.length)h+=`<div class="lbl">Records</div>`+recs.map(r=>row(`data-rec="${esc(r.id)}"`,"◆","--c-inc",`<span class="ref">${esc(r.ref)}</span><span class="tx">${esc(r.title)}</span>`)).join("");
+    if(q){
+      const qs=looksLikeQuestion(q);
+      h+=`<div class="lbl">Floppy · press ⏎</div>`+
+        (qs?row(`data-do="ask"`,"?","--brand",`<span class="tx">Ask about your data: “${esc(q)}”</span>`)+row(`data-do="build"`,"✦","--brand-2",`<span class="tx">Build “${esc(q)}” in Studio</span>`)
+           :row(`data-do="build"`,"✦","--brand-2",`<span class="tx">Build “${esc(q)}” in Studio</span>`)+row(`data-do="ask"`,"?","--brand",`<span class="tx">Ask about your data: “${esc(q)}”</span>`));
+    }else h+=`<div class="lbl">Try saying…</div>`+CMDS.map(c=>row(`data-do="${c.mode}" data-t="${esc(c.t)}"`,c.ic,c.c,`<span class="tx">${esc(c.t)}</span>`)).join("");
+    pop.innerHTML=h;
+  }
+  const show=()=>{fill();pop.hidden=false;};
+  const finish=()=>{inp.value="";pop.hidden=true;inp.blur();};
+  const doIt=(mode,text)=>{finish();openStudio({q:text,mode,run:mode==="ask"});};
+  inp.onfocus=show;
+  inp.onblur=()=>setTimeout(()=>{pop.hidden=true;},150);
+  inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!pop.hidden||document.activeElement===inp){pop.hidden=false;fill();}},220);};
+  inp.onkeydown=e=>{
+    if(e.key==="Escape"){pop.hidden=true;inp.blur();return;}
+    if(e.key==="Enter"&&inp.value.trim()){e.preventDefault();const t=inp.value.trim();doIt(looksLikeQuestion(t)?"ask":"build",t);}
+  };
+  pop.onmousedown=e=>e.preventDefault();
+  pop.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.rec){finish();recId=b.dataset.rec;go("record");}
+    else if(b.dataset.do)doIt(b.dataset.do,b.dataset.t||inp.value.trim());};
+  document.addEventListener("keydown",e=>{
+    const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
+    const hit=(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k");
+    if(hit&&me){e.preventDefault();inp.focus();inp.select();}
+  });
+  $("#studioBtn").onclick=()=>go("studio");
 }
 
 /* ---------------- misc ---------------- */
@@ -765,7 +1169,7 @@ function setUser(u){
   else{w.hidden=true;so.hidden=true;}
 }
 function showLogin(msg){
-  setUser(null);counts.incidents=null;renderSeq++;
+  stReset();setUser(null);counts.incidents=null;renderSeq++;
   $("#app").hidden=true;$("#scrim").classList.remove("on");
   const L=$("#login");L.hidden=false;
   L.innerHTML=`<div class="login-wrap"><form class="login" id="lform" novalidate>
@@ -790,7 +1194,7 @@ function showLogin(msg){
 }
 function enterApp(u){
   setUser(u);$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
-  view="overview";recId=null;renderCop();render();
+  applyHash();renderCop();render();
 }
 async function boot(){
   $("#signout").onclick=async()=>{try{await api("POST","/api/auth/logout");}catch(e){}showLogin("You've been signed out.");};

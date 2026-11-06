@@ -45,6 +45,9 @@ Format: `KEY=value` lines. The file holds secrets: keep it `root:itsm-api 0640`;
 | `ITSM_LOGIN_MAX_ATTEMPTS` | `5` | Failed logins per IP+login per window (per IP: 4x) |
 | `ITSM_LOGIN_WINDOW_SECONDS` | `900` | Rate-limit window |
 | `ITSM_LOG_DIR` | `/var/log/itsm-api` | Where `auth.jsonl` is written |
+| `ITSM_BUILDER_URL` | `https://agent.getservices.ai/builder/api` | AI builder base URL used by Studio |
+| `ITSM_BUILDER_TOKEN` | empty (Studio off) | Shared service token for the builder. Server-side only; never sent to the browser |
+| `ITSM_BUILDER_TIMEOUT_MS` | `20000` | Per-call timeout to the builder |
 
 ### iTop service account
 
@@ -66,7 +69,7 @@ The service account acts on behalf of every user; the logged-in user's login is 
   ```json
   {"ts":"2026-11-04T10:00:00.000Z","event":"login_failed","login":"alice","ip":"203.0.113.9","userAgent":"...","reason":"invalid_credentials"}
   ```
-  `event` is one of `login`, `login_failed`, `login_rate_limited`, `logout`. Handy: `jq -c 'select(.event!="login")' /var/log/itsm-api/auth.jsonl`.
+  `event` is one of `login`, `login_failed`, `login_rate_limited`, `logout`, plus Studio events `studio_start`, `studio_plan`, `studio_gate`, `studio_restore` (who, session, decision). Handy: `jq -c 'select(.event!="login")' /var/log/itsm-api/auth.jsonl`.
 
 ## Endpoints
 
@@ -84,6 +87,9 @@ All JSON; lists are `{items,total,limit,offset}` with `?limit` (1-200, default 5
 | GET | `/api/users`, `/api/teams` (+ `/:id`) | iTop Person and Team |
 | GET | `/api/stats/summary` | counts by status/priority for incidents and requests, by status for changes (cached 30 s) |
 | GET | `/healthz` | no auth |
+| POST, GET | `/api/studio/sessions`, `/api/studio/sessions/:id` | start a Studio session (`{mode:'build'\|'ask', prompt}`); poll its state every 1-2 s |
+| POST | `/api/studio/sessions/:id/answers`, `/plan`, `/gates/:gate` | answer clarifying questions; approve or adjust the plan; approve or reject a script or code change |
+| GET, POST | `/api/studio/sessions/:id/checkpoints/:cp`, `.../restore` | review or restore a checkpoint |
 
 `PATCH ... {"status": "resolved"}` runs iTop's lifecycle transition (stimulus): `assigned`→`ev_assign`, `pending`→`ev_pending`, `resolved`→`ev_resolve`, `closed`→`ev_close`. iTop can refuse (e.g. a missing `solution`), which returns `409 transition_refused`.
 
@@ -122,3 +128,14 @@ The script creates the `itsm-api` system user, copies the code to `/opt/itsm-api
 - iTop REST operations (`core/get`, `core/create`, `core/update`, `core/apply_stimulus`, `core/check_credentials`): same page
 - OQL (query language used for filters): <https://www.itophub.io/wiki/page?id=latest:oql:start>
 - iTop data model reference: <https://www.itophub.io/wiki/page?id=latest:datamodel:start>
+
+## Studio (AI builder proxy)
+
+`/api/studio/*` forwards to the AI builder (`ITSM_BUILDER_URL`) so the browser never holds a builder secret.
+
+- The shared service token (`ITSM_BUILDER_TOKEN`) lives only in `/etc/itsm/env` and is sent as `Authorization: Bearer`. The signed-in user goes along as `X-ITSM-User`, `X-ITSM-User-Name` and `X-ITSM-Roles` (URL-encoded), so the builder knows who made each request.
+- Who may use it: any non-portal user can **ask about data**; only the `Administrator` role can **build**.
+- itsm-api remembers which user started each session and answers `404` to anyone else. This map is in memory (restart = old sessions are not reachable from the UI).
+- Not configured (`ITSM_BUILDER_TOKEN` empty) gives `503 studio_unavailable`; builder down or rejecting our token gives `502 builder_unavailable`, without leaking upstream details.
+- In mock mode a built-in demo builder with the same contract runs, so the UI and tests work without the real one.
+- Contract with the builder (paths relative to `ITSM_BUILDER_URL`, same shapes as the itsm-api routes above): see the header of [`src/studio.js`](src/studio.js). **This contract was written on our side; confirm it against the builder's actual API before going live.**

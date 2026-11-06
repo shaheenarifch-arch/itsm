@@ -3,6 +3,7 @@ import { HttpError } from './errors.js';
 import {
   ENTITIES, parseBody, parseFilters, parsePaging,
 } from './mapping.js';
+import { createStudio } from './studio.js';
 import {
   AuditLog, COOKIE_NAME, RateLimiter, SessionStore,
 } from './security.js';
@@ -51,6 +52,7 @@ export function createApp({ config, backend, audit }) {
   const limitIp = new RateLimiter({ max: config.loginMaxAttempts * 4, windowSeconds: config.loginWindowSeconds });
   const limitPair = new RateLimiter({ max: config.loginMaxAttempts, windowSeconds: config.loginWindowSeconds });
   let statsCache = null;
+  const studio = createStudio(config);
 
   const clientIp = (req) => {
     if (config.trustProxy) {
@@ -158,6 +160,32 @@ export function createApp({ config, backend, audit }) {
     };
     statsCache = { at: Date.now(), body };
     return body;
+  });
+
+  // ---- studio (proxy to the AI builder; the service token never leaves this server)
+  const studioAudit = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
+  route('POST', '/api/studio/sessions', true, async (ctx) => {
+    const s = await studio.start(ctx.session.user, ctx.body);
+    studioAudit(ctx, 'studio_start', { mode: s.mode, session: s.id });
+    return reply(201, s);
+  });
+  route('GET', '/api/studio/sessions/:id', true, (ctx) => studio.get(ctx.session.user, ctx.params.id));
+  route('POST', '/api/studio/sessions/:id/answers', true, (ctx) => studio.answers(ctx.session.user, ctx.params.id, ctx.body));
+  route('POST', '/api/studio/sessions/:id/plan', true, async (ctx) => {
+    const out = await studio.plan(ctx.session.user, ctx.params.id, ctx.body);
+    studioAudit(ctx, 'studio_plan', { session: ctx.params.id, decision: ctx.body?.decision });
+    return out;
+  });
+  route('POST', '/api/studio/sessions/:id/gates/:gate', true, async (ctx) => {
+    const out = await studio.gate(ctx.session.user, ctx.params.id, ctx.params.gate, ctx.body);
+    studioAudit(ctx, 'studio_gate', { session: ctx.params.id, gate: ctx.params.gate, decision: ctx.body?.decision });
+    return out;
+  });
+  route('GET', '/api/studio/sessions/:id/checkpoints/:cp', true, (ctx) => studio.checkpoint(ctx.session.user, ctx.params.id, ctx.params.cp));
+  route('POST', '/api/studio/sessions/:id/checkpoints/:cp/restore', true, async (ctx) => {
+    const out = await studio.restore(ctx.session.user, ctx.params.id, ctx.params.cp);
+    studioAudit(ctx, 'studio_restore', { session: ctx.params.id, checkpoint: ctx.params.cp });
+    return out;
   });
 
   // ---- request pipeline

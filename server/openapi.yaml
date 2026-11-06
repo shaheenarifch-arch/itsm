@@ -99,6 +99,11 @@ paths:
       tags: [incidents]
       summary: List incidents
       parameters:
+    StudioId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/q'
@@ -421,6 +426,124 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/StatsSummary' }
         '401': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions:
+    post:
+      tags: [studio]
+      summary: Start a Studio session ("build" or "ask about your data")
+      description: Proxied to the AI builder with the server-side service token. Build needs the Administrator role; ask needs any non-portal role.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode, prompt]
+              properties:
+                mode: { type: string, enum: [build, ask] }
+                prompt: { type: string, maxLength: 4000 }
+      responses:
+        '201': { $ref: '#/components/responses/StudioSession' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions/{id}:
+    get:
+      tags: [studio]
+      summary: Current state of a session (the UI polls this every 1-2 s)
+      parameters: [{ $ref: '#/components/parameters/StudioId' }]
+      responses:
+        '200': { $ref: '#/components/responses/StudioSession' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions/{id}/answers:
+    post:
+      tags: [studio]
+      summary: Answer the clarifying questions (loose plain-language answers are fine)
+      parameters: [{ $ref: '#/components/parameters/StudioId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers: { type: object, additionalProperties: { type: string, maxLength: 2000 } }
+      responses:
+        '200': { $ref: '#/components/responses/StudioSession' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions/{id}/plan:
+    post:
+      tags: [studio]
+      summary: Approve the plan, or suggest adjustments
+      parameters: [{ $ref: '#/components/parameters/StudioId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [approve, adjust] }
+                note: { type: string, maxLength: 2000, description: Required when decision is adjust }
+      responses:
+        '200': { $ref: '#/components/responses/StudioSession' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions/{id}/gates/{gate}:
+    post:
+      tags: [studio]
+      summary: Approve or reject one script or code change shown inline
+      parameters:
+        - { $ref: '#/components/parameters/StudioId' }
+        - { name: gate, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [approve, reject] }
+      responses:
+        '200': { $ref: '#/components/responses/StudioSession' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions/{id}/checkpoints/{cp}:
+    get:
+      tags: [studio]
+      summary: Review a checkpoint (change set grouped by category, with a plain-language description)
+      parameters:
+        - { $ref: '#/components/parameters/StudioId' }
+        - { name: cp, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/studio/sessions/{id}/checkpoints/{cp}/restore:
+    post:
+      tags: [studio]
+      summary: Restore a checkpoint
+      parameters:
+        - { $ref: '#/components/parameters/StudioId' }
+        - { name: cp, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { $ref: '#/components/responses/StudioSession' }
+        '404': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     sessionCookie:
@@ -460,6 +583,18 @@ components:
     agent: { name: agent, in: query, description: Person id., schema: { type: string } }
     service: { name: service, in: query, description: Service id., schema: { type: string } }
   responses:
+    StudioSession:
+      description: Session state (status, clarify, plan, gates, selfCheck, checkpoints, test, report, answer)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, mode, status]
+            properties:
+              id: { type: string }
+              mode: { type: string, enum: [build, ask] }
+              status: { type: string, enum: [clarifying, planning, awaiting_approval, building, awaiting_gate, testing, done, failed, answered] }
+              statusLine: { type: string }
     Error:
       description: Error
       content:
