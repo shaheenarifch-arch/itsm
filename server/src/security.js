@@ -88,7 +88,7 @@ export class RateLimiter {
 
 /** Append-only JSON-lines audit log (logins, failures, logouts). Never records passwords. */
 export class AuditLog {
-  /** @param {string} dir */
+  /** @param {string} dir @param {string} [name] */
   constructor(dir, name = 'auth.jsonl') {
     this.file = join(dir, name);
     this.chain = Promise.resolve();

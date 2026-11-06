@@ -48,6 +48,11 @@ Format: `KEY=value` lines. The file holds secrets: keep it `root:itsm-api 0640`;
 | `ITSM_BUILDER_URL` | `https://agent.getservices.ai/builder/api` | AI builder base URL used by Studio |
 | `ITSM_BUILDER_TOKEN` | empty (Studio off) | Shared service token for the builder. Server-side only; never sent to the browser |
 | `ITSM_BUILDER_TIMEOUT_MS` | `20000` | Per-call timeout to the builder |
+| `ITSM_DATA_DIR` | `ITSM_LOG_DIR` | Where `mcp-state.json` (token hashes, on/off) is kept; must be writable by the service |
+| `ITSM_PUBLIC_URL` | `https://itsm-api.getservices.ai` | Public base URL shown on the MCP admin page |
+| `ITSM_MCP_ENABLED` | `1` | `0` switches MCP off at start (admins can also toggle it in the UI) |
+| `ITSM_MCP_RATE_PER_MINUTE` / `ITSM_MCP_WRITE_RATE_PER_MINUTE` | `60` / `10` | Per-token limits |
+| `ITSM_MCP_ALLOWED_ORIGINS` | empty | Extra browser origins allowed on `/mcp` (on top of `ITSM_ALLOWED_ORIGINS`) |
 
 ### iTop service account
 
@@ -146,12 +151,15 @@ The script creates the `itsm-api` system user, copies the code to `/opt/itsm-api
 
 ## MCP server (phase 1)
 
-`POST /mcp` is ITSM's own Model Context Protocol server (Streamable HTTP, JSON-RPC 2.0; `GET` returns 405, so no SSE stream is offered yet). It runs inside this process, with no extra service.
+`POST https://itsm-api.getservices.ai/mcp`: Model Context Protocol, Streamable HTTP, JSON-RPC 2.0, stateless, JSON responses (protocol versions 2025-06-18, 2025-03-26, 2024-11-05). Supports `initialize`, `ping`, `tools/list|call`, `resources/list|templates/list|read`, `prompts/list|get`. `GET /mcp` returns 405 (no SSE stream yet).
 
-- **Auth:** `Authorization: Bearer itsm_pat_…`, a per-user personal access token created in the UI under Profile → Access tokens (`POST /api/tokens`). Scopes `read` / `write`, 1–365 days, revocable, shown once and stored only as a SHA-256 hash in `$ITSM_DATA_DIR/mcp-state.json`. Max 10 active tokens per user. Impersonation sessions and portal roles cannot create tokens. OAuth 2.1 one-click connect is phase 2.
-- **Runs as the token owner:** every call goes through the same backend as the REST API with the owner's identity. A snapshot of the owner's roles is taken when the token is created (revoke and re-create after a role change). There is no super-user token.
-- **Tools:** `search`, `get_record`, `list_incidents`, `my_work`, `lookup_ci`, `stats` (read); `create_incident`, `update_incident`, `assign`, `add_comment` (write, each accepts `preview: true` to show the change first); `close_incidents` (always a **pending approval**, applied only after an administrator approves in ITSM). **Resources:** `itsm://incident|request|change|ci/{id}`, `itsm://dashboard/summary`. **Prompts:** `triage_incident`, `draft_change_plan`, `post_incident_review`.
-- **Limits and audit:** `ITSM_MCP_RATE_PER_MINUTE` (default 60 per client, `429` + `Retry-After`), `ITSM_MCP_MAX_SESSIONS` (default 50, `503` beyond). Every tool call is written to `auth.jsonl` as `mcp_call` (client, user, tool, arguments with secrets masked, result). Admins can switch the server off, disable tools, revoke or kill-switch a client, and decide approvals (`/api/mcp/*`, UI at `#/integrations/mcp`).
-- **Config:** `ITSM_DATA_DIR` (default = `ITSM_LOG_DIR`), `ITSM_MCP_PUBLIC_URL` (shown in the help card).
-- **Mock mode** seeds a test client token for `alice` (`itsm_pat_mock_test_agent_token_not_for_production`). Never run mock mode in production.
-- **Not in phase 1:** tools for requests/changes/problems/tasks/alerts/flows/Floppy builds, per-domain/role tool toggles (needs #18/#20), group queues in `my_work`, OAuth, the "Try it" console, building tools by writing, Floppy as MCP client.
+- **Auth:** `Authorization: Bearer itsm_pat_...`, a per-user personal access token created in Profile > Access tokens (`POST /api/tokens`). Scope `read` or `write`, expires in 1-90 days (default 30), max 10 active per user, revocable by the owner or an Administrator. The token is shown once; only its SHA-256 hash is stored in `mcp-state.json`. Tokens work only on `/mcp` (not on `/api/*`) and session cookies do not work on `/mcp`. Portal users cannot create or use tokens.
+- **Tools:** `search`, `get_record`, `list_incidents`, `my_work`, `lookup_ci`, `get_stats` (read); `create_incident`, `add_comment`, `assign_incident` (write scope + a role that may write). Each has a JSON schema; arguments are validated; unknown arguments are rejected.
+- **Safety rules:** no deletes and no status changes; resolved/closed incidents cannot be commented on or assigned; comments are prefixed `[via MCP: <client>]`; assignees must exist; long text is truncated in outputs; the server instructions tell models that ticket text is data, not commands.
+- **Limits:** 60 calls/min and 10 writes/min per token (429 + `Retry-After`); 20 bad tokens per IP per 15 min locks that IP out; `Origin` must be an allowed origin (clients without `Origin` are fine).
+- **Audit:** every call is appended to `$ITSM_LOG_DIR/mcp.jsonl` (user, token id, client, tool, argument *names* only, result). Token create/revoke/toggle go to `auth.jsonl`. Tokens, hashes and ticket text are never logged.
+- **Admin:** `/api/admin/mcp` (+ `PATCH` on/off, `DELETE /tokens/:id`, `/logs`), Administrator only; UI at Admin: MCP.
+- **Role limits to know:** the token carries a snapshot of the owner's roles from creation time, so a role change only applies to new tokens (revoke old ones). Phase 2 re-reads roles per call once #18 lands.
+- **Check with MCP Inspector:** `npx @modelcontextprotocol/inspector --cli https://itsm-api.getservices.ai/mcp --transport http --header "Authorization: Bearer $TOKEN" --method tools/list`. `test/mcp.test.js` covers the same protocol surface in-process.
+
+Not in phase 1 (needs #26/#18/#20/#11): OAuth 2.1 and dynamic client registration, SSE stream, tools for requests/changes/problems/tasks/alerts/flows/Floppy, build-by-writing, Floppy as MCP client.

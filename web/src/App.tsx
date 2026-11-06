@@ -7,14 +7,16 @@ import { ChangeList, CmdbList, IncidentList, MyWork, RequestList } from './pages
 import { ChangeDetail, CiDetail } from './pages/details';
 import { TicketForm } from './pages/TicketForm';
 import { Portal, PortalNew } from './pages/Portal';
-import { AccessTokens, McpAdmin } from './pages/Mcp';
+import { AccessTokens } from './pages/AccessTokens';
+import { AdminMcp } from './pages/AdminMcp';
 
-function Guard({ agent }: { agent?: boolean }) {
+function Guard({ agent, admin }: { agent?: boolean; admin?: boolean }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
   if (loading) return <p aria-busy="true" style={{ padding: 24 }}>Loading…</p>;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
   if (agent && user.role !== 'agent') return <Navigate to="/portal" replace />;
+  if (admin && !user.admin) return <Navigate to="/" replace />;
   return <Outlet />;
 }
 
@@ -41,6 +43,10 @@ export function App() {
             <Route path="/changes/:id" element={<ChangeDetail />} />
             <Route path="/cmdb" element={<CmdbList />} />
             <Route path="/cmdb/:id" element={<CiDetail />} />
+            <Route path="/profile/tokens" element={<AccessTokens />} />
+            <Route element={<Guard admin />}>
+              <Route path="/admin/mcp" element={<AdminMcp />} />
+            </Route>
           </Route>
         </Route>
       </Route>

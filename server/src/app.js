@@ -1,11 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { HttpError, scrub } from './errors.js';
 import {
   ENTITIES, parseBody, parseFilters, parsePaging,
 } from './mapping.js';
 import { createStudio } from './studio.js';
-import { createMcp, isAdmin, isAgent } from './mcp.js';
-import { McpStore, SCOPES, MAX_TOKENS_PER_USER } from './mcp-store.js';
+import { createMcp } from './mcp.js';
+import { TokenStore, isAdmin, isAgent } from './tokens.js';
 import {
   AuditLog, COOKIE_NAME, RateLimiter, SessionStore,
 } from './security.js';
@@ -55,6 +56,8 @@ export function createApp({ config, backend, audit }) {
   const limitPair = new RateLimiter({ max: config.loginMaxAttempts, windowSeconds: config.loginWindowSeconds });
   let statsCache = null;
   const studio = createStudio(config);
+  const tokens = new TokenStore(config.dataDir);
+  const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
 
   const mcpStore = new McpStore(config.dataDir);
   const mcp = createMcp({ config, backend, store: mcpStore, audit: audit_ });
@@ -76,6 +79,8 @@ export function createApp({ config, backend, audit }) {
 
   const cookieAttrs = (maxAge) =>
     `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
+
+  const mcp = createMcp({ config, backend, store: tokens, audit: mcpAudit, getStats: () => getStats(), clientIp });
 
   /** @type {Array<{method:string,re:RegExp,keys:string[],auth:boolean,fn:Function}>} */
   const routes = [];
@@ -158,7 +163,7 @@ export function createApp({ config, backend, audit }) {
     return reply(201, await backend.addComment(ENTITIES.incidents, id, msg, ctx.session.user));
   });
 
-  route('GET', '/api/stats/summary', true, async () => {
+  async function getStats() {
     if (statsCache && statsCache.at > Date.now() - 30_000) return statsCache.body;
     const [incidents, requests, changes] = await Promise.all([
       backend.counts(ENTITIES.incidents, ['status', 'priority']),
@@ -173,6 +178,61 @@ export function createApp({ config, backend, audit }) {
     };
     statsCache = { at: Date.now(), body };
     return body;
+  }
+  route('GET', '/api/stats/summary', true, () => getStats());
+
+  // ---- access tokens (Profile > Access tokens) and MCP admin
+  const requireAgent = (ctx) => {
+    if (!isAgent(ctx.session.user)) throw new HttpError(403, 'forbidden', 'Your role cannot use access tokens');
+  };
+  const requireAdmin = (ctx) => {
+    if (!isAdmin(ctx.session.user)) throw new HttpError(403, 'forbidden', 'Administrator role required');
+  };
+  const tokenAudit = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
+  route('GET', '/api/tokens', true, (ctx) => {
+    requireAgent(ctx);
+    return { items: tokens.list(ctx.session.user.login) };
+  });
+  route('POST', '/api/tokens', true, (ctx) => {
+    requireAgent(ctx);
+    const { token, meta } = tokens.create(ctx.session.user, ctx.body ?? {});
+    tokenAudit(ctx, 'token_created', { token: meta.id, scope: meta.scope, expiresAt: meta.expiresAt });
+    return reply(201, { ...meta, token }); // the only time the plain token is ever returned
+  });
+  route('DELETE', '/api/tokens/:id', true, (ctx) => {
+    requireAgent(ctx);
+    tokens.revoke(ctx.params.id, ctx.session.user.login);
+    tokenAudit(ctx, 'token_revoked', { token: ctx.params.id });
+    return reply(204);
+  });
+  route('GET', '/api/admin/mcp', true, (ctx) => {
+    requireAdmin(ctx);
+    return {
+      enabled: config.mcpEnabled && tokens.enabled, endpoint: `${config.publicUrl}/mcp`,
+      tokens: tokens.listAll(), clients: tokens.clients(),
+      limits: { perMinute: config.mcpRatePerMinute, writesPerMinute: config.mcpWriteRatePerMinute },
+    };
+  });
+  route('PATCH', '/api/admin/mcp', true, (ctx) => {
+    requireAdmin(ctx);
+    if (typeof ctx.body?.enabled !== 'boolean') throw new HttpError(400, 'validation_failed', 'enabled must be true or false');
+    tokens.setEnabled(ctx.body.enabled);
+    tokenAudit(ctx, 'mcp_toggled', { enabled: ctx.body.enabled });
+    return { enabled: config.mcpEnabled && tokens.enabled };
+  });
+  route('DELETE', '/api/admin/mcp/tokens/:id', true, (ctx) => {
+    requireAdmin(ctx);
+    tokens.revoke(ctx.params.id, null);
+    tokenAudit(ctx, 'token_revoked', { token: ctx.params.id, byAdmin: true });
+    return reply(204);
+  });
+  route('GET', '/api/admin/mcp/logs', true, async (ctx) => {
+    requireAdmin(ctx);
+    await mcpAudit.flush();
+    const limit = parsePaging(ctx.query).limit;
+    let lines = [];
+    try { lines = readFileSync(mcpAudit.file, 'utf8').trim().split('\n').filter(Boolean).slice(-limit).reverse(); } catch { /* no log yet */ }
+    return { items: lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) };
   });
 
   // ---- MCP server (Streamable HTTP) + access tokens + admin
@@ -304,7 +364,7 @@ export function createApp({ config, backend, audit }) {
     if (allowed) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Access-Control-Allow-Credentials', 'true');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
       res.setHeader('Access-Control-Max-Age', '600');
     }
@@ -328,6 +388,7 @@ export function createApp({ config, backend, audit }) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     try {
       const url = new URL(req.url, 'http://x');
+      if (url.pathname === '/mcp') return await mcp.handleHttp(req, res);
       const originOk = applyCors(req, res);
       if (req.method === 'OPTIONS') {
         if (!originOk) throw new HttpError(403, 'origin_not_allowed', 'Origin not allowed');
@@ -375,6 +436,8 @@ export function createApp({ config, backend, audit }) {
   return {
     server,
     audit: audit_,
+    mcpAudit,
+    tokens,
     sessions,
     mcpStore,
     async close() {
@@ -382,6 +445,7 @@ export function createApp({ config, backend, audit }) {
       await new Promise((r) => server.close(r));
       server.closeAllConnections?.();
       await audit_.flush();
+      await mcpAudit.flush();
     },
   };
 }

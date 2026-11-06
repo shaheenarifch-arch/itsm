@@ -1,5 +1,5 @@
 export type Role = 'agent' | 'user';
-export interface User { id: string; name: string; email: string; role: Role; teams: string[] }
+export interface User { id: string; name: string; email: string; role: Role; teams: string[]; admin?: boolean }
 export interface Team { id: string; name: string }
 export interface Comment { id: string; author: string; body: string; created_at: string; kind: 'comment' | 'system' }
 export interface Incident {
@@ -25,3 +25,14 @@ export const INCIDENT_STATES = ['New', 'In Progress', 'On Hold', 'Resolved', 'Cl
 export const REQUEST_STATES = ['New', 'Approved', 'In Progress', 'Fulfilled', 'Closed'];
 export const PRIORITIES = ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'];
 export const isOpen = (s: string) => !['Resolved', 'Closed', 'Fulfilled'].includes(s);
+
+export interface AccessToken {
+  id: string; name: string; scope: 'read' | 'write'; hint: string; createdAt: string; expiresAt: string;
+  lastUsedAt: string | null; lastClient: string | null; status: 'active' | 'expired' | 'revoked'; owner?: string;
+}
+export interface McpAdmin {
+  enabled: boolean; endpoint: string; tokens: AccessToken[];
+  clients: { client: string; tokens: number; lastUsedAt: string | null }[];
+  limits: { perMinute: number; writesPerMinute: number };
+}
+export interface McpLogEntry { ts: string; login?: string; client?: string; tool?: string; ok?: boolean; error?: string; write?: boolean; event?: string }
