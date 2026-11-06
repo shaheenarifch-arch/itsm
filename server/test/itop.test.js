@@ -47,7 +47,7 @@ test('login checks credentials against iTop REST and reads profiles', async () =
     assert.equal(bad.status, 401);
     const ok = await s.login('good', 'pw');
     assert.equal(ok.status, 200);
-    assert.deepEqual(ok.body.user, { login: 'good', name: 'Good User', email: 'good@example.com', roles: ['Service Desk Agent', 'Portal user'] });
+    assert.deepEqual(ok.body.user, { login: 'good', name: 'Good User', email: 'good@example.com', roles: ['Service Desk Agent', 'Portal user'], contactId: 5 });
     const cc = itop.calls.filter((c) => c.operation === 'core/check_credentials');
     assert.equal(cc.length, 2);
     assert.deepEqual(cc[0].auth, ['svc', 'svc-pass']);

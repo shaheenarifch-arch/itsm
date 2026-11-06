@@ -170,6 +170,38 @@ A dashboard spec is `{shows, groupBy, period, placement}`: shows = `open_inciden
 The Bhaddru builder saves chat-built dashboards here with the shared service token: `Authorization: Bearer
 $ITSM_BUILDER_TOKEN` plus `X-ITSM-User`, `X-ITSM-User-Name`, `X-ITSM-Roles` for the admin who approved it.
 
+## Service Catalog: order to fulfillment
+
+`catalog.js` adds the request lifecycle on top of the back end's tickets:
+
+```
+order an item (portal)  ->  ticket created (user request; "Report an issue" items open an incident)
+                        ->  approval, if the item needs it (Administrators approve or reject; reject needs a reason)
+                        ->  one fulfillment task per step, routed to a team (Tasks page)
+                        ->  every task closed  ->  order fulfilled  ->  ticket resolved with a summary of the work
+```
+
+- Catalog items have order-form questions (text, long text, choice; required or not), an approval setting, the teams
+  that fulfil them, and a visibility (everyone, or agents only). 8 default items are created on first run; admins
+  add more from Builder Studio ("Create a catalog item") or `POST /api/catalog`, and retire them with `PATCH {active:false}`.
+- Catalog, orders and tasks are kept in `catalog.json` in `ITSM_DATA_DIR`. Every step is also written to the ticket's
+  public log, and to `auth.jsonl` (`catalog_order`, `catalog_approved`, `catalog_rejected`, `catalog_task`, `catalog_item_*`).
+- If the back end refuses a status change (for example it wants the ticket assigned before it can be resolved), the
+  server assigns it to the task's team and the person closing the task, then resolves. If that is refused too, the
+  order is still fulfilled and the reason is shown on the order (`ticketSync`) so someone can resolve the ticket by hand.
+
+## Test data
+
+`scripts/seed.js` fills an empty back end with test data: 1 organization, 6 people, 3 teams with members
+(Service Desk, Network Operations, Application Support, the teams the default catalog routes to), 4 services,
+4 configuration items, 8 incidents and 4 user requests. Safe to re-run: existing records are matched by name and left alone.
+
+```bash
+cd /opt/itsm-api            # wherever the server is installed
+sudo -u itsm-api node scripts/seed.js --dry-run                          # show what it would create
+sudo -u itsm-api env ADMIN_FIRST=Shaheen ADMIN_LAST=Arif node scripts/seed.js   # create it, and fix the admin's placeholder name
+```
+
 ## MCP server (phase 1)
 
 `POST https://itsm-api.getservices.ai/mcp`: Model Context Protocol, Streamable HTTP, JSON-RPC 2.0, stateless, JSON responses (protocol versions 2025-06-18, 2025-03-26, 2024-11-05). Supports `initialize`, `ping`, `tools/list|call`, `resources/list|templates/list|read`, `prompts/list|get`. `GET /mcp` returns 405 (no SSE stream yet).

@@ -500,7 +500,7 @@ paths:
   /mcp:
     post:
       tags: [mcp]
-      summary: 'MCP server (Streamable HTTP, JSON-RPC 2.0). Methods: initialize, ping, tools/list, tools/call, resources/list, resources/templates/list, resources/read, prompts/list, prompts/get.'
+      summary: "'MCP server (Streamable HTTP, JSON-RPC 2.0). Methods: initialize, ping, tools/list, tools/call, resources/list, resources/templates/list, resources/read, prompts/list, prompts/get.'"
       description: 'Authenticate with Authorization: Bearer itsm_pat_... (personal access token). Stateless; responses are application/json. Notifications return 202.'
       security: [{ personalAccessToken: [] }]
       requestBody:
@@ -722,6 +722,140 @@ paths:
         '200': { description: Data, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DashboardData' } } } } } }
         '400': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
+  /api/catalog:
+    get:
+      tags: [catalog]
+      summary: "Catalog items you can order (?all=1 for admins: include inactive)"
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [catalog]
+      summary: "Add a catalog item (Administrator). Body: name, category, description, help, creates (request|incident), approval (none|manager), visibility, questions[], tasks[]"
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/catalog/{id}:
+    get:
+      tags: [catalog]
+      summary: One catalog item
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [catalog]
+      summary: Change a catalog item (Administrator); saves a new version
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/catalog/{id}/order:
+    post:
+      tags: [catalog]
+      summary: "Order an item. Body: {answers: {questionKey: text}}. Creates the ticket, then approval or fulfillment tasks. 201 {order, ticket}"
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/orders:
+    get:
+      tags: [catalog]
+      summary: Your orders (?scope=all for agents)
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/orders/{id}:
+    get:
+      tags: [catalog]
+      summary: One order with its answers, approval, tasks and history
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/orders/by-ticket/{type}/{tid}:
+    get:
+      tags: [catalog]
+      summary: The catalog order behind a ticket (type = requests|incidents)
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/orders/{id}/approval:
+    post:
+      tags: [catalog]
+      summary: "Approve or reject (Administrator). Body: {decision: approve|reject, note}; reject needs a note"
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/approvals:
+    get:
+      tags: [catalog]
+      summary: Orders waiting for your approval
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/fulfillment-tasks:
+    get:
+      tags: [catalog]
+      summary: Fulfillment tasks (agents). ?state=open|in_progress|closed|cancelled|all&team=
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/fulfillment-tasks/{id}:
+    post:
+      tags: [catalog]
+      summary: "Work a task (agents). Body: {action: start|close|cancel, note}; close and cancel need a note. Closing the last task resolves the ticket"
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/requests/{id}/comments:
+    post:
+      tags: [requests]
+      summary: Add a public comment to a user request
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     sessionCookie:

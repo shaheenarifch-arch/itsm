@@ -29,7 +29,7 @@ id "$SVC_USER" >/dev/null 2>&1 || useradd --system --home-dir "$APP_DIR" --shell
 # 2. Code (no npm dependencies, so a plain copy is enough)
 install -d -m 755 "$APP_DIR"
 rm -rf "$APP_DIR/src" "$APP_DIR/mock"
-cp -r "$REPO_ROOT/server/src" "$REPO_ROOT/server/mock" "$REPO_ROOT/server/package.json" "$REPO_ROOT/server/openapi.yaml" "$APP_DIR/"
+cp -r "$REPO_ROOT/server/src" "$REPO_ROOT/server/scripts" "$REPO_ROOT/server/mock" "$REPO_ROOT/server/package.json" "$REPO_ROOT/server/openapi.yaml" "$APP_DIR/"
 chown -R root:root "$APP_DIR"
 
 # 3. Config: create /etc/itsm/env if missing, otherwise only append absent keys

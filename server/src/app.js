@@ -9,6 +9,7 @@ import { createMcp } from './mcp.js';
 import { TokenStore, isAdmin, isAgent } from './tokens.js';
 import { BuildStore, checkDashboardSpec } from './builds-store.js';
 import { dashboardData } from './dashboards.js';
+import { CatalogStore, registerCatalog } from './catalog.js';
 import { timingSafeEqual } from 'node:crypto';
 import {
   AuditLog, COOKIE_NAME, RateLimiter, SessionStore,
@@ -60,6 +61,7 @@ export function createApp({ config, backend, audit }) {
   let statsCache = null;
   const studio = createStudio(config);
   const builds = new BuildStore(config.dataDir);
+  const catalog = new CatalogStore(config.dataDir);
   const tokens = new TokenStore(config.dataDir);
   const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
 
@@ -124,7 +126,7 @@ export function createApp({ config, backend, audit }) {
     return reply(204);
   });
 
-  const publicUser = (u) => ({ login: u.login, name: u.name, email: u.email, roles: u.roles });
+  const publicUser = (u) => ({ login: u.login, name: u.name, email: u.email, roles: u.roles, contactId: u.contactId ?? null });
   route('GET', '/api/me', true, (ctx) => publicUser(ctx.session.user));
   route('GET', '/healthz', false, () => ({ ok: true, mode: backend.mode }));
 
@@ -148,14 +150,16 @@ export function createApp({ config, backend, audit }) {
     }
   }
 
-  route('POST', '/api/incidents/:id/comments', true, async (ctx) => {
-    const id = idParam(ctx.params.id);
-    const msg = ctx.body?.message;
-    if (typeof msg !== 'string' || !msg.trim() || msg.length > 10000) {
-      throw new HttpError(400, 'validation_failed', 'message must be a non-empty string (max 10000 chars)');
-    }
-    return reply(201, await backend.addComment(ENTITIES.incidents, id, msg, ctx.session.user));
-  });
+  for (const key of ['incidents', 'requests']) {
+    route('POST', `/api/${key}/:id/comments`, true, async (ctx) => {
+      const id = idParam(ctx.params.id);
+      const msg = ctx.body?.message;
+      if (typeof msg !== 'string' || !msg.trim() || msg.length > 10000) {
+        throw new HttpError(400, 'validation_failed', 'message must be a non-empty string (max 10000 chars)');
+      }
+      return reply(201, await backend.addComment(ENTITIES[key], id, msg, ctx.session.user));
+    });
+  }
 
   async function getStats() {
     if (statsCache && statsCache.at > Date.now() - 30_000) return statsCache.body;
@@ -340,6 +344,9 @@ export function createApp({ config, backend, audit }) {
     return { data: await dashboardData(backend, spec) };
   });
 
+  // ---- service catalog: items, orders, approvals, fulfillment tasks (catalog.js)
+  registerCatalog({ route, reply, backend, store: catalog, audit: audit_, isAdmin, isAgent, clientIp });
+
   // ---- request pipeline
   function applyCors(req, res) {
     const origin = req.headers.origin;
@@ -423,6 +430,7 @@ export function createApp({ config, backend, audit }) {
     mcpAudit,
     tokens,
     sessions,
+    catalog,
     async close() {
       sessions.close();
       await new Promise((r) => server.close(r));
