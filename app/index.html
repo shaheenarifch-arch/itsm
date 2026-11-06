@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-  /* Layout: hero command bar on top; 3 columns below — color-coded nav rail, work canvas, Bhaddru copilot.
+  /* Layout: hero command bar on top; 3 columns below — color-coded nav rail, work canvas, Floppy copilot.
      Direction: colorful + simple, ServiceNow-familiar structure. */
   :root{
     --bg:#f4f6fc; --surface:#ffffff; --surface-2:#eef1fa; --rail:#ffffff;
@@ -328,7 +328,7 @@
     <div class="top-actions">
       <a class="iconbtn" title="Help" href="mailto:agents@getservices.ai?subject=ITSM%20help" style="text-decoration:none;display:grid;place-items:center;color:inherit">?</a>
       <button class="iconbtn" id="themeBtn" title="Theme">◐</button>
-      <button class="iconbtn menu-toggle" id="copToggle" title="Bhaddru">✦</button>
+      <button class="iconbtn menu-toggle" id="copToggle" title="Floppy">✦</button>
       <div class="avatar" id="who" title="" hidden></div>
       <button class="signout" id="signout" hidden>Sign out</button>
     </div>
@@ -573,7 +573,7 @@ function vRest(){
   return `
   <div class="crumb"><span>Build & Connect</span> › <b>REST Explorer</b></div>
   <div class="pagehead"><div><h1 class="h1">REST API Explorer</h1>
-    <p class="sub">Postman-style — connect any URL, run calls, read responses. Or just say “connect to Jira” and Bhaddru runs the OAuth.</p></div></div>
+    <p class="sub">Postman-style — connect any URL, run calls, read responses. Or just say “connect to Jira” and Floppy runs the OAuth.</p></div></div>
   <div class="rest">
     <div class="req">
       <div class="r-h">Request</div>
@@ -589,7 +589,7 @@ function vRest(){
     </div>
   </div>
   <div class="feat" style="margin-top:16px">
-    <div class="ft"><b>🔗 Connect by URL</b><span>Paste any endpoint — Bhaddru detects auth, builds the request, shows the response.</span></div>
+    <div class="ft"><b>🔗 Connect by URL</b><span>Paste any endpoint — Floppy detects auth, builds the request, shows the response.</span></div>
     <div class="ft"><b>🔑 OAuth by words</b><span>“Connect to ServiceNow / Jira / Slack” → it walks the OAuth, no config screens.</span></div>
     <div class="ft"><b>📚 Saved requests & environments</b><span>Collections, variables, and Dev/QA/Prod environments like Postman.</span></div>
   </div>`;
@@ -680,7 +680,7 @@ async function render(){
   c.querySelectorAll("tr[data-id],.scard[data-id]").forEach(el=>el.onclick=()=>{recId=el.dataset.id;go("record");});
   c.querySelectorAll(".lnk,[data-v]").forEach(el=>{if(el.dataset.v)el.onclick=()=>go(el.dataset.v);});
   c.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>render());
-  const ni=$("#newInc");if(ni)ni.onclick=()=>toast("Say: “create an incident for …” — Bhaddru drafts it for approval");
+  const ni=$("#newInc");if(ni)ni.onclick=()=>toast("Say: “create an incident for …” — Floppy drafts it for approval");
   const f=$("#incFilter");if(f)f.oninput=()=>{const q=f.value.trim().toLowerCase();
     c.querySelectorAll("#incBody tr").forEach(tr=>tr.hidden=!!q&&!tr.dataset.hay.includes(q));};
   const sr=$("#sendReq");if(sr)sr.onclick=async()=>{
@@ -702,12 +702,12 @@ function go(v){view=v;if(v!=="record")recId=null;render();}
 /* ---------------- copilot ---------------- */
 function renderCop(){
   $("#cop").innerHTML=`
-    <div class="cop-head"><div class="cop-logo">✦</div><div><div style="font-weight:800">Bhaddru</div>
+    <div class="cop-head"><div class="cop-logo">✦</div><div><div style="font-weight:800">Floppy</div>
       <div style="color:var(--muted);font-size:12px;font-weight:600">Your ITSM copilot</div></div>
       <button class="iconbtn menu-toggle" id="copClose" style="margin-left:auto">✕</button></div>
     <div class="sug"><div class="s-top"><span class="s-ic" style="background:var(--c-fail)">⚡</span>No suggestions yet</div>
-      <p>When Bhaddru spots something worth your attention — like a likely change-induced failure — it will show up here for you to approve or dismiss.</p></div>
-    <div class="help">💡 Type a request up top in plain English. Bhaddru plans it, shows the cost, and waits for your approval before changing anything. <a href="${SUPPORT}">Learn more →</a></div>`;
+      <p>When Floppy spots something worth your attention — like a likely change-induced failure — it will show up here for you to approve or dismiss.</p></div>
+    <div class="help">💡 Type a request up top in plain English. Floppy plans it, shows the cost, and waits for your approval before changing anything. <a href="${SUPPORT}">Learn more →</a></div>`;
   const cc=$("#copClose");if(cc)cc.onclick=()=>$("#cop").classList.remove("open");
 }
 
