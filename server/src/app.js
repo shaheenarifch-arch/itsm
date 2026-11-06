@@ -59,16 +59,6 @@ export function createApp({ config, backend, audit }) {
   const tokens = new TokenStore(config.dataDir);
   const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
 
-  const mcpStore = new McpStore(config.dataDir);
-  const mcp = createMcp({ config, backend, store: mcpStore, audit: audit_ });
-  const MOCK_TOKEN = 'itsm_pat_mock_test_agent_token_not_for_production';
-  if (config.mock && !mcpStore.find(MOCK_TOKEN)) {
-    // Seed (#13): one test client + token for the test agent user. Mock mode only.
-    backend.checkCredentials('alice', config.mockPassword).then((u) => {
-      if (u) mcpStore.createToken(u, { name: 'Test agent (mock)', scopes: ['read', 'write'], expiresInDays: 365 }, MOCK_TOKEN);
-    });
-  }
-
   const clientIp = (req) => {
     if (config.trustProxy) {
       const xff = req.headers['x-forwarded-for'];
@@ -235,101 +225,6 @@ export function createApp({ config, backend, audit }) {
     return { items: lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) };
   });
 
-  // ---- MCP server (Streamable HTTP) + access tokens + admin
-  const requireAdmin = (ctx) => {
-    if (!isAdmin(ctx.session.user.roles)) throw new HttpError(403, 'forbidden', 'Administrator role required');
-  };
-  const mcpAudit = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
-
-  route('POST', '/mcp', false, async (ctx) => {
-    const auth = String(ctx.req.headers.authorization || '');
-    const m = /^Bearer (\S+)$/i.exec(auth);
-    const rec = m ? mcpStore.find(m[1]) : null;
-    if (!rec) {
-      ctx.res.setHeader('WWW-Authenticate', 'Bearer realm="ITSM"');
-      audit_.write('mcp_auth_failed', { ip: clientIp(ctx.req) });
-      throw new HttpError(401, 'unauthenticated', 'A valid access token is required');
-    }
-    if (!mcpStore.settings.enabled) throw new HttpError(403, 'mcp_disabled', 'The MCP server is switched off');
-    mcpStore.touch(rec);
-    const out = await mcp.handle(rec, ctx.body, ctx.req.headers['mcp-session-id']);
-    for (const [k, v] of Object.entries(out.headers ?? {})) ctx.res.setHeader(k, v);
-    return reply(out.status, out.body);
-  });
-
-  route('GET', '/api/tokens', true, (ctx) => ({ items: mcpStore.listFor(ctx.session.user.login) }));
-  route('POST', '/api/tokens', true, async (ctx) => {
-    const u = ctx.session.user;
-    if (u.impersonatedBy) throw new HttpError(403, 'forbidden', 'Impersonation sessions cannot create access tokens');
-    if (!isAgent(u.roles)) throw new HttpError(403, 'forbidden', 'Your role cannot create access tokens');
-    const { name, scopes, expiresInDays = 30 } = ctx.body ?? {};
-    if (typeof name !== 'string' || !name.trim() || name.length > 80) throw new HttpError(400, 'validation_failed', 'name is required (max 80 chars)');
-    if (!Array.isArray(scopes) || !scopes.length || !scopes.every((x) => SCOPES.includes(x))) throw new HttpError(400, 'validation_failed', `scopes must be a list of: ${SCOPES.join(', ')}`);
-    if (!Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 365) throw new HttpError(400, 'validation_failed', 'expiresInDays must be 1-365');
-    if (mcpStore.activeCount(u.login) >= MAX_TOKENS_PER_USER) throw new HttpError(409, 'too_many_tokens', `Limit of ${MAX_TOKENS_PER_USER} active tokens reached; revoke one first`);
-    const { secret, token } = mcpStore.createToken(u, { name: name.trim(), scopes: [...new Set(scopes)], expiresInDays });
-    mcpAudit(ctx, 'token_created', { tokenId: token.id, name: token.name, scopes: token.scopes });
-    return reply(201, { ...token, token: secret, note: 'Copy this token now. It is shown once and cannot be retrieved later.' });
-  });
-  route('POST', '/api/tokens/:id/revoke', true, (ctx) => {
-    const t = mcpStore.revoke(ctx.params.id, ctx.session.user.login);
-    if (!t) throw new HttpError(404, 'not_found', 'Not found');
-    mcpAudit(ctx, 'token_revoked', { tokenId: t.id });
-    return mcpStore.publicToken(t);
-  });
-
-  route('GET', '/api/mcp/admin', true, (ctx) => {
-    requireAdmin(ctx);
-    return {
-      serverUrl: config.mcpPublicUrl,
-      settings: mcpStore.settings,
-      activeSessions: mcp.sessionCount(),
-      tools: mcp.docs(),
-      clients: mcpStore.listAll(),
-      approvals: mcpStore.state.approvals.slice(-100).reverse().map(mcp.publicApproval),
-    };
-  });
-  route('PATCH', '/api/mcp/settings', true, (ctx) => {
-    requireAdmin(ctx);
-    const { enabled, disabledTools } = ctx.body ?? {};
-    const patch = {};
-    if (enabled !== undefined) {
-      if (typeof enabled !== 'boolean') throw new HttpError(400, 'validation_failed', 'enabled must be boolean');
-      patch.enabled = enabled;
-    }
-    if (disabledTools !== undefined) {
-      const known = new Set(mcp.tools.map((t) => t.name));
-      if (!Array.isArray(disabledTools) || !disabledTools.every((n) => known.has(n))) throw new HttpError(400, 'validation_failed', 'disabledTools must be a list of tool names');
-      patch.disabledTools = [...new Set(disabledTools)];
-    }
-    if (!Object.keys(patch).length) throw new HttpError(400, 'validation_failed', 'nothing to update');
-    mcpAudit(ctx, 'mcp_settings', patch);
-    return mcpStore.updateSettings(patch);
-  });
-  route('POST', '/api/mcp/clients/:id/revoke', true, (ctx) => {
-    requireAdmin(ctx);
-    const t = mcpStore.revoke(ctx.params.id);
-    if (!t) throw new HttpError(404, 'not_found', 'Not found');
-    mcpAudit(ctx, 'token_revoked', { tokenId: t.id, owner: t.login, byAdmin: true });
-    return mcpStore.publicToken(t);
-  });
-  route('POST', '/api/mcp/clients/:id/disable', true, (ctx) => {
-    requireAdmin(ctx);
-    const disabled = ctx.body?.disabled !== false;
-    const t = mcpStore.setDisabled(ctx.params.id, disabled);
-    if (!t) throw new HttpError(404, 'not_found', 'Not found');
-    mcpAudit(ctx, 'mcp_client_kill_switch', { tokenId: t.id, disabled });
-    return mcpStore.publicToken(t);
-  });
-  route('GET', '/api/mcp/logs', true, async (ctx) => {
-    requireAdmin(ctx);
-    return { items: await mcp.readLogs(100) };
-  });
-  route('POST', '/api/mcp/approvals/:id/decision', true, async (ctx) => {
-    requireAdmin(ctx);
-    return mcp.decideApproval(ctx.params.id, ctx.body?.decision, ctx.session.user);
-  });
-
   // ---- studio (proxy to the AI builder; the service token never leaves this server)
   const studioAudit = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
   route('POST', '/api/studio/sessions', true, async (ctx) => {
@@ -439,7 +334,6 @@ export function createApp({ config, backend, audit }) {
     mcpAudit,
     tokens,
     sessions,
-    mcpStore,
     async close() {
       sessions.close();
       await new Promise((r) => server.close(r));
