@@ -67,7 +67,7 @@ const toCI = (c: any): CI => ({
 });
 
 const isAgent = (roles: string[] | undefined) => (roles ?? []).some((r) => !/^portal/i.test(r));
-const meToUser = (m: any): User => ({ id: m.login, name: m.name, email: m.email ?? '', role: isAgent(m.roles) ? 'agent' : 'user', teams: [] });
+const meToUser = (m: any): User => ({ id: m.login, name: m.name, email: m.email ?? '', role: isAgent(m.roles) ? 'agent' : 'user', teams: [], admin: (m.roles ?? []).includes('Administrator') });
 const personToUser = (p: any): User => ({ id: String(p.id), name: p.name, email: p.email ?? '', role: 'agent', teams: [] });
 
 function sortRows<T>(rows: T[], sort: string | null, order: string | null): T[] {

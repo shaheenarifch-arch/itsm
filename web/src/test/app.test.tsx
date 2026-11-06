@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from '../App';
 import { AuthProvider } from '../auth';
 import { setToken, useFreshMock } from '../api/client';
@@ -55,4 +55,20 @@ test('incident form saves state, priority and assignee, and logs it in the activ
   await user.click(screen.getByRole('button', { name: 'Save' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Incident saved');
   await waitFor(() => expect(screen.getByText(/state → Resolved/)).toBeInTheDocument());
+});
+
+test('access tokens: create shows the token once, then it can be revoked', async () => {
+  const user = userEvent.setup();
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  renderAt('/profile/tokens');
+  await signIn(user);
+  await user.type(await screen.findByLabelText(/^Name/), 'Claude laptop');
+  await user.click(screen.getByRole('button', { name: 'Create token' }));
+  expect(await screen.findByRole('status')).toHaveTextContent(/will not be shown again/i);
+  expect(screen.getByText('itsm_pat_mock_example_token')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  expect(screen.queryByText('itsm_pat_mock_example_token')).not.toBeInTheDocument();
+  await user.click(await screen.findByRole('button', { name: 'Revoke Claude laptop' }));
+  expect(await screen.findByText('revoked')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /add to claude/i })).toBeInTheDocument();
 });

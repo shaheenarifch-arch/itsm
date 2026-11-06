@@ -10,7 +10,7 @@ export function useTheme() {
   return [theme, () => setTheme(theme === 'dark' ? 'light' : 'dark')] as const;
 }
 
-const agentNav = [['/', 'Dashboard'], ['/my-work', 'My work'], ['/incidents', 'Incidents'], ['/requests', 'Requests'], ['/changes', 'Changes'], ['/cmdb', 'CMDB'], ['/portal', 'Portal']];
+const agentNav = [['/', 'Dashboard'], ['/my-work', 'My work'], ['/incidents', 'Incidents'], ['/requests', 'Requests'], ['/changes', 'Changes'], ['/cmdb', 'CMDB'], ['/portal', 'Portal'], ['/profile/tokens', 'Access tokens']];
 const userNav = [['/portal', 'My tickets'], ['/portal/new', 'Get help']];
 
 export function Layout() {
@@ -20,7 +20,7 @@ export function Layout() {
   const [menu, setMenu] = useState(false);
   const loc = useLocation();
   useEffect(() => setMenu(false), [loc.pathname]);
-  const nav = user?.role === 'agent' ? agentNav : userNav;
+  const nav = user?.role === 'agent' ? (user.admin ? [...agentNav, ['/admin/mcp', 'Admin: MCP']] : agentNav) : userNav;
   return (
     <div className="shell">
       <a href="#main" className="skip">Skip to content</a>
