@@ -1,6 +1,6 @@
 // Maps between the UI's view types (types.ts) and the ITSM API contract
 // (server/openapi.yaml). The pages keep their simple shapes; this file is the
-// only place that knows iTop status codes, numeric priorities, Ref objects and
+// only place that knows back-end status codes, numeric priorities, Ref objects and
 // person/team ids. Mock mode (mock.ts) bypasses it.
 import { HttpError } from './mock';
 import type { CI, Change, Comment, Incident, ListResult, ServiceRequest, Summary, Team, User } from './types';
@@ -11,7 +11,7 @@ export type Raw = (method: string, path: string, body?: unknown) => Promise<any>
 type Ref = { id: number; name: string } | null | undefined;
 const refName = (r: Ref) => (r ? r.name : null);
 
-// iTop lifecycle codes → the UI's state labels.
+// Back-end lifecycle codes → the UI's state labels.
 const INCIDENT_STATE: Record<string, string> = {
   new: 'New', assigned: 'In Progress', escalated_tto: 'In Progress', escalated_ttr: 'In Progress',
   waiting_for_approval: 'On Hold', pending: 'On Hold', resolved: 'Resolved', closed: 'Closed',
@@ -22,7 +22,7 @@ const REQUEST_STATE: Record<string, string> = {
 };
 // UI state label → the status an agent can set (TicketUpdate.status). Other labels are not settable.
 const SET_STATUS: Record<string, string> = { 'In Progress': 'assigned', 'On Hold': 'pending', Resolved: 'resolved', Fulfilled: 'resolved', Closed: 'closed' };
-// iTop CI classes for the UI's class filter.
+// Back-end CI classes for the UI's class filter.
 const CI_CLASS: Record<string, string> = { Server: 'Server', 'Network device': 'NetworkDevice', Laptop: 'PC' };
 const CI_LABEL: Record<string, string> = { Server: 'Server', NetworkDevice: 'Network device', PC: 'Laptop' };
 
@@ -118,7 +118,7 @@ export function createApiAdapter(raw: Raw) {
     me ??= await raw('GET', '/api/me');
     const all = await loadPeople();
     const p = all.find((x: any) => me.email && x.email === me.email) ?? all.find((x: any) => x.name === me.name);
-    if (!p) throw new HttpError(400, 'Your account is not linked to a person record in iTop.');
+    if (!p) throw new HttpError(400, 'Your account is not linked to a person record in the service desk.');
     myPersonId = p.id;
     return myPersonId as number;
   };

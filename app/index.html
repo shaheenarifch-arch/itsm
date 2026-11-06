@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
   /* Layout: hero command bar on top; 3 columns below — color-coded nav rail, work canvas, Bhaddru copilot.
-     Direction: colorful + simple, ServiceNow-familiar structure, iTop backend. */
+     Direction: colorful + simple, ServiceNow-familiar structure. */
   :root{
     --bg:#f4f6fc; --surface:#ffffff; --surface-2:#eef1fa; --rail:#ffffff;
     --border:#e7eaf5; --border-2:#d8deef; --fg:#1b2138; --muted:#6b7characters;
@@ -279,10 +279,38 @@
   .scrim{display:none;position:fixed;inset:0;background:rgba(10,12,25,.4);z-index:110}
   .scrim.on{display:block}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ---- sign-in, states ---- */
+  .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+  .login{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:28px}
+  .login h1{margin:14px 0 4px;font-size:22px;letter-spacing:-.02em}
+  .login p.sub{margin:0 0 18px;color:var(--muted)}
+  .login label{display:block;font-weight:700;font-size:12.5px;margin:12px 0 5px}
+  .login input{width:100%;padding:10px 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font:inherit}
+  .login input:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .login .btn{width:100%;justify-content:center;margin-top:18px;padding:10px 14px}
+  .login .err{margin-top:12px;color:var(--crit);font-weight:600;font-size:13px}
+  .login .help{margin-top:16px}
+  .state{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px;color:var(--muted)}
+  .state b{color:var(--fg);font-size:15px}
+  .state.err b{color:var(--crit)}
+  .state a{color:var(--brand);font-weight:700;text-decoration:none}
+  .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--border-2);border-top-color:var(--brand);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cform{display:flex;gap:8px;margin-top:14px}
+  .cform textarea{flex:1;min-height:44px;padding:9px 11px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--surface);color:var(--fg);font:inherit;resize:vertical}
+  .sbar{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;margin:7px 0}
+  .sbar .lbl{width:110px;color:var(--muted)}
+  .sbar .tr{flex:1;height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+  .sbar .tr i{display:block;height:100%;background:var(--brand);border-radius:6px}
+  .sbar .n{width:34px;text-align:right}
+  .signout{font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 8px;border-radius:8px}
+  .signout:hover{background:var(--surface-2)}
 </style>
 </head>
 <body>
-<div class="app">
+<div id="login" hidden></div>
+<div class="app" id="app" hidden>
   <header class="top">
     <button class="iconbtn menu-toggle" id="navToggle" aria-label="Menu">☰</button>
     <div class="brand">
@@ -298,11 +326,11 @@
       <div class="cmd-pop" id="cmdPop" hidden></div>
     </div>
     <div class="top-actions">
-      <button class="iconbtn" title="Help">?</button>
-      <button class="iconbtn" title="Notifications">🔔<span class="dot"></span></button>
+      <a class="iconbtn" title="Help" href="mailto:agents@getservices.ai?subject=ITSM%20help" style="text-decoration:none;display:grid;place-items:center;color:inherit">?</a>
       <button class="iconbtn" id="themeBtn" title="Theme">◐</button>
       <button class="iconbtn menu-toggle" id="copToggle" title="Bhaddru">✦</button>
-      <div class="avatar" title="Shaheen Arif">SA</div>
+      <div class="avatar" id="who" title="" hidden></div>
+      <button class="signout" id="signout" hidden>Sign out</button>
     </div>
   </header>
 
@@ -320,18 +348,18 @@
 const NAV = [
   {g:"Operate"},
   {id:"overview", label:"Overview", ic:"▦", ac:"--brand", ct:""},
-  {id:"incidents", label:"Incidents", ic:"◆", ac:"--c-inc", ct:"24"},
-  {id:"requests", label:"User Requests", ic:"✚", ac:"--c-req", ct:"41"},
-  {id:"problems", label:"Problems", ic:"◈", ac:"--c-prob", ct:"6"},
-  {id:"changes", label:"Changes", ic:"⇄", ac:"--c-chg", ct:"9"},
-  {id:"tasks", label:"Tasks", ic:"✓", ac:"--c-task", ct:"33"},
+  {id:"incidents", label:"Incidents", ic:"◆", ac:"--c-inc", ct:""},
+  {id:"requests", label:"User Requests", ic:"✚", ac:"--c-req", ct:""},
+  {id:"problems", label:"Problems", ic:"◈", ac:"--c-prob", ct:""},
+  {id:"changes", label:"Changes", ic:"⇄", ac:"--c-chg", ct:""},
+  {id:"tasks", label:"Tasks", ic:"✓", ac:"--c-task", ct:""},
   {g:"Agile"},
   {id:"board", label:"Board (Kanban)", ic:"▤", ac:"--c-board", ct:""},
   {id:"epics", label:"Epics & Stories", ic:"❏", ac:"--c-board", ct:""},
   {g:"Build & Connect"},
   {id:"catalog", label:"Service Catalog", ic:"▚", ac:"--c-cat", ct:""},
   {id:"cmdb", label:"CMDB", ic:"⬡", ac:"--c-cmdb", ct:""},
-  {id:"failure", label:"Failure Detection", ic:"⚡", ac:"--c-fail", ct:"3"},
+  {id:"failure", label:"Failure Detection", ic:"⚡", ac:"--c-fail", ct:""},
   {id:"flow", label:"Flow Designer", ic:"⟐", ac:"--c-chg", ct:""},
   {id:"integrations", label:"Integrations", ic:"⇌", ac:"--c-integ", ct:""},
   {id:"rest", label:"REST Explorer", ic:"{ }", ac:"--c-integ", ct:""},
@@ -347,47 +375,45 @@ const NAV = [
   {id:"spm", label:"Portfolio (SPM)", ic:"◉", ac:"--c-spm", tag:"Phase 3"},
 ];
 
-const INCIDENTS = [
-  {ref:"R-000142", title:"Email delivery delayed for Finance", caller:"Aisha Khan", org:"Finance", svc:"Email", sub:"Delivery delay", pri:2, st:"Assigned", team:"Messaging", agent:"SA", ttr:62},
-  {ref:"R-000141", title:"VPN drops every few minutes", caller:"Marcus Lee", org:"Sales", svc:"Network Access", sub:"VPN", pri:1, st:"New", team:"Service Desk", agent:"—", ttr:30},
-  {ref:"R-000140", title:"Laptop won't boot after update", caller:"Jordan Doe", org:"HR", svc:"Endpoint", sub:"Boot failure", pri:3, st:"Pending", team:"Deskside", agent:"RM", ttr:85},
-  {ref:"R-000139", title:"Payroll app returns 500 error", caller:"Rhea Patel", org:"Finance", svc:"Payroll App", sub:"App error", pri:1, st:"Assigned", team:"App Support", agent:"TC", ttr:18, flag:true},
-  {ref:"R-000138", title:"New shared mailbox request", caller:"Talha Ch", org:"IT", svc:"Email", sub:"Mailbox", pri:4, st:"Resolved", team:"Messaging", agent:"SA", ttr:100},
-  {ref:"R-000137", title:"Printer on 3rd floor offline", caller:"Dana Ruiz", org:"Facilities", svc:"Printing", sub:"Device offline", pri:3, st:"Assigned", team:"Deskside", agent:"RM", ttr:54},
-  {ref:"R-000136", title:"Cannot access shared drive", caller:"Omar Said", org:"Legal", svc:"File Share", sub:"Access", pri:2, st:"Pending", team:"Service Desk", agent:"SA", ttr:71},
-];
-const PRI_NAME={1:"P1 · Critical",2:"P2 · High",3:"P3 · Moderate",4:"P4 · Low"};
+/* ---------------- API ---------------- */
+const API_URL="https://itsm-api.getservices.ai";
+class ApiError extends Error{constructor(status,msg){super(msg);this.status=status;}}
+async function api(method,path,body){
+  let res;
+  try{res=await fetch(API_URL+path,{method,credentials:"include",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});}
+  catch(e){throw new ApiError(0,"network");}
+  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){}
+  if(!res.ok){const e=data&&data.error;throw new ApiError(res.status,(e&&typeof e==="object"?e.message:e)||(data&&data.message)||res.statusText||"Request failed");}
+  return data;
+}
+const ST_LABEL={new:"New",assigned:"Assigned",escalated_tto:"Assigned",escalated_ttr:"Assigned",waiting_for_approval:"Pending",pending:"Pending",resolved:"Resolved",closed:"Closed"};
 const ST_STYLE={New:["info"],Assigned:["info"],Pending:["warn"],Resolved:["ok"],Closed:[""]};
-
-const BOARD = {
-  cols:[
-    {id:"backlog", name:"Backlog", c:"#94a3b8"},
-    {id:"todo", name:"To Do", c:"#3b82f6"},
-    {id:"prog", name:"In Progress", c:"#f59e0b"},
-    {id:"review", name:"In Review", c:"#8b5cf6"},
-    {id:"done", name:"Done", c:"#16a34a"},
-  ],
-  items:[
-    {key:"ITSM-101", type:"Epic", title:"Natural-language dashboard builder", pts:21, col:"prog", who:"SA", wc:"#ef4444"},
-    {key:"ITSM-118", type:"Story", title:"Create incident by one English sentence", pts:5, col:"prog", who:"TC", wc:"#0ea5e9"},
-    {key:"ITSM-124", type:"Story", title:"Approve/reject card for every AI change", pts:8, col:"review", who:"SA", wc:"#0ea5e9"},
-    {key:"ITSM-131", type:"Enhancement", title:"Cost meter per session + per action", pts:3, col:"todo", who:"RM", wc:"#8b5cf6"},
-    {key:"ITSM-140", type:"Story", title:"Change-failure correlation score 0–100", pts:13, col:"todo", who:"TC", wc:"#0ea5e9"},
-    {key:"ITSM-145", type:"Bug", title:"Wide result table overflows side panel", pts:2, col:"backlog", who:"RM", wc:"#f43f5e"},
-    {key:"ITSM-150", type:"Enhancement", title:"OAuth connect by words", pts:5, col:"backlog", who:"SA", wc:"#8b5cf6"},
-    {key:"ITSM-099", type:"Story", title:"Record producer: Report Outage", pts:5, col:"done", who:"SA", wc:"#0ea5e9"},
-    {key:"ITSM-092", type:"Epic", title:"REST API Explorer (Postman-style)", pts:21, col:"review", who:"TC", wc:"#ef4444"},
-  ]
-};
-const TYPE_C={Epic:"#ef4444",Story:"#0ea5e9",Enhancement:"#8b5cf6",Bug:"#f43f5e",Task:"#64748b"};
-const TYPE_IC={Epic:"❏",Story:"✦",Enhancement:"⚑",Bug:"●",Task:"✓"};
-
-const AVC={SA:"#f59e0b",TC:"#8b5cf6",RM:"#0ea5e9","—":"#cbd5e1"};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stLabel=c=>ST_LABEL[c]||(c?String(c).replace(/_/g," ").replace(/^\w/,x=>x.toUpperCase()):"—");
+const isOpen=c=>c!=="resolved"&&c!=="closed";
+const PRI_NAME={1:"P1 · Critical",2:"P2 · High",3:"P3 · Moderate",4:"P4 · Low"};
+const IMPACT={1:"Department",2:"Service",3:"Person"};
+const URGENCY={1:"Critical",2:"High",3:"Medium",4:"Low"};
+const refName=r=>r&&r.name?r.name:"";
+const fmtDate=d=>{if(!d)return "—";const t=new Date(d);return isNaN(t)?"—":t.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
+const ago=d=>{const t=new Date(d).getTime();if(isNaN(t))return "";const m=Math.max(0,Math.round((Date.now()-t)/60000));
+  return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago";};
 
 /* ---------------- state ---------------- */
-let view="overview", recRef=null, cost=0.04, applied={};
+let view="overview", recId=null, cost=0.04, applied={};
+let me=null;                       // signed-in user, or null
+let counts={incidents:null};       // nav badge
 const $=s=>document.querySelector(s);
+const AVC={"—":"#cbd5e1"};
+const AVPAL=["#f59e0b","#8b5cf6","#0ea5e9","#16a34a","#ef4444","#14b8a6","#ec4899"];
+const initials=n=>{const w=String(n||"").trim().split(/\s+/).filter(Boolean);return w.length?(w[0][0]+(w[1]?w[1][0]:"")).toUpperCase():"—";};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SUPPORT="mailto:agents@getservices.ai?subject=ITSM%20help";
+
+/* ---------------- shared states ---------------- */
+const loadingHtml=what=>`<div class="state" role="status"><div class="spin"></div><div>Loading ${what}…</div></div>`;
+const emptyHtml=(title,hint)=>`<div class="state"><b>${esc(title)}</b><div>${esc(hint||"")}</div></div>`;
+const errorHtml=()=>`<div class="state err" role="alert"><b>Can't reach the service desk — try again or contact support.</b>
+  <div><button class="btn p" data-retry>Try again</button> &nbsp; <a href="${SUPPORT}">Contact support →</a></div></div>`;
 
 /* ---------------- nav ---------------- */
 function renderNav(){
@@ -397,141 +423,149 @@ function renderNav(){
     const on=n.id===view||(n.id==="incidents"&&view==="record");
     h+=`<button class="nav-i ${on?'on':''}" style="--ac:var(${n.ac})" data-v="${n.id}">
       <span class="ic">${n.ic}</span><span>${n.label}</span>
-      ${n.tag?`<span class="tag">${n.tag}</span>`:n.ct?`<span class="ct">${n.ct}</span>`:''}</button>`;
+      ${n.tag?`<span class="tag">${n.tag}</span>`:(n.id==="incidents"&&counts.incidents!=null)?`<span class="ct">${counts.incidents}</span>`:''}</button>`;
   }
   $("#rail").innerHTML=h;
   $("#rail").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{go(b.dataset.v);closeDrawers();});
 }
 
 /* ---------------- views ---------------- */
-function avatar(w){return `<span class="av" style="background:${AVC[w]||'#94a3b8'}">${w==='—'?'?':w}</span>`;}
-function slaBar(v){const c=v>=100?'var(--ok)':v<40?'var(--crit)':v<70?'var(--warn)':'var(--ok)';
-  return `<span class="sla"><span class="bar"><i style="width:${Math.min(v,100)}%;background:${c}"></i></span><span class="mono" style="font-size:11px;color:var(--muted)">${v>=100?'Met':v+'%'}</span></span>`;}
+/* ---------------- views (each returns html; data comes from the API) ---------------- */
+function avatar(name){const n=name||"";const k=n?initials(n):"—";
+  const bg=n?AVPAL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVPAL.length]:AVC["—"];
+  return `<span class="av" title="${esc(n||"Unassigned")}" style="background:${bg}">${k==="—"?"?":esc(k)}</span>`;}
 
-function vOverview(){
+async function vOverview(){
+  const st=await api("GET","/api/stats/summary");
+  const inc=st.incidents||{},req=st.requests||{},chg=st.changes||{};
+  const sum=(o,pred)=>Object.entries(o||{}).reduce((a,[k,n])=>a+(pred(k)?n:0),0);
+  const open=sum(inc.byStatus,isOpen), openReq=sum(req.byStatus,isOpen);
+  const pri=inc.byPriority||{};
+  counts.incidents=open;renderNav();
   const kpis=[
-    {l:"Open incidents",v:"24",s:"+3 today",cls:"down",c:"--c-inc",ic:"◆"},
-    {l:"P1 critical",v:"2",s:"1 breaching SLA",cls:"down",c:"--crit",ic:"⚡"},
-    {l:"SLA at risk",v:"5",s:"next in 22 min",cls:"",c:"--warn",ic:"⏲"},
-    {l:"Changes this week",v:"9",s:"2 awaiting CAB",cls:"",c:"--c-chg",ic:"⇄"},
-    {l:"Failure alerts",v:"3",s:"1 high correlation",cls:"down",c:"--c-fail",ic:"◈"},
+    {l:"Open incidents",v:open,s:`${inc.total||0} total`,cls:"",c:"--c-inc",ic:"◆"},
+    {l:"P1 critical",v:pri["1"]||0,s:"all incidents",cls:(pri["1"]||0)?"down":"",c:"--crit",ic:"⚡"},
+    {l:"P2 high",v:pri["2"]||0,s:"all incidents",cls:"",c:"--warn",ic:"⏲"},
+    {l:"Open requests",v:openReq,s:`${req.total||0} total`,cls:"",c:"--c-req",ic:"✚"},
+    {l:"Changes",v:chg.total||0,s:"all changes",cls:"",c:"--c-chg",ic:"⇄"},
   ];
+  const byLabel={};for(const [k,n] of Object.entries(inc.byStatus||{})){const l=stLabel(k);byLabel[l]=(byLabel[l]||0)+n;}
+  const rows=["New","Assigned","Pending","Resolved","Closed"].map(l=>[l,byLabel[l]||0]);
+  for(const l of Object.keys(byLabel))if(!rows.some(r=>r[0]===l))rows.push([l,byLabel[l]]);
+  const mx=Math.max(1,...rows.map(r=>r[1]));
+  const chart=inc.total?rows.map(([l,n])=>`<div class="sbar"><span class="lbl">${esc(l)}</span><span class="tr"><i style="width:${(n/mx*100).toFixed(1)}%"></i></span><span class="n">${n}</span></div>`).join(""):emptyHtml("No incidents yet","Incidents will appear here as they are logged.");
   return `
   <div class="crumb"><b>Overview</b></div>
   <div class="pagehead"><div><h1 class="h1">Service Desk Overview</h1>
-    <p class="sub">Live picture across incidents, changes and SLAs — built from your iTop backend.</p></div>
-    <div class="pill"><button class="btn g">This week ▾</button><button class="btn p">✦ Build a view</button></div></div>
+    <p class="sub">Live picture across incidents, changes and SLAs.</p></div>
+    <div class="pill"><button class="btn g" data-retry title="Reload the numbers">↻ Refresh</button></div></div>
   <div class="kpis">${kpis.map(k=>`<div class="kpi">
     <div class="k-top"><span class="k-ic" style="background:var(${k.c})">${k.ic}</span>${k.l}</div>
     <div class="k-val">${k.v}</div><div class="k-sub ${k.cls}">${k.s}</div></div>`).join("")}</div>
   <div class="grid2">
-    <div class="card"><div class="c-h"><h3>Incident volume · last 14 days</h3><span class="chip info">▲ live</span></div>
-      <div class="c-b">${sparkArea()}</div></div>
-    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3><span class="chip crit">1 high</span></div>
-      <div class="c-b" style="display:flex;flex-direction:column;gap:10px">
-        ${failRow("R-000139","CHG00231 · Payroll DB patch",82,"crit")}
-        ${failRow("R-000137","CHG00228 · Print server reboot",54,"warn")}
-        ${failRow("R-000128","CHG00219 · Firewall rule push",37,"")}
-        <div class="help" style="margin-top:4px">These link a new incident to a recent completed change on the same CI, scored 0–100. <a href="#">How scoring works →</a></div>
+    <div class="card"><div class="c-h"><h3>Incident volume · by status</h3><span class="chip info">▲ live</span></div>
+      <div class="c-b">${chart}</div></div>
+    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3></div>
+      <div class="c-b">${emptyHtml("No change-failure alerts yet","When a new incident matches a recent change on the same item, it will show up here.")}
+        <div class="help" style="margin-top:4px">Change-failure alerts link a new incident to a recent completed change, scored 0–100. <a href="${SUPPORT}">Ask how scoring works →</a></div>
       </div></div>
   </div>`;
 }
-function failRow(inc,chg,score,cls){
-  const c=cls==='crit'?'var(--crit)':cls==='warn'?'var(--warn)':'var(--muted)';
-  return `<div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:11px">
-    <div style="width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:${c}">${score}</div>
-    <div style="min-width:0"><div style="font-weight:700" class="mono">${inc}</div>
-      <div style="color:var(--muted);font-size:12.5px;font-weight:600">${chg}</div></div>
-    <span class="chip ${cls}" style="margin-left:auto">${cls==='crit'?'High':cls==='warn'?'Medium':'Low'} match</span></div>`;
-}
-function sparkArea(){
-  const d=[8,11,9,14,12,18,15,21,17,13,19,24,20,24];const w=560,h=130,mx=Math.max(...d);
-  const pts=d.map((v,i)=>[i*(w/(d.length-1)),h-8-(v/mx)*(h-24)]);
-  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  const area=line+` L${w} ${h} L0 ${h} Z`;
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" preserveAspectRatio="none">
-    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="var(--brand)" stop-opacity=".28"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs>
-    ${[0.25,0.5,0.75].map(f=>`<line x1="0" y1="${(h*f).toFixed(0)}" x2="${w}" y2="${(h*f).toFixed(0)}" stroke="var(--border)" stroke-width="1"/>`).join("")}
-    <path d="${area}" fill="url(#g1)"/><path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="4.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+
+async function loadIncidents(){
+  const page=await api("GET","/api/incidents?limit=100");
+  return {items:page.items||[],total:page.total!=null?page.total:(page.items||[]).length};
 }
 
-function vIncidents(){
-  return `
+async function vIncidents(){
+  const {items,total}=await loadIncidents();
+  const openN=items.filter(r=>isOpen(r.status)).length;
+  counts.incidents=openN;renderNav();
+  const head=`
   <div class="crumb"><span>Operate</span> › <b>Incidents</b></div>
   <div class="pagehead"><div><h1 class="h1">Incidents</h1>
-    <p class="sub">iTop · UserRequest + Incident · 24 open</p></div>
-    <div class="pill"><button class="btn p" id="newInc">＋ New incident</button></div></div>
+    <p class="sub">Incidents · ${openN} open</p></div>
+    <div class="pill"><button class="btn p" id="newInc">＋ New incident</button></div></div>`;
+  if(!items.length)return head+`<div class="card">${emptyHtml("No incidents yet","New incidents will appear here as soon as they are logged.")}</div>`;
+  return head+`
   <div class="toolbar">
-    <div class="search">🔎<input placeholder="Filter — or type “show P1s assigned to me”"></div>
-    <button class="btn g">Status ▾</button><button class="btn g">Priority ▾</button><button class="btn g">⚙ Columns</button>
+    <div class="search">🔎<input id="incFilter" placeholder="Filter by ref, title, caller or agent"></div>
   </div>
   <div class="card"><div class="tbl-wrap"><table>
-    <thead><tr><th>Ref</th><th>Title</th><th>Caller</th><th>Service</th><th>Priority</th><th>Status</th><th>Agent</th><th>TTR SLA</th></tr></thead>
-    <tbody>${INCIDENTS.map(r=>`<tr data-ref="${r.ref}">
-      <td><span class="ref">${r.ref}</span></td>
-      <td style="font-weight:600">${esc(r.title)} ${r.flag?'<span class="chip crit" style="margin-left:6px">⚡ linked change</span>':''}</td>
-      <td>${esc(r.caller)}</td><td>${esc(r.svc)}</td>
-      <td><span class="pri" style="--pc:var(--p${r.pri})">P${r.pri}</span></td>
-      <td><span class="st chip ${ST_STYLE[r.st][0]}">${r.st}</span></td>
-      <td>${avatar(r.agent)}</td>
-      <td>${slaBar(r.ttr)}</td></tr>`).join("")}</tbody>
-  </table></div></div>`;
+    <thead><tr><th>Ref</th><th>Title</th><th>Caller</th><th>Service</th><th>Priority</th><th>Status</th><th>Agent</th><th>Updated</th></tr></thead>
+    <tbody id="incBody">${items.map(r=>{const st=stLabel(r.status);const p=r.priority>=1&&r.priority<=4?r.priority:null;
+      const hay=[r.ref,r.title,refName(r.caller),refName(r.agent),refName(r.service)].join(" ").toLowerCase();
+      return `<tr data-id="${esc(r.id)}" data-hay="${esc(hay)}">
+      <td><span class="ref">${esc(r.ref)}</span></td>
+      <td style="font-weight:600">${esc(r.title)}</td>
+      <td>${esc(refName(r.caller))||"—"}</td><td>${esc(refName(r.service))||"—"}</td>
+      <td>${p?`<span class="pri" style="--pc:var(--p${p})">P${p}</span>`:"—"}</td>
+      <td><span class="st chip ${(ST_STYLE[st]||[""])[0]}">${esc(st)}</span></td>
+      <td>${avatar(refName(r.agent))}</td>
+      <td style="color:var(--muted);font-size:12.5px">${esc(ago(r.updatedAt)||"—")}</td></tr>`;}).join("")}</tbody>
+  </table></div>${total>items.length?`<div class="help" style="margin:10px">Showing the latest ${items.length} of ${total} incidents.</div>`:""}</div>`;
 }
 
-function vRecord(){
-  const r=INCIDENTS.find(x=>x.ref===recRef)||INCIDENTS[3];
+async function vRecord(){
+  let r;
+  try{r=await api("GET","/api/incidents/"+encodeURIComponent(recId));}
+  catch(e){if(e.status===404)return `<div class="crumb"><span data-v="incidents" class="lnk">Incidents</span> › <b>Not found</b></div>`+
+    emptyHtml("Incident not found","It may have been removed. Go back to the incident list.");throw e;}
+  const st=stLabel(r.status),p=r.priority>=1&&r.priority<=4?r.priority:null;
+  const logs=(r.comments||[]).slice().reverse();
   return `
-  <div class="crumb"><span data-v="incidents" class="lnk">Incidents</span> › <b>${r.ref}</b></div>
+  <div class="crumb"><span data-v="incidents" class="lnk">Incidents</span> › <b>${esc(r.ref)}</b></div>
   <div class="rec-head"><div class="t">
     <h1 class="h1">${esc(r.title)}</h1>
-    <p class="sub"><span class="ref">${r.ref}</span> · opened 2h ago · origin: Portal</p></div>
+    <p class="sub"><span class="ref">${esc(r.ref)}</span> · opened ${esc(ago(r.createdAt)||"—")}${r.origin?` · origin: ${esc(r.origin.charAt(0).toUpperCase()+r.origin.slice(1))}`:""}</p></div>
     <div class="pill" style="margin-left:auto;display:flex;gap:8px">
-      <span class="st chip ${ST_STYLE[r.st][0]}" style="align-self:center">${r.st}</span>
-      <span class="pri" style="--pc:var(--p${r.pri});align-self:center">${PRI_NAME[r.pri]}</span>
-      <button class="btn g">⋯</button><button class="btn p">Resolve</button></div></div>
-  <div style="display:grid;grid-template-columns:2px;gap:0"></div>
+      <span class="st chip ${(ST_STYLE[st]||[""])[0]}" style="align-self:center">${esc(st)}</span>
+      ${p?`<span class="pri" style="--pc:var(--p${p});align-self:center">${PRI_NAME[p]}</span>`:""}</div></div>
+  ${r.description?`<div class="card" style="margin-bottom:14px"><div class="c-b" style="white-space:pre-wrap">${esc(r.description)}</div></div>`:""}
   <div class="fields">
-    <div class="f"><label>Caller</label><div class="v">${esc(r.caller)}</div></div>
-    <div class="f"><label>Organization</label><div class="v">${esc(r.org)}</div></div>
-    <div class="f"><label>Service</label><div class="v">${esc(r.svc)}</div></div>
-    <div class="f"><label>Service subcategory</label><div class="v">${esc(r.sub)}</div></div>
-    <div class="f"><label>Urgency</label><div class="v">High</div></div>
-    <div class="f"><label>Impact</label><div class="v">Department</div></div>
-    <div class="f"><label>Priority</label><div class="v">${PRI_NAME[r.pri]}</div></div>
-    <div class="f"><label>Assignment team</label><div class="v">${esc(r.team)}</div></div>
-    <div class="f"><label>Agent</label><div class="v">${avatar(r.agent)} ${r.agent==='SA'?'Shaheen Arif':r.agent==='TC'?'Talha Ch':r.agent==='RM'?'R. Mehta':'Unassigned'}</div></div>
-    <div class="f"><label>TTO (time to own)</label><div class="v">${slaBar(Math.min(r.ttr+20,100))}</div></div>
-    <div class="f"><label>TTR (time to resolve)</label><div class="v">${slaBar(r.ttr)}</div></div>
-    <div class="f"><label>Related CI</label><div class="v">${esc(r.svc)} cluster</div></div>
+    <div class="f"><label>Caller</label><div class="v">${esc(refName(r.caller))||"—"}</div></div>
+    <div class="f"><label>Service</label><div class="v">${esc(refName(r.service))||"—"}</div></div>
+    <div class="f"><label>Urgency</label><div class="v">${URGENCY[r.urgency]||"—"}</div></div>
+    <div class="f"><label>Impact</label><div class="v">${IMPACT[r.impact]||"—"}</div></div>
+    <div class="f"><label>Priority</label><div class="v">${p?PRI_NAME[p]:"—"}</div></div>
+    <div class="f"><label>Assignment team</label><div class="v">${esc(refName(r.team))||"Unassigned"}</div></div>
+    <div class="f"><label>Agent</label><div class="v">${avatar(refName(r.agent))} ${esc(refName(r.agent))||"Unassigned"}</div></div>
+    <div class="f"><label>Created</label><div class="v">${esc(fmtDate(r.createdAt))}</div></div>
+    <div class="f"><label>Last updated</label><div class="v">${esc(fmtDate(r.updatedAt))}</div></div>
   </div>
-  <div class="tabs2"><button class="on">Public log</button><button>Private log</button><button>Related changes</button><button>Related CIs</button></div>
-  <div style="padding:6px 2px 0">
-    <div class="logitem pub">${avatar(r.agent)}<div><div style="font-weight:700">${r.agent==='TC'?'Talha Ch':'Agent'} <span class="lt">· 14 min ago · visible to caller</span></div>
-      <div>We've identified a likely cause and are working on it. Expect an update within the hour.</div></div></div>
-    <div class="logitem">${avatar('SA')}<div><div style="font-weight:700">Bhaddru <span class="lt">· 18 min ago · internal</span></div>
-      <div>Correlated with change <b>CHG00231</b> (Payroll DB patch) completed 2h ago on the same CI. Correlation score 82/100.</div></div></div>
-    <div class="logitem">${avatar('—')}<div><div style="font-weight:700">System <span class="lt">· 2h ago</span></div>
-      <div>Incident created from Portal and assigned to ${esc(r.team)}.</div></div></div>
-  </div>`;
+  <div class="tabs2"><button class="on">Public log</button></div>
+  <div style="padding:6px 2px 0" id="logList">
+    ${logs.length?logs.map(c=>`<div class="logitem pub">${avatar(c.author)}<div><div style="font-weight:700">${esc(c.author||"System")} <span class="lt">· ${esc(ago(c.date)||fmtDate(c.date))} · visible to caller</span></div>
+      <div style="white-space:pre-wrap">${esc(c.message)}</div></div></div>`).join(""):emptyHtml("No comments yet","Add the first update below — the caller can see it.")}
+  </div>
+  <form class="cform" id="cform"><textarea id="cbody" placeholder="Write a public comment…" maxlength="4000" aria-label="Public comment" required></textarea>
+    <button class="btn p" type="submit">Add comment</button></form>
+  <div class="help" style="margin-top:10px">Comments are visible to the caller. Need a hand? <a href="${SUPPORT}">Contact support →</a></div>`;
 }
 
-function vBoard(){
-  return `
+async function vBoard(){
+  const {items}=await loadIncidents();
+  const cols=[
+    {id:"new",name:"New",c:"#94a3b8",m:["new"]},
+    {id:"assigned",name:"Assigned",c:"#3b82f6",m:["assigned","escalated_tto","escalated_ttr"]},
+    {id:"pending",name:"Pending",c:"#f59e0b",m:["pending","waiting_for_approval"]},
+    {id:"resolved",name:"Resolved",c:"#16a34a",m:["resolved"]},
+    {id:"closed",name:"Closed",c:"#64748b",m:["closed"]},
+  ];
+  const head=`
   <div class="crumb"><span>Agile</span> › <b>Board</b></div>
-  <div class="pagehead"><div><h1 class="h1">Sprint Board</h1>
-    <p class="sub">Jira-style Kanban · Epics → Stories / Enhancements → Bugs · Sprint 24</p></div>
-    <div class="pill"><button class="btn g">Sprint 24 ▾</button><button class="btn p">＋ New story</button></div></div>
-  <div class="board">${BOARD.cols.map(c=>{
-    const items=BOARD.items.filter(i=>i.col===c.id);
+  <div class="pagehead"><div><h1 class="h1">Incident Board</h1>
+    <p class="sub">Kanban view of incidents by status · ${items.length} shown</p></div></div>`;
+  if(!items.length)return head+`<div class="card">${emptyHtml("No incidents on the board yet","Incidents will appear here as they are logged.")}</div>`;
+  return head+`<div class="board">${cols.map(c=>{
+    const its=items.filter(i=>c.m.includes(i.status));
     return `<div class="col"><div class="col-h"><span class="dotc" style="background:${c.c}"></span>${c.name}
-      <span class="n">${items.length}</span></div>
-      ${items.map(i=>`<div class="scard" draggable="true">
-        <span class="s-type" style="color:${TYPE_C[i.type]}"><span class="ttype" style="background:${TYPE_C[i.type]}">${TYPE_IC[i.type]}</span>${i.type}</span>
+      <span class="n">${its.length}</span></div>
+      ${its.length?its.map(i=>{const p=i.priority>=1&&i.priority<=4?i.priority:null;return `<div class="scard" data-id="${esc(i.id)}" style="cursor:pointer">
+        <span class="s-type" style="color:var(--p${p||4})"><span class="ttype" style="background:var(--p${p||4})">◆</span>${p?"P"+p:"Incident"}</span>
         <div class="s-title">${esc(i.title)}</div>
-        <div class="s-foot"><span class="s-key">${i.key}</span><span class="pts">${i.pts} pts</span>${avatar(i.who)}</div>
-      </div>`).join("")}</div>`;
+        <div class="s-foot"><span class="s-key">${esc(i.ref)}</span>${avatar(refName(i.agent))}</div>
+      </div>`;}).join(""):`<div class="help" style="justify-content:center">Nothing here</div>`}</div>`;
   }).join("")}</div>`;
 }
 
@@ -539,37 +573,19 @@ function vRest(){
   return `
   <div class="crumb"><span>Build & Connect</span> › <b>REST Explorer</b></div>
   <div class="pagehead"><div><h1 class="h1">REST API Explorer</h1>
-    <p class="sub">Postman-style — connect any URL, run calls, read responses. Or just say “connect to Jira” and Bhaddru runs the OAuth.</p></div>
-    <div class="pill"><button class="btn g">Env: Production ▾</button><button class="btn g">Saved ▾</button></div></div>
+    <p class="sub">Postman-style — connect any URL, run calls, read responses. Or just say “connect to Jira” and Bhaddru runs the OAuth.</p></div></div>
   <div class="rest">
     <div class="req">
-      <div class="r-h">Request <span class="chip ok" style="margin-left:auto">OAuth 2.0 · connected</span></div>
+      <div class="r-h">Request</div>
       <div class="urlbar"><span class="method" style="background:var(--ok)">GET</span>
-        <input value="https://itsm.getservices.ai/rest/v1/incident?status=new" readonly></div>
-      <div class="kv"><b>Authorization</b> Bearer ••••••••••••  (set by words)</div>
+        <input value="${API_URL}/api/incidents?status=new" readonly></div>
       <div class="kv"><b>Accept</b> application/json</div>
-      <div class="kv"><b>X-Env</b> production</div>
-      <div style="padding:12px 13px"><button class="btn p" id="sendReq">▶ Send</button>
-        <button class="btn g" style="margin-left:8px">Save</button></div>
+      <div class="kv"><b>Cookie</b> session (set when you sign in)</div>
+      <div style="padding:12px 13px"><button class="btn p" id="sendReq">▶ Send</button></div>
     </div>
     <div class="res">
-      <div class="r-h">Response <span class="status200" style="margin-left:auto" id="resStatus">200 OK · 142 ms</span></div>
-      <pre class="code" id="resBody">{
-  "code": 0,
-  "message": "Found: 3",
-  "objects": {
-    "Incident::142": {
-      "fields": {
-        "ref": "R-000142",
-        "title": "Email delivery delayed for Finance",
-        "status": "assigned",
-        "priority": "2",
-        "caller_id_friendlyname": "Aisha Khan",
-        "team_id_friendlyname": "Messaging"
-      }
-    }
-  }
-}</pre>
+      <div class="r-h">Response <span class="status200" style="margin-left:auto" id="resStatus">Not sent yet</span></div>
+      <pre class="code" id="resBody">Press Send to call the live API with your session.</pre>
     </div>
   </div>
   <div class="feat" style="margin-top:16px">
@@ -580,7 +596,7 @@ function vRest(){
 }
 
 const MODULES={
-  requests:["✚","--c-req","User Requests","Service requests from the catalog, routed to fulfillment teams on your iTop backend.",
+  requests:["✚","--c-req","User Requests","Service requests from the catalog, routed to fulfillment teams.",
     ["Record producers per intake type","SLA-tracked fulfillment steps","Caller self-service portal"]],
   problems:["◈","--c-prob","Problems","Root-cause records linking recurring incidents, known errors and workarounds.",
     ["Known-error database","Link incidents → problem","Workaround publishing"]],
@@ -606,7 +622,7 @@ const MODULES={
     ["Built by one sentence","Drag tiles to rearrange","Share & set as home"]],
   notifications:["✉","--c-notif","Notifications & Email","Notification rules and email templates, written and edited in plain language.",
     ["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
-  users:["◐","--c-admin","Users & Groups","People, teams and assignment groups mapped to iTop persons and teams.",
+  users:["◐","--c-admin","Users & Groups","People, teams and assignment groups.",
     ["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
   roles:["⚿","--c-admin","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",
     ["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
@@ -616,7 +632,7 @@ const MODULES={
     ["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
 };
 function vModule(id){
-  const m=MODULES[id];if(!m)return `<div class="h1">${id}</div>`;
+  const m=MODULES[id];if(!m)return `<div class="h1">${esc(id)}</div>`;
   const [ic,ac,name,desc,feats]=m;
   const phase=id==='assets'?'Phase 2':id==='spm'?'Phase 3':null;
   return `
@@ -642,53 +658,56 @@ function sampleCmd(id){return ({
 }[id]||"create a dashboard of P1 incidents");}
 
 /* ---------------- render ---------------- */
-function render(){
-  const c=$("#canvas");
-  if(view==="overview")c.innerHTML=vOverview();
-  else if(view==="incidents")c.innerHTML=vIncidents();
-  else if(view==="record")c.innerHTML=vRecord();
-  else if(view==="board")c.innerHTML=vBoard();
-  else if(view==="rest")c.innerHTML=vRest();
-  else c.innerHTML=vModule(view);
-  c.scrollTop=0;
-  // wire row clicks
-  c.querySelectorAll("tr[data-ref]").forEach(tr=>tr.onclick=()=>{recRef=tr.dataset.ref;go("record");});
-  c.querySelectorAll(".lnk,[data-v]").forEach(el=>{if(el.dataset.v)el.onclick=()=>go(el.dataset.v);});
-  const ni=$("#newInc");if(ni)ni.onclick=()=>toast("✦ Say: “create an incident for …” — Bhaddru drafts it for approval");
-  const sr=$("#sendReq");if(sr)sr.onclick=()=>{toast("▶ 200 OK · 3 objects");cost+=0.002;renderCop();};
+let renderSeq=0;
+async function render(){
+  const c=$("#canvas");const seq=++renderSeq;
   renderNav();
+  const dyn={overview:[vOverview,"overview"],incidents:[vIncidents,"incidents"],record:[vRecord,"the incident"],board:[vBoard,"the board"]};
+  let html;
+  if(view==="rest")html=vRest();
+  else if(dyn[view]){
+    c.innerHTML=loadingHtml(dyn[view][1]);
+    try{html=await dyn[view][0]();}
+    catch(e){
+      if(seq!==renderSeq)return;
+      if(e.status===401){showLogin("Your session has ended — please sign in again.");return;}
+      html=errorHtml();
+    }
+    if(seq!==renderSeq)return;
+  }
+  else html=vModule(view);
+  c.innerHTML=html;c.scrollTop=0;
+  c.querySelectorAll("tr[data-id],.scard[data-id]").forEach(el=>el.onclick=()=>{recId=el.dataset.id;go("record");});
+  c.querySelectorAll(".lnk,[data-v]").forEach(el=>{if(el.dataset.v)el.onclick=()=>go(el.dataset.v);});
+  c.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>render());
+  const ni=$("#newInc");if(ni)ni.onclick=()=>toast("Say: “create an incident for …” — Bhaddru drafts it for approval");
+  const f=$("#incFilter");if(f)f.oninput=()=>{const q=f.value.trim().toLowerCase();
+    c.querySelectorAll("#incBody tr").forEach(tr=>tr.hidden=!!q&&!tr.dataset.hay.includes(q));};
+  const sr=$("#sendReq");if(sr)sr.onclick=async()=>{
+    const t0=performance.now();sr.disabled=true;$("#resStatus").textContent="Sending…";
+    try{const r=await api("GET","/api/incidents?status=new&limit=3");
+      $("#resStatus").textContent=`200 OK · ${Math.round(performance.now()-t0)} ms`;$("#resBody").textContent=JSON.stringify(r,null,2);}
+    catch(e){$("#resStatus").textContent=e.status?`${e.status} Error`:"No connection";
+      $("#resBody").textContent=e.status?e.message:"Can't reach the service desk — try again or contact support.";}
+    sr.disabled=false;};
+  const cf=$("#cform");if(cf)cf.onsubmit=async ev=>{
+    ev.preventDefault();const ta=$("#cbody"),msg=ta.value.trim();if(!msg)return;
+    const btn=cf.querySelector("button");btn.disabled=true;
+    try{await api("POST","/api/incidents/"+encodeURIComponent(recId)+"/comments",{message:msg});toast("Comment added");render();}
+    catch(e){btn.disabled=false;toast(e.status===401?"Please sign in again":e.status?("Couldn't add the comment: "+e.message):"Can't reach the service desk — try again or contact support.");}
+  };
 }
-function go(v){view=v;if(v!=="record")recRef=null;render();}
+function go(v){view=v;if(v!=="record")recId=null;render();}
 
 /* ---------------- copilot ---------------- */
 function renderCop(){
-  const sugg=[
-    {id:"fail",ic:"⚡",c:"--c-fail",t:"Possible change-induced failure",
-     p:"Incident <b>R-000139</b> matches change <b>CHG00231</b> (same CI, completed 2h ago). Correlation <b>82/100</b>. Link them and notify the change owner?"},
-    {id:"assign",ic:"◆",c:"--c-inc",t:"Suggested assignment",
-     p:"<b>R-000141</b> (VPN) looks like a Network issue. Assign to <b>Network team</b> and set priority <b>P1</b>?"},
-    {id:"dash",ic:"◳",c:"--c-rep",t:"Build from your last question",
-     p:"Create a dashboard of <b>SLA breaches by service</b>, last 30 days, as your home view?"},
-  ];
   $("#cop").innerHTML=`
     <div class="cop-head"><div class="cop-logo">✦</div><div><div style="font-weight:800">Bhaddru</div>
       <div style="color:var(--muted);font-size:12px;font-weight:600">Your ITSM copilot</div></div>
       <button class="iconbtn menu-toggle" id="copClose" style="margin-left:auto">✕</button></div>
-    <div class="cost"><div style="color:var(--muted);font-weight:700;font-size:12px">Session cost</div>
-      <div class="c-row"><span class="c-val">$${cost.toFixed(3)}</span><span style="color:var(--muted);font-weight:600;font-size:12px">· ~${Math.round(cost*42000).toLocaleString()} tokens</span></div>
-      <div class="meter"><i style="width:${Math.min(cost*280,100)}%"></i></div>
-      <div style="color:var(--muted);font-size:11px;font-weight:600;margin-top:7px">Budget $20/mo · you'll see the cost before every action</div></div>
-    ${sugg.map(s=>`<div class="sug">
-      <div class="s-top"><span class="s-ic" style="background:var(${s.c})">${s.ic}</span>${s.t}</div>
-      <p>${s.p}</p>
-      ${applied[s.id]?`<div class="applied">✓ ${applied[s.id]}</div>`:
-      `<div class="acts"><button class="mini ok" data-ok="${s.id}">Approve</button><button class="mini no" data-no="${s.id}">Dismiss</button></div>`}
-    </div>`).join("")}
-    <div class="help">💡 Type a request up top in plain English. Bhaddru plans it, shows the cost, and waits for your approval before changing anything. <a href="#">Learn more →</a></div>`;
-  $("#cop").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.ok;applied[id]={fail:"Linked & owner notified",assign:"Assigned to Network · P1",dash:"Dashboard created"}[id];
-    cost+=0.012;toast("✓ Approved — Bhaddru applied it");renderCop();});
-  $("#cop").querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{applied[b.dataset.no]="Dismissed";renderCop();});
+    <div class="sug"><div class="s-top"><span class="s-ic" style="background:var(--c-fail)">⚡</span>No suggestions yet</div>
+      <p>When Bhaddru spots something worth your attention — like a likely change-induced failure — it will show up here for you to approve or dismiss.</p></div>
+    <div class="help">💡 Type a request up top in plain English. Bhaddru plans it, shows the cost, and waits for your approval before changing anything. <a href="${SUPPORT}">Learn more →</a></div>`;
   const cc=$("#copClose");if(cc)cc.onclick=()=>$("#cop").classList.remove("open");
 }
 
@@ -696,7 +715,7 @@ function renderCop(){
 const CMDS=[
   {t:"create a dashboard of P1 incidents",v:"dashboards",ic:"◳",c:"--c-rep"},
   {t:"show me the sprint board",v:"board",ic:"▤",c:"--c-board"},
-  {t:"open incidents assigned to the Messaging team",v:"incidents",ic:"◆",c:"--c-inc"},
+  {t:"open the incident list",v:"incidents",ic:"◆",c:"--c-inc"},
   {t:"connect to Jira with OAuth",v:"integrations",ic:"⇌",c:"--c-integ"},
   {t:"build a record producer “Report Outage”",v:"catalog",ic:"▚",c:"--c-cat"},
   {t:"set failure-detection window to 48h",v:"failure",ic:"⚡",c:"--c-fail"},
@@ -721,8 +740,8 @@ function initCmd(){
   inp.onfocus=()=>{fill();pop.hidden=false;};
   inp.onblur=()=>setTimeout(()=>pop.hidden=true,180);
   inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim()){run(inp.value.trim(),route(inp.value));}};
-  function run(text,v){inp.value="";pop.hidden=true;cost+=0.006;go(v);renderCop();
-    toast(`✦ Bhaddru built: “${text.length>42?text.slice(0,40)+'…':text}”`);}
+  function run(text,v){inp.value="";pop.hidden=true;go(v);
+    toast(`Opened ${v} for “${text.length>42?text.slice(0,40)+'…':text}”`);}
 }
 
 /* ---------------- misc ---------------- */
@@ -739,7 +758,50 @@ function initDrawers(){
   $("#scrim").onclick=closeDrawers;
 }
 
-renderNav();render();renderCop();initCmd();initTheme();initDrawers();
+/* ---------------- sign-in ---------------- */
+function setUser(u){
+  me=u;const w=$("#who"),so=$("#signout");
+  if(u){const n=u.name||u.login||"";w.textContent=initials(n);w.title=n+(u.email?" · "+u.email:"");w.hidden=false;so.hidden=false;}
+  else{w.hidden=true;so.hidden=true;}
+}
+function showLogin(msg){
+  setUser(null);counts.incidents=null;renderSeq++;
+  $("#app").hidden=true;$("#scrim").classList.remove("on");
+  const L=$("#login");L.hidden=false;
+  L.innerHTML=`<div class="login-wrap"><form class="login" id="lform" novalidate>
+    <div class="logo">i</div><h1>Sign in to ITSM</h1>
+    <p class="sub">Use your service desk username and password.</p>
+    <label for="lu">Username</label><input id="lu" name="username" autocomplete="username" required autofocus>
+    <label for="lp">Password</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
+    <div class="err" id="lerr" role="alert">${esc(msg||"")}</div>
+    <button class="btn p" type="submit" id="lbtn">Sign in</button>
+    <div class="help">💡 Forgot your password or don't have an account yet? <a href="mailto:agents@getservices.ai?subject=ITSM%20sign-in%20help">Contact support →</a></div>
+  </form></div>`;
+  $("#lform").onsubmit=async ev=>{
+    ev.preventDefault();const u=$("#lu").value.trim(),p=$("#lp").value,err=$("#lerr"),b=$("#lbtn");
+    if(!u||!p){err.textContent="Enter your username and password.";return;}
+    b.disabled=true;b.textContent="Signing in…";err.textContent="";
+    try{const r=await api("POST","/api/auth/login",{login:u,password:p});enterApp(r.user||await api("GET","/api/me"));}
+    catch(e){b.disabled=false;b.textContent="Sign in";
+      err.textContent=e.status===401||e.status===400?"That username or password isn't right. Try again, or contact support.":
+        e.status===429?"Too many attempts — wait a minute and try again.":
+        "Can't reach the service desk — try again or contact support.";}
+  };
+}
+function enterApp(u){
+  setUser(u);$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
+  view="overview";recId=null;renderCop();render();
+}
+async function boot(){
+  $("#signout").onclick=async()=>{try{await api("POST","/api/auth/logout");}catch(e){}showLogin("You've been signed out.");};
+  try{enterApp(await api("GET","/api/me"));}
+  catch(e){
+    showLogin();
+    if(e.status!==401)$("#lerr").textContent="Can't reach the service desk — try again or contact support.";
+  }
+}
+
+initCmd();initTheme();initDrawers();boot();
 </script>
 
 </body>
