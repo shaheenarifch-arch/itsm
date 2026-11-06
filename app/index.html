@@ -255,7 +255,7 @@
       <button class="ic-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
       <div class="srch">🔎<input id="globalSearch" placeholder="Search tickets, CIs, requests…  (or ask in plain English)"></div>
       <button class="btn teal" id="newTicket">＋ New Ticket</button>
-      <button class="ic-btn" title="Notifications">🔔</button>
+      <button class="ic-btn" title="Notifications" data-soon="Notifications aren't connected yet — they arrive with the notification builder.">🔔</button>
       <button class="ic-btn" id="theme" title="Theme">◐</button>
     </div>
     <div class="canvas" id="canvas"></div>
@@ -416,7 +416,7 @@ function vReports(){
   const segs=donut.map(([l,v,c])=>{const dash=(v/100)*circ;const s=`<circle cx="70" cy="70" r="52" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`;acc+=dash;return s;}).join("");
   return `
   <div class="page-h"><div><h1>Reports</h1><p class="sub">Ask in English, or open a saved report</p></div>
-    <div class="r"><button class="btn ghost">Schedule ▾</button><button class="btn teal">＋ New report</button></div></div>
+    <div class="r"><button class="btn ghost" data-soon="Scheduled reports aren't built yet.">Schedule ▾</button><button class="btn teal" data-newreport>＋ New report</button></div></div>
   <div class="banner">✦ Try: "report P1 incidents by team this month" — Bhaddru builds and saves it.</div>
   <div class="rep-grid">
     <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link">Export</span></div>
@@ -439,7 +439,7 @@ function vStudio(){
       <div class="chat-in"><input id="studioIn" placeholder="Describe what to build… e.g. 'a dashboard of P1 incidents'"><button class="btn teal" id="studioSend">Send</button></div></div>
     <div class="spec"><h4>Build spec <span class="tag" id="specTag">waiting</span></h4>
       <div id="specBody"><div class="sr" style="border:none;color:var(--muted)">Pick what to build and answer a few questions — the spec fills in here.</div></div>
-      <div class="approve-bar" id="approveBar" hidden><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost">Edit</button></div>
+      <div class="approve-bar" id="approveBar" hidden><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost" id="studioEdit" title="Answer the questions again">Edit</button></div>
       <div class="help" style="margin-top:12px">Nothing changes in your instance until you approve. Every build is versioned and reversible. <a href="#">Learn more →</a></div>
     </div>
   </div>`;
@@ -463,7 +463,7 @@ function vBhaddru(){
 function approveItem(ic,t,sub){return `<div style="display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)">
   <div style="width:36px;height:36px;border-radius:10px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:16px">${ic}</div>
   <div style="min-width:0"><div style="font-weight:700">${esc(t)}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${esc(sub)}</div></div>
-  <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost">Dismiss</button></div></div>`;}
+  <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost" data-dismiss>Dismiss</button></div></div>`;}
 
 const BTYPE={Epic:"#e5484d",Story:"#3e7bfa",Enhancement:"#8b5cf6",Bug:"#f43f5e"};
 const BOARD=[
@@ -475,7 +475,7 @@ const BOARD=[
 ];
 function vBoard(){
   return `<div class="page-h"><div><h1>Sprint Board</h1><p class="sub">Jira-style Kanban · Epics → Stories → Enhancements → Bugs · Sprint 24</p></div>
-    <div class="r"><button class="btn ghost">Sprint 24 ▾</button><button class="btn teal">＋ New story</button></div></div>
+    <div class="r"><button class="btn ghost" data-soon="The Sprint Board is Phase 3 — this is a preview with sample data.">Sprint 24 ▾</button><button class="btn teal" data-soon="The Sprint Board is Phase 3 — new stories can't be saved yet.">＋ New story</button></div></div>
   <div class="board">${BOARD.map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
     ${col.items.map(([k,ty,t,pts,who,wc])=>`<div class="scard"><span class="s-type" style="color:${BTYPE[ty]}">${ty}</span><div class="s-title">${esc(t)}</div><div class="s-foot"><span class="s-key">${k}</span><span class="pts">${pts} pts</span>${avatar(who,wc)}</div></div>`).join("")}</div>`).join("")}</div>`;
 }
@@ -497,7 +497,7 @@ function vModule(id){
   const m=MODULES[id];if(!m)return `<div class="page-h"><div><h1>${esc(id)}</h1></div></div>`;
   const [ic,title,desc,feats]=m;const phase=id==='spm'?'Phase 3':null;
   return `<div class="page-h"><div><h1>${title} ${phase?`<span class="tag">${phase}</span>`:''}</h1></div>
-    <div class="r">${phase?`<button class="btn ghost">Notify me</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
+    <div class="r">${phase?`<button class="btn ghost" data-soon="This module is Phase 3 and not built yet.">Notify me</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
   <div class="mod-hero"><div class="mi">${ic}</div><div><div style="font-weight:800;font-size:16px">${title}</div><p class="sub" style="margin-top:4px">${esc(desc)}</p></div></div>
   <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
   <div class="banner" style="margin-top:16px" data-v="studio">✦ Try in Builder Studio: "${esc(sampleCmd(id))}" →</div>`;
@@ -916,6 +916,7 @@ function wireStudio(){
   $("#studioSend").onclick=()=>{const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}};
   $("#studioIn").onkeydown=e=>{if(e.key==="Enter"){const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}}};
   $("#studioApprove").onclick=approveBuild;
+  $("#studioEdit").onclick=()=>{if(!S.flow)return;userMsg("Edit");const ab=$("#approveBar");if(ab)ab.hidden=true;startFlow(S.flow);};
 }
 /* ---------------- live API (itsm-api) ---------------- */
 const API="https://itsm-api.getservices.ai";
@@ -1055,6 +1056,8 @@ function vDashboards(){
   <div id="dashHolder"></div>`;}
 function onChip(v){if(v.indexOf("type:")===0){const f=v.slice(5);const found=TYPE_CHIPS.find(x=>x[1]===f);userMsg(found?found[0]:f);startFlow(f);}else answerStep(v);}
 function handleFree(t){const low=t.toLowerCase();userMsg(t);let f=null;
+  /* Spec is ready and the user typed an approval ("Approve & build", "yes", "go ahead") → build it, don't restart the questions. */
+  if(S.flow&&S.step>=BUILD_FLOWS[S.flow].qs.length&&/^\s*(approve|yes|yep|ok(ay)?|build( it)?|go( ahead)?|do it|confirm|ship it)\b/.test(low)){approveBuild();return;}
   for(const k of Object.keys(BUILD_FLOWS))if(low.indexOf(k)>=0||low.indexOf(BUILD_FLOWS[k].noun)>=0)f=k;
   if(!f){if(/report/.test(low))f="report";else if(/notif|email|alert/.test(low))f="notification";else if(/role|access|permission/.test(low))f="role";else if(/flow|workflow|orchestr/.test(low))f="flow";else if(/catalog|producer|request type/.test(low))f="catalog item";else f="dashboard";}
   startFlow(f);}
@@ -1089,6 +1092,11 @@ $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").
   for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
   go("studio");$("#globalSearch").value="";}};
 
+/* Buttons rendered inside views: delegated so they work after every re-render. */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-soon],[data-newreport],[data-dismiss]");if(!b)return;
+  if(b.dataset.soon!==undefined)toast(b.dataset.soon);
+  else if(b.dataset.newreport!==undefined){go("studio");setTimeout(()=>{userMsg("Make a report");startFlow("report");},50);}
+  else if(b.dataset.dismiss!==undefined){const card=b.closest("div[style]");if(card)card.remove();toast("Dismissed");}});
 renderNav();render();
 </script>
 </body>
