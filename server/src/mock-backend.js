@@ -68,6 +68,11 @@ export function createMockBackend(config) {
       return { login: u.login, name: u.name, email: u.email, contactId: u.id, roles: u.profiles ?? [] };
     },
 
+    async lookupUser(login) {
+      const u = data.users.find((x) => x.login && x.login.toLowerCase() === String(login).toLowerCase());
+      return u ? { login: u.login, name: u.name, email: u.email, contactId: u.id, roles: u.profiles ?? [] } : null;
+    },
+
     async list(ent, { filters, q, limit, offset }) {
       const all = data[ent.key].filter((r) => matches(ent, r, { q, filters }));
       return { items: all.slice(offset, offset + limit).map((r) => shape(ent, r, false)), total: all.length };

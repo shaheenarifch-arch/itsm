@@ -49,6 +49,7 @@ export function loadConfig(env = process.env) {
     mcpWriteRatePerMinute: int(e.ITSM_MCP_WRITE_RATE_PER_MINUTE, 10),
     mcpAllowedOrigins: (e.ITSM_MCP_ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
     mockPassword: e.ITSM_MOCK_PASSWORD || 'demo',
+    adminElevation: bool(e.ITSM_ADMIN_ELEVATION, true), // admins must 'Elevate role' before admin actions
     builderUrl: e.ITSM_BUILDER_URL || 'https://agent.getservices.ai/builder/api',
     builderToken: e.ITSM_BUILDER_TOKEN || '',
     builderTimeoutMs: int(e.ITSM_BUILDER_TIMEOUT_MS, 20000),
