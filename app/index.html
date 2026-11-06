@@ -392,7 +392,8 @@ function vDashboard(){
         ${failRow("INC0010415","CHG0002228 · Firewall rule push",47,"")}
         <div class="help">Links a new incident to a recent completed change on the same CI, scored 0–100. <a href="#">How it works →</a></div>
       </div></div>
-  </div>`;
+  </div>
+  <div id="homeDash"></div>`;
 }
 function failRow(inc,chg,score,cls){
   const c=cls==='risk'?'var(--crit)':'var(--muted)';
@@ -426,7 +427,7 @@ function listTable(rows,m,setId){
 function vList(setId){
   const m=META[setId], rows=SETS[setId];
   return `
-  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">iTop · ${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
+  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
     <div class="r"><button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button></div></div>
   <div class="toolbar">
     <div class="seg"><button class="on">All</button><button>Open</button><button>Mine</button><button>Unassigned</button></div>
@@ -582,7 +583,7 @@ const MODULES={
   rest:["{ }","REST Explorer","Postman-style — method, URL, headers, auth, body, with a live response pane.",["Run calls & read responses","Saved requests & environments","Generate from an English description"]],
   dashboards:["◳","Dashboards","Type what you want to see; answer a few questions; get a full dashboard.",["Built by one sentence","Drag tiles to rearrange","Share or set as home"]],
   notifications:["✉","Notifications & Email","Notification rules and email templates, written and edited in plain language.",["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
-  users:["◐","Users & Groups","People, teams and assignment groups mapped to iTop persons and teams.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
+  users:["◐","Users & Groups","People, teams and assignment groups.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
   roles:["⚿","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
   spm:["◉","Portfolio (SPM)","Phase 3 — strategic portfolio management: demands, projects, roadmaps and capacity.",["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
 };
@@ -606,6 +607,7 @@ function render(){
   else if(view==="reports")c.innerHTML=vReports();
   else if(view==="portal")c.innerHTML=vPortal();
   else if(view==="studio")c.innerHTML=vStudio();
+  else if(view==="dashboards")c.innerHTML=vDashboards();
   else if(view==="bhaddru")c.innerHTML=vBhaddru();
   else if(view==="board")c.innerHTML=vBoard();
   else c.innerHTML=vModule(view);
@@ -616,6 +618,8 @@ function render(){
   c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
   c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>toast("Opening "+b.dataset.portal+" request form…"));
   if(view==="studio")wireStudio();
+  if(view==="dashboards")loadDashboards("team",$("#dashHolder"));
+  if(view==="dashboard")loadDashboards("home",$("#homeDash"));
   renderNav();
 }
 function go(v){view=v;render();}
@@ -668,8 +672,112 @@ function wireStudio(){
   botMsg("Hi Shaheen — I'm your ITSM builder. Tell me what to build and I'll do it. Pick one, or just type a request:",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
   $("#studioSend").onclick=()=>{const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}};
   $("#studioIn").onkeydown=e=>{if(e.key==="Enter"){const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}}};
-  $("#studioApprove").onclick=()=>{toast("✓ Built & added — reversible");botMsg("Done ✓ Your "+(S.flow?BUILD_FLOWS[S.flow].noun:"item")+" is live in the workspace. Build something else?",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));const ab=$("#approveBar");if(ab)ab.hidden=true;};
+  $("#studioApprove").onclick=approveBuild;
 }
+/* ---------------- live API (itsm-api) ---------------- */
+const API="https://itsm-api.getservices.ai";
+const HELP_BUILDS="https://github.com/shaheenarifch-arch/itsm/blob/main/server/README.md#builds-and-dashboards-builder-studio";
+class ApiError extends Error{constructor(status,msg){super(msg);this.status=status;}}
+async function api(method,path,body){
+  let r;try{r=await fetch(API+path,{method,credentials:"include",headers:body!==undefined?{"Content-Type":"application/json"}:{},body:body!==undefined?JSON.stringify(body):undefined});}
+  catch(e){throw new ApiError(0,"The ITSM service can't be reached right now. Check your connection and try again.");}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok)throw new ApiError(r.status,(j&&j.error&&j.error.message)||("Request failed ("+r.status+")"));
+  return j;}
+/** Sign-in box shown wherever the API answers 401. Calls retry() after a successful login. */
+function signInBox(retry){const d=document.createElement("div");d.className="card";d.style.cssText="padding:16px 18px;margin:10px 0;max-width:420px";
+  d.innerHTML=`<b>Sign in to continue</b><div class="help" style="margin:4px 0 10px">Use your ITSM login. Builds and dashboards are saved under your name.</div>
+  <form style="display:flex;flex-direction:column;gap:8px"><input name="l" autocomplete="username" placeholder="Username" required style="padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">
+  <input name="p" type="password" autocomplete="current-password" placeholder="Password" required style="padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">
+  <button class="btn teal" type="submit">Sign in</button><div class="help" data-err style="color:var(--crit)"></div></form>`;
+  d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target;
+    try{await api("POST","/api/auth/login",{login:f.l.value,password:f.p.value});d.remove();retry();}
+    catch(err){d.querySelector("[data-err]").textContent=err.message;}};
+  return d;}
+const DASH_SPEC={
+  "Open incidents & SLA risk":"open_incidents_sla","Team workload":"team_workload","Asset inventory":"asset_inventory","Change calendar":"change_calendar",
+  "Assignment team":"team","Priority":"priority","Service":"service","Status":"status",
+  "Today":"today","Last 7 days":"7d","Last 30 days":"30d","This quarter":"quarter",
+  "My home view":"home","Share with team":"team","Just preview":"preview"};
+function dashSpecFromAnswers(){const [a,b,c,d]=S.ans;return {shows:DASH_SPEC[a],groupBy:DASH_SPEC[b],period:DASH_SPEC[c],placement:DASH_SPEC[d]};}
+async function approveBuild(){
+  const ab=$("#approveBar"),btn=$("#studioApprove");
+  if(S.flow!=="dashboard"){
+    botMsg(`Building a ${esc(BUILD_FLOWS[S.flow].noun)} isn't connected yet. Dashboards are the first build type that really installs; ${esc(BUILD_FLOWS[S.flow].noun)}s come next. Your spec stays on the right. <a class="link" href="${HELP_BUILDS}" target="_blank" rel="noopener">What's built so far →</a>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
+    return;}
+  const spec=dashSpecFromAnswers();
+  btn.disabled=true;btn.textContent="Building…";
+  try{
+    if(spec.placement==="preview"){
+      const r=await api("POST","/api/dashboards/preview",{spec});
+      botMsg("Here's the preview, from live tickets. Nothing was saved. To keep it, build it again and pick <b>My home view</b> or <b>Share with team</b>.");
+      const b=$("#chatBody");const holder=document.createElement("div");holder.style.margin="6px 0 12px 40px";holder.innerHTML=dashCard({name:"Preview",spec,version:0},r.data,false);b.appendChild(holder);b.scrollTop=b.scrollHeight;
+    }else{
+      const built=await api("POST","/api/builds",{kind:"dashboard",spec});
+      const page=spec.placement==="home"?"dashboard":"dashboards";
+      botMsg(`Done ✓ <b>${esc(built.name)}</b> is saved as version ${built.version} and is on your <a class="link" data-go="${page}">${page==="dashboard"?"Dashboard (home) page":"Dashboards page"} →</a> Changed your mind? <button class="chip" data-undo="${esc(built.id)}">Undo</button>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
+      wireChatLinks();toast("Built & saved as v"+built.version);
+    }
+    if(ab)ab.hidden=true;
+  }catch(e){
+    if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(approveBuild));}
+    else botMsg("Not built: "+esc(e.message));
+  }finally{btn.disabled=false;btn.textContent="Approve & build";}
+}
+function wireChatLinks(){const b=$("#chatBody");if(!b)return;
+  b.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));
+  b.querySelectorAll("[data-undo]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undo,x));}
+async function undoBuild(id,el){
+  try{const b=await api("POST","/api/builds/"+encodeURIComponent(id)+"/undo",{});
+    if(el){el.disabled=true;el.textContent=b.status==="removed"?"Undone":"Back to v"+b.versions.at(-1).restoredFrom;}
+    toast(b.status==="removed"?"Undone — removed":"Undone — back to the previous version");
+    if(view==="dashboards"||view==="dashboard")render();}
+  catch(e){toast(e.message);}}
+
+/* ---------------- dashboards built in Builder Studio ---------------- */
+function dashCard(b,d,canUndo){
+  const vk=(d.chart&&d.chart.value)||d.columns[1].key, hk=d.chart&&d.chart.highlight;
+  const max=Math.max(1,...d.rows.map(r=>r[vk]||0));
+  const when=new Date(d.generatedAt).toLocaleString();
+  return `<div class="card" style="margin-bottom:16px"><div class="c-h"><h3>${esc(b.name)}</h3>
+    ${b.version?`<span class="tag" style="margin-left:auto" title="Every change is a new version">v${b.version}</span>`:`<span class="tag" style="margin-left:auto">preview</span>`}
+    ${canUndo?`<button class="btn ghost" data-undo-dash="${esc(b.id)}" title="Go back one version, or remove it if this is the first version">Undo</button>`:""}</div>
+  <div style="padding:14px 18px">
+    <div class="kpis" style="margin-bottom:14px">${d.kpis.map(k=>`<div class="kpi ${k.tone==="critical"?"alert":""}"><div class="l">${esc(k.label)}</div><div class="v">${k.value}</div></div>`).join("")}</div>
+    ${d.rows.length?`<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px" role="img" aria-label="${esc(d.columns[0].label)} by ${esc(d.columns.find(c=>c.key===vk).label)}">
+      ${d.rows.slice(0,12).map(r=>`<div style="display:grid;grid-template-columns:160px 1fr 44px;gap:10px;align-items:center;font-size:13px">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.group)}">${esc(r.group)}</span>
+        <span style="background:var(--surface-2);border-radius:6px;height:14px;position:relative;overflow:hidden">
+          <span style="position:absolute;inset:0 auto 0 0;width:${(r[vk]||0)/max*100}%;background:var(--teal);opacity:.85"></span>
+          ${hk&&r[hk]?`<span style="position:absolute;inset:0 auto 0 0;width:${r[hk]/max*100}%;background:var(--crit)" title="${r[hk]} at SLA risk"></span>`:""}</span>
+        <b style="text-align:right">${r[vk]||0}</b></div>`).join("")}
+      ${hk?`<div class="help"><span style="display:inline-block;width:10px;height:10px;background:var(--teal);border-radius:2px"></span> ${esc(d.columns.find(c=>c.key===vk).label)} &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--crit);border-radius:2px"></span> of which at SLA risk</div>`:""}
+    </div>`:`<div class="help" style="margin-bottom:14px">Nothing to show for this period yet.</div>`}
+    ${d.rows.length?`<div class="tbl-wrap"><table><thead><tr>${d.columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
+      ${d.rows.map(r=>`<tr>${d.columns.map(c=>`<td>${esc(r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+    ${d.items&&d.items.length?`<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Change</th><th>Title</th><th>Status</th><th>Starts</th></tr></thead><tbody>
+      ${d.items.map(i=>`<tr><td>${esc(i.ref)}</td><td>${esc(i.title)}</td><td>${esc(i.status)}</td><td>${esc(new Date(i.startAt).toLocaleDateString())}</td></tr>`).join("")}</tbody></table></div>`:""}
+    <div class="help" style="margin-top:10px">${d.notes.map(esc).join(" ")} Updated ${esc(when)}. ${b.ownerName?`Built by ${esc(b.ownerName)}.`:""} <a class="link" href="${HELP_BUILDS}" target="_blank" rel="noopener">How dashboards work →</a></div>
+  </div></div>`;}
+/** Fill a container with the dashboards for one placement (team = Dashboards page, home = Dashboard page). */
+async function loadDashboards(placement,holder){
+  if(!holder)return;holder.innerHTML=`<div class="help">Loading dashboards…</div>`;
+  try{
+    const {items}=await api("GET","/api/dashboards?placement="+placement);
+    if(!items.length){holder.innerHTML=placement==="team"
+      ?`<div class="banner" data-go="studio">No shared dashboards yet. ✦ Build one in Builder Studio: "a dashboard of open incidents by team" →</div>`
+      :"";holder.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));return;}
+    const parts=await Promise.all(items.map(b=>api("GET","/api/dashboards/"+encodeURIComponent(b.id)+"/data").then(r=>dashCard(r.build,r.data,true)).catch(e=>`<div class="card" style="padding:14px 18px;margin-bottom:16px"><b>${esc(b.name)}</b><div class="help">Couldn't load: ${esc(e.message)}</div></div>`)));
+    holder.innerHTML=(placement==="home"?`<h3 style="margin:22px 0 12px">My dashboards</h3>`:"")+parts.join("");
+    holder.querySelectorAll("[data-undo-dash]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undoDash,x));
+  }catch(e){
+    if(e.status===401){holder.innerHTML="";holder.appendChild(signInBox(()=>loadDashboards(placement,holder)));}
+    else holder.innerHTML=`<div class="help">Couldn't load dashboards: ${esc(e.message)}</div>`;}
+}
+function vDashboards(){
+  return `<div class="page-h"><div><h1>Dashboards</h1><p class="sub">Dashboards shared with the team. Build one in Builder Studio: answer 4 questions, approve, done.</p></div>
+    <div class="r"><button class="btn teal" data-v="studio">✦ Build a dashboard</button></div></div>
+  <div id="dashHolder"></div>`;}
 function onChip(v){if(v.indexOf("type:")===0){const f=v.slice(5);const found=TYPE_CHIPS.find(x=>x[1]===f);userMsg(found?found[0]:f);startFlow(f);}else answerStep(v);}
 function handleFree(t){const low=t.toLowerCase();userMsg(t);let f=null;
   for(const k of Object.keys(BUILD_FLOWS))if(low.indexOf(k)>=0||low.indexOf(BUILD_FLOWS[k].noun)>=0)f=k;
@@ -680,15 +788,15 @@ function startFlow(f){S.flow=f;S.step=0;S.ans=[];renderSpec();const fl=BUILD_FLO
 function askStep(){const fl=BUILD_FLOWS[S.flow];const q=fl.qs[S.step];botMsg(`<b>${S.step+1}.</b> ${q.q}`,q.o.map(o=>({t:o,v:o})));}
 function answerStep(v){userMsg(v);S.ans[S.step]=v;S.step++;renderSpec();const fl=BUILD_FLOWS[S.flow];
   if(S.step<fl.qs.length)setTimeout(askStep,150);
-  else{botMsg("Building the spec…");setTimeout(()=>{botMsg("Here's the spec on the right — review it and hit <b>Approve &amp; build</b>. Est. cost $0.012, fully reversible.");finishSpec();},450);}}
+  else{botMsg("Building the spec…");setTimeout(()=>{botMsg("Here's the spec on the right — review it and hit <b>Approve &amp; build</b>. No AI cost (built from your answers), fully reversible.");finishSpec();},450);}}
 function renderSpec(){const body=$("#specBody"),tag=$("#specTag");if(!body)return;
   if(!S.flow){body.innerHTML=`<div class="sr" style="border:none;color:var(--muted)">Pick what to build…</div>`;if(tag)tag.textContent="waiting";return;}
   const fl=BUILD_FLOWS[S.flow];if(tag)tag.textContent=S.step>=fl.qs.length?"ready":"draft";
   let rows=`<div class="sr"><b>Type</b><span>${fl.noun.charAt(0).toUpperCase()+fl.noun.slice(1)}</span></div>`;
   fl.qs.forEach((q,i)=>{rows+=`<div class="sr"><b>${q.k}</b><span>${S.ans[i]?esc(S.ans[i]):"…"}</span></div>`;});
-  rows+=`<div class="sr"><b>Source</b><span>iTop</span></div>`;body.innerHTML=rows;}
+  if(S.flow==="dashboard")rows+=`<div class="sr"><b>Data</b><span>Live tickets</span></div>`;body.innerHTML=rows;}
 function finishSpec(){const ab=$("#approveBar");if(ab)ab.hidden=false;const tag=$("#specTag");if(tag)tag.textContent="ready";
-  const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0.012</span></div>`;}
+  const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0 · no AI used</span></div>`;}
 
 /* ---------------- misc ---------------- */
 let tt;function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";
