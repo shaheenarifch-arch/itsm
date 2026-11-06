@@ -30,6 +30,18 @@ Wizard choices: fresh install; DB server `127.0.0.1`, user/DB from `/etc/itsm/en
 ITIL modules: Incident, User Request, Change, Problem, CMDB (Configuration Management), Service Management.
 Afterwards: `sudo chmod -R a-w /var/www/itop/conf`.
 
+### Wizard through Cloud Shell Web Preview
+Web Preview reaches iTop as `127.0.0.1:8090` and hides its own address, so the wizard's scripts and styles
+point at `127.0.0.1:8090` and it can't get past step 1. Switch the Caddy snippet to the preview address while
+the wizard runs, then switch it back:
+```bash
+sudo bash deploy/itop/wizard-preview.sh on <preview-host>   # e.g. 8090-cs-1234.cs-us-east1-xxxx.cloudshell.dev
+# ... run the wizard; on "Miscellaneous parameters" set Application URL to http://127.0.0.1:8090/
+sudo bash deploy/itop/wizard-preview.sh off
+```
+The original snippet is kept in `/root/itsm.caddy.orig`; the script validates with `caddy validate` before
+reloading and restores the original if validation fails. See [Cloud Shell Web Preview](https://cloud.google.com/shell/docs/using-web-preview).
+
 ## Memory notes
 | Component | Setting |
 |---|---|
