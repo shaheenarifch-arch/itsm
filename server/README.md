@@ -51,7 +51,9 @@ Format: `KEY=value` lines. The file holds secrets: keep it `root:itsm-api 0640`;
 Create a user in iTop (Admin tools > Users) with its own strong password, with profiles:
 
 - **REST Services User** (allows `/webservices/rest.php`), and
-- **Administrator** for now. The service needs to read `User`/profiles (for `/api/me` roles and `core/check_credentials`) and read/write Incident, UserRequest, Person, Team, FunctionalCI, Change. Tighten later once the needed rights are confirmed on the installed iTop version.
+- Rights to read/write Incident, UserRequest, Person, Team, FunctionalCI and Change.
+
+The **Administrator profile is not required for sign-in**. Sign-in reads the person (contact) record, matched by email when the login is an email address; if that cannot be read, the login name alone is used. Profiles (roles) are read from `User` only if the account is allowed to; otherwise `roles` is `[]` and the UI treats the person as a portal user. Grant read access to `User` only if agents must be told apart from portal users by profile.
 
 The service account acts on behalf of every user; the logged-in user's login is recorded in the iTop change history comment of each write, and as the author of comments in this API's output.
 
@@ -60,6 +62,8 @@ The service account acts on behalf of every user; the logged-in user's login is 
 - `POST /api/auth/login` `{login, password}`: checks iTop's `core/check_credentials`, reads the user's profiles, and sets the `itsm_session` cookie: `HttpOnly; Secure; SameSite=Lax`. The cookie is `id.HMAC`; sessions live server-side in memory (restart = everyone logs in again).
 - `POST /api/auth/logout`, `GET /api/me` (`login, name, email, roles`).
 - Rate limit: after `ITSM_LOGIN_MAX_ATTEMPTS` failures the IP+login pair gets `429` + `Retry-After` (even with the right password) until the window ends.
+- **Lockout state lives in memory only** (like sessions): a restart of the API clears every lockout and every session. This is deliberate for now; a restart is a way around an active lockout, so restarts are visible in the service log.
+- Login errors: wrong password `401` "Wrong username or password"; locked out `429` "Too many attempts, try again in N min" (`error.details.retryAfterSeconds` and the `Retry-After` header carry the exact wait); a back-end failure `502` "Service temporarily unavailable". Error messages never contain the back-end product name; the technical detail goes to the server log (`journalctl -u itsm-api`) only.
 - CSRF/CORS: non-GET requests with an `Origin` not in `ITSM_ALLOWED_ORIGINS` get `403`, and bodies must be `application/json`.
 - **Login monitoring:** every event is appended to `$ITSM_LOG_DIR/auth.jsonl`, one JSON object per line, never with passwords:
 

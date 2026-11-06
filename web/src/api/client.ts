@@ -15,12 +15,18 @@ export type Transport = (method: string, path: string, body?: unknown) => Promis
 // carry credentials. itsm.getservices.ai and itsm-api.getservices.ai are the
 // same site, so the SameSite=Lax cookie is sent.
 const http: Transport = async (method, path, body) => {
-  const res = await fetch(API_URL + path, {
-    method,
-    credentials: 'include',
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(API_URL + path, {
+      method,
+      credentials: 'include',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // Only a real network failure lands here; the API's own errors keep their own message below.
+    throw new HttpError(0, "Can't reach the service desk. Check your connection and try again.");
+  }
   const text = await res.text();
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = null; }

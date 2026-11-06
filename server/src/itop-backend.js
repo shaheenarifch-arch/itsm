@@ -1,6 +1,6 @@
 // Backend that talks to iTop through its REST/JSON API using a service account.
 // Docs: https://www.itophub.io/wiki/page?id=latest:advanced:rest
-import { HttpError } from './errors.js';
+import { HttpError, UNAVAILABLE, scrub } from './errors.js';
 import { ENTITIES, fieldByApi, outputFields, toApi, toItopFields } from './mapping.js';
 
 /** Escape a string literal for OQL. */
@@ -21,9 +21,13 @@ export function createItopBackend(config, fetchImpl = fetch) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       json = await res.json();
     } catch (e) {
-      throw new HttpError(502, 'upstream_unavailable', `iTop request failed: ${e.message}`);
+      console.error(`back end request failed: ${e.message}`); // detail stays in the server log only
+      throw new HttpError(502, 'upstream_unavailable', UNAVAILABLE);
     }
-    if (json.code !== 0) throw new HttpError(502, 'upstream_error', `iTop error ${json.code}: ${json.message}`);
+    if (json.code !== 0) {
+      console.error(`back end error ${json.code}: ${json.message}`);
+      throw new HttpError(502, 'upstream_error', UNAVAILABLE);
+    }
     return json;
   }
 
@@ -59,24 +63,42 @@ export function createItopBackend(config, fetchImpl = fetch) {
   return {
     mode: 'itop',
 
+    /**
+     * Sign-in must work with a service account that has no Administrator profile, so
+     * the User class is NOT required. The person (contact) record gives name/email/contact id;
+     * profiles (roles) are read only if the account is allowed to, otherwise roles are empty.
+     * If nothing can be read, the login name alone is used.
+     */
     async checkCredentials(login, password) {
       const res = await rest('core/check_credentials', { user: login, password });
       if (res.authorized !== true) return null;
-      const json = await rest('core/get', {
+
+      // Tolerate "not allowed" answers, but not outages.
+      const optional = async (fn) => {
+        try { return await fn(); } catch (e) {
+          if (e.code === 'upstream_unavailable') throw e;
+          return null;
+        }
+      };
+      const user = await optional(async () => objectsOf(await rest('core/get', {
         class: 'User',
         key: `SELECT User WHERE login = ${oqlStr(login)}`,
-        output_fields: 'login,contactid,contactid_friendlyname,first_name,last_name,email,profile_list',
-      });
-      const f = objectsOf(json)[0]?.fields ?? {};
-      const roles = (f.profile_list ?? [])
-        .map((p) => p.profile ?? p.profileid_friendlyname ?? p.friendlyname)
+        output_fields: 'contactid,profile_list',
+      }))[0]?.fields);
+      const contactId = Number(user?.contactid) || null;
+      const personKey = contactId ?? (login.includes('@') ? `SELECT Person WHERE email = ${oqlStr(login)}` : null);
+      const person = personKey === null ? null : await optional(async () => objectsOf(await rest('core/get', {
+        class: 'Person', key: personKey, output_fields: 'first_name,name,friendlyname,email',
+      }))[0]);
+      const p = person?.fields ?? {};
+      const roles = (user?.profile_list ?? [])
+        .map((r) => r.profile ?? r.profileid_friendlyname ?? r.friendlyname)
         .filter(Boolean);
-      const fullName = [f.first_name, f.last_name].filter(Boolean).join(' ');
       return {
         login,
-        name: f.contactid_friendlyname || fullName || login,
-        email: f.email || null,
-        contactId: Number(f.contactid) || null,
+        name: p.friendlyname || [p.first_name, p.name].filter(Boolean).join(' ') || login,
+        email: p.email || null,
+        contactId: contactId ?? (Number(person?.key) || null),
         roles,
       };
     },
@@ -105,7 +127,7 @@ export function createItopBackend(config, fetchImpl = fetch) {
         class: ent.itop, fields, comment: `Created via ITSM API by ${actor.login}`, output_fields: outputFields(ent, true),
       });
       const [obj] = objectsOf(json);
-      if (!obj || obj.code !== 0) throw new HttpError(502, 'upstream_error', `iTop refused create: ${obj?.message ?? 'unknown'}`);
+      if (!obj || obj.code !== 0) throw new HttpError(502, 'upstream_error', `The service desk refused this: ${scrub(obj?.message ?? 'unknown reason')}`);
       return toApi(ent, obj);
     },
 
@@ -122,7 +144,7 @@ export function createItopBackend(config, fetchImpl = fetch) {
         const r = await rest('core/update', { class: ent.itop, key: id, fields, comment, output_fields: 'id' });
         const [obj] = objectsOf(r);
         if (!obj) throw new HttpError(404, 'not_found', `${ent.itop} ${id} not found`);
-        if (obj.code !== 0) throw new HttpError(502, 'upstream_error', `iTop refused update: ${obj.message}`);
+        if (obj.code !== 0) throw new HttpError(502, 'upstream_error', `The service desk refused this: ${scrub(obj.message)}`);
       }
       if (status) {
         const r = await rest('core/apply_stimulus', {
@@ -130,7 +152,7 @@ export function createItopBackend(config, fetchImpl = fetch) {
         });
         const [obj] = objectsOf(r);
         if (!obj) throw new HttpError(404, 'not_found', `${ent.itop} ${id} not found`);
-        if (obj.code !== 0) throw new HttpError(409, 'transition_refused', `iTop refused transition to ${status}: ${obj.message}`);
+        if (obj.code !== 0) throw new HttpError(409, 'transition_refused', `Can't move this to ${status}: ${scrub(obj.message)}`);
       }
       return getOne(ent, id);
     },
@@ -143,7 +165,7 @@ export function createItopBackend(config, fetchImpl = fetch) {
       });
       const [obj] = objectsOf(r);
       if (!obj) throw new HttpError(404, 'not_found', `${ent.itop} ${id} not found`);
-      if (obj.code !== 0) throw new HttpError(502, 'upstream_error', `iTop refused comment: ${obj.message}`);
+      if (obj.code !== 0) throw new HttpError(502, 'upstream_error', `The service desk refused this: ${scrub(obj.message)}`);
       return { date: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), author: actor.login, message };
     },
 

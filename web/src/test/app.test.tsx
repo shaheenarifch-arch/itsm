@@ -23,7 +23,7 @@ test('login shows an error for bad credentials and signs in an agent', async () 
   await user.type(await screen.findByLabelText(/^email or username/i), 'nobody@example.com');
   await user.type(screen.getByLabelText(/^password/i), 'x');
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent(/invalid/i);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/wrong username or password/i);
   await user.clear(screen.getByLabelText(/^email or username/i));
   await user.type(screen.getByLabelText(/^email or username/i), 'agent@example.com');
   await user.click(screen.getByRole('button', { name: 'Sign in' }));

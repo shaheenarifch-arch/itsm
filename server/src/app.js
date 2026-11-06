@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { HttpError } from './errors.js';
+import { HttpError, scrub } from './errors.js';
 import {
   ENTITIES, parseBody, parseFilters, parsePaging,
 } from './mapping.js';
@@ -84,14 +84,15 @@ export function createApp({ config, backend, audit }) {
     if (wait) {
       audit_.write('login_rate_limited', { login, ip, userAgent: ua });
       ctx.res.setHeader('Retry-After', String(wait));
-      throw new HttpError(429, 'rate_limited', 'Too many login attempts, try again later');
+      const minutes = Math.max(1, Math.ceil(wait / 60));
+      throw new HttpError(429, 'rate_limited', `Too many attempts, try again in ${minutes} min`, { retryAfterSeconds: wait });
     }
     const user = await backend.checkCredentials(login, password);
     if (!user) {
       limitIp.fail(ip);
       limitPair.fail(pairKey);
       audit_.write('login_failed', { login, ip, userAgent: ua, reason: 'invalid_credentials' });
-      throw new HttpError(401, 'invalid_credentials', 'Invalid login or password');
+      throw new HttpError(401, 'invalid_credentials', 'Wrong username or password');
     }
     limitPair.clear(pairKey);
     const token = sessions.create(user);
@@ -226,7 +227,7 @@ export function createApp({ config, backend, audit }) {
         : new HttpError(404, 'not_found', 'Not found');
     } catch (e) {
       if (e instanceof HttpError) {
-        return send(res, e.status, { error: { code: e.code, message: e.message, ...(e.details ? { details: e.details } : {}) } });
+        return send(res, e.status, { error: { code: e.code, message: scrub(e.message), ...(e.details ? { details: e.details } : {}) } });
       }
       console.error(e);
       return send(res, 500, { error: { code: 'internal_error', message: 'Internal server error' } });

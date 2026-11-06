@@ -29,6 +29,7 @@ export function Login() {
           {(id) => <input id={id} type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required />}
         </Field>
         {err && <p role="alert" className="error">{err}</p>}
+        {/^Too many attempts/.test(err) && <p className="muted">For safety, sign-in pauses after several wrong passwords. Wait the time shown, or ask your service desk to reset your password.</p>}
         <button className="btn primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         {USE_MOCK && <p className="muted">Mock mode: agent@example.com (agent) or user@example.com (portal user), any password.</p>}
       </form>
