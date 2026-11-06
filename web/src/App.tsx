@@ -29,6 +29,8 @@ export function App() {
           <Route path="/portal" element={<Portal />} />
           <Route path="/portal/new" element={<PortalNew />} />
           <Route element={<Guard agent />}>
+            <Route path="/profile/tokens" element={<AccessTokens />} />
+            <Route path="/integrations/mcp" element={<McpAdmin />} />
             <Route path="/" element={<Dashboard />} />
             <Route path="/my-work" element={<MyWork />} />
             <Route path="/incidents" element={<IncidentList />} />
