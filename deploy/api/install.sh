@@ -47,6 +47,8 @@ add_default ITSM_SESSION_SECRET "$(head -c 48 /dev/urandom | base64 | tr -d '\n=
 add_default ITSM_ALLOWED_ORIGINS "$UI_ORIGIN"
 add_default ITSM_TRUST_PROXY 1
 add_default ITSM_LOG_DIR "$LOG_DIR"
+add_default ITSM_BUILDER_URL https://agent.getservices.ai/builder/api
+add_default ITSM_BUILDER_TOKEN ""
 chown root:"$SVC_USER" "$ENV_FILE"
 chmod 640 "$ENV_FILE"
 

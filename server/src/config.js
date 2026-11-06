@@ -43,6 +43,9 @@ export function loadConfig(env = process.env) {
     loginWindowSeconds: int(e.ITSM_LOGIN_WINDOW_SECONDS, 900),
     logDir: e.ITSM_LOG_DIR || '/var/log/itsm-api',
     mockPassword: e.ITSM_MOCK_PASSWORD || 'demo',
+    builderUrl: e.ITSM_BUILDER_URL || 'https://agent.getservices.ai/builder/api',
+    builderToken: e.ITSM_BUILDER_TOKEN || '',
+    builderTimeoutMs: int(e.ITSM_BUILDER_TIMEOUT_MS, 20000),
   };
 
   if (mock) {
