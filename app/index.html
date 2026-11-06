@@ -238,6 +238,8 @@
     .f-rows{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  #bellBtn{position:relative}
+  #bellBtn[data-count]:not([data-count=""])::after{content:attr(data-count);position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--crit,#e5484d);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -255,7 +257,7 @@
       <button class="ic-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
       <div class="srch">🔎<input id="globalSearch" placeholder="Search tickets, CIs, requests…  (or ask in plain English)"></div>
       <button class="btn teal" id="newTicket">＋ New Ticket</button>
-      <button class="ic-btn" title="Notifications" data-soon="Notifications aren't connected yet — they arrive with the notification builder.">🔔</button>
+      <button class="ic-btn" id="bellBtn" title="Notifications" aria-label="Notifications">🔔</button>
       <button class="ic-btn" id="theme" title="Theme">◐</button>
     </div>
     <div class="canvas" id="canvas"></div>
@@ -416,12 +418,14 @@ function vReports(){
   const segs=donut.map(([l,v,c])=>{const dash=(v/100)*circ;const s=`<circle cx="70" cy="70" r="52" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`;acc+=dash;return s;}).join("");
   return `
   <div class="page-h"><div><h1>Reports</h1><p class="sub">Ask in English, or open a saved report</p></div>
-    <div class="r"><button class="btn ghost" data-soon="Scheduled reports aren't built yet.">Schedule ▾</button><button class="btn teal" data-newreport>＋ New report</button></div></div>
-  <div class="banner">✦ Try: "report P1 incidents by team this month" — Bhaddru builds and saves it.</div>
+    <div class="r"><button class="btn ghost" data-newreport title="Build a report and pick 'Email weekly' as delivery">Schedule ▾</button><button class="btn teal" data-newreport>＋ New report</button></div></div>
+  <div class="banner" data-newreport>✦ Try: "report P1 incidents by team this month" — Bhaddru builds and saves it.</div>
+  <div id="repHolder" style="margin-bottom:18px"></div>
+  <h3 style="margin:4px 0 12px">Sample charts <span class="tag">sample data</span></h3>
   <div class="rep-grid">
-    <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link">Export</span></div>
+    <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link" data-sample-csv="team">Export</span></div>
       <div style="padding:18px"><div class="bars">${byTeam.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="track"><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><span class="num">${v}</span></div>`).join("")}</div></div></div>
-    <div class="card"><div class="c-h"><h3>Status mix</h3><span class="link">Export</span></div>
+    <div class="card"><div class="c-h"><h3>Status mix</h3><span class="link" data-sample-csv="status">Export</span></div>
       <div style="padding:18px"><div class="donut-wrap">
         <svg width="140" height="140" viewBox="0 0 140 140">${segs}<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">58%</text><text x="70" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">resolved</text></svg>
         <div class="legend">${donut.map(([l,v,c])=>`<div class="li"><span class="sw" style="background:${c}"></span>${l} · ${v}%</div>`).join("")}</div>
@@ -465,6 +469,11 @@ function approveItem(ic,t,sub){return `<div style="display:flex;align-items:cent
   <div style="min-width:0"><div style="font-weight:700">${esc(t)}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${esc(sub)}</div></div>
   <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost" data-dismiss>Dismiss</button></div></div>`;}
 
+/* Board stories added in this browser (Phase 3 board has no server store yet). */
+function lsGet(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+const noteMe=id=>lsGet("itsm.notifyme",[]).includes(id);
+function boardWithLocal(){const extra=lsGet("itsm.stories",[]);return BOARD.map((c,i)=>i===0?{...c,items:[...c.items,...extra]}:c);}
 const BTYPE={Epic:"#e5484d",Story:"#3e7bfa",Enhancement:"#8b5cf6",Bug:"#f43f5e"};
 const BOARD=[
   {n:"Backlog",c:"#94a3b8",items:[["ITSM-145","Bug","Wide table overflows side panel",2,"RM","#f08c3a"],["ITSM-150","Enhancement","OAuth connect by words",5,"SA","#12a97e"]]},
@@ -475,8 +484,9 @@ const BOARD=[
 ];
 function vBoard(){
   return `<div class="page-h"><div><h1>Sprint Board</h1><p class="sub">Jira-style Kanban · Epics → Stories → Enhancements → Bugs · Sprint 24</p></div>
-    <div class="r"><button class="btn ghost" data-soon="The Sprint Board is Phase 3 — this is a preview with sample data.">Sprint 24 ▾</button><button class="btn teal" data-soon="The Sprint Board is Phase 3 — new stories can't be saved yet.">＋ New story</button></div></div>
-  <div class="board">${BOARD.map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
+    <div class="r"><button class="btn ghost" data-soon="Only Sprint 24 exists so far. More sprints come with the Phase 3 agile module.">Sprint 24 ▾</button><button class="btn teal" data-newstory title="Adds a story to Backlog (kept in this browser)">＋ New story</button></div></div>
+  <div id="storyForm"></div>
+  <div class="board">${boardWithLocal().map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
     ${col.items.map(([k,ty,t,pts,who,wc])=>`<div class="scard"><span class="s-type" style="color:${BTYPE[ty]}">${ty}</span><div class="s-title">${esc(t)}</div><div class="s-foot"><span class="s-key">${k}</span><span class="pts">${pts} pts</span>${avatar(who,wc)}</div></div>`).join("")}</div>`).join("")}</div>`;
 }
 const MODULES={
@@ -497,7 +507,8 @@ function vModule(id){
   const m=MODULES[id];if(!m)return `<div class="page-h"><div><h1>${esc(id)}</h1></div></div>`;
   const [ic,title,desc,feats]=m;const phase=id==='spm'?'Phase 3':null;
   return `<div class="page-h"><div><h1>${title} ${phase?`<span class="tag">${phase}</span>`:''}</h1></div>
-    <div class="r">${phase?`<button class="btn ghost" data-soon="This module is Phase 3 and not built yet.">Notify me</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
+    <div class="r">${phase?`<button class="btn ghost" data-notifyme="${id}">${noteMe(id)?"✓ You'll be told":"Notify me"}</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
+  ${RULE_PAGE[id]?`<div id="ruleHolder"></div>`:""}
   <div class="mod-hero"><div class="mi">${ic}</div><div><div style="font-weight:800;font-size:16px">${title}</div><p class="sub" style="margin-top:4px">${esc(desc)}</p></div></div>
   <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
   <div class="banner" style="margin-top:16px" data-v="studio">✦ Try in Builder Studio: "${esc(sampleCmd(id))}" →</div>`;
@@ -863,6 +874,8 @@ function render(){
   if(view==="studio")wireStudio();
   if(view==="dashboards")loadDashboards("team",$("#dashHolder"));
   if(view==="dashboard")loadDashboards("home",$("#homeDash"));
+  if(view==="reports")loadReports($("#repHolder"));
+  if(RULE_PAGE[view])loadRules(RULE_PAGE[view],$("#ruleHolder"));
   renderNav();
 }
 function go(v){if(v!=="portal"&&view==="portal")portal={cat:null,item:null,q:"",done:null};if(v==="catalog"&&isAdminMe()&&!D.catalogAll){loadCatalogAll().then(()=>{if(view==="catalog")render();});}view=v;render();}
@@ -947,9 +960,7 @@ function dashSpecFromAnswers(){const [a,b,c,d]=S.ans;return {shows:DASH_SPEC[a],
 async function approveBuild(){
   const ab=$("#approveBar"),btn=$("#studioApprove");
   if(S.flow==="catalog item")return buildCatalogItem();
-  if(S.flow!=="dashboard"){
-    botMsg(`Building a ${esc(BUILD_FLOWS[S.flow].noun)} isn't connected yet. Dashboards and catalog items really install so far; ${esc(BUILD_FLOWS[S.flow].noun)}s come next. Your spec stays on the right. <a class="link" href="${HELP_BUILDS}" target="_blank" rel="noopener">What's built so far →</a>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
-    return;}
+  if(S.flow!=="dashboard")return buildRule();
   const spec=dashSpecFromAnswers();
   btn.disabled=true;btn.textContent="Building…";
   try{
@@ -968,6 +979,97 @@ async function approveBuild(){
     if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(approveBuild));}
     else botMsg("Not built: "+esc(e.message));
   }finally{btn.disabled=false;btn.textContent="Approve & build";}
+}
+
+/* Builder Studio → reports, notifications, flows and roles (saved with POST /api/builds, versioned, undoable). */
+const RULE_SPEC={
+  report:{keys:["on","groupBy","period","deliver"],map:{"SLA breaches":"sla_breaches","Incidents by team":"incidents_by_team","Change success rate":"change_success","Asset lifecycle":"asset_lifecycle",
+    "Team":"team","Service":"service","Priority":"priority","Month":"month","Last 7 days":"7d","Last 30 days":"30d","This quarter":"quarter","This year":"year","On screen":"screen","Email weekly":"email_weekly","Export CSV":"csv"}},
+  notification:{keys:["trigger","notify","channel"],map:{"P1 created":"p1_created","Incident resolved":"incident_resolved","SLA breach":"sla_breach","Change approved":"change_approved",
+    "The caller":"caller","Assignment team":"team","On-call":"oncall","A manager":"manager","Email":"email","Slack":"slack","SMS":"sms","In-app":"inapp"}},
+  flow:{keys:["trigger","action","then"],map:{"A P1 is created":"p1_created","A request is approved":"request_approved","A CI goes down":"ci_down",
+    "Notify on-call":"notify_oncall","Open a bridge":"open_bridge","Create a task":"create_task","Assign a team":"assign_team","Wait for ack":"wait_ack","Escalate in 15m":"escalate_15m","Post an update":"post_update"}},
+  role:{keys:["for","access","approve"],map:{"Service Desk":"service_desk","Fulfiller":"fulfiller","Approver":"approver","Read-only auditor":"auditor",
+    "Incidents":"incidents","Changes":"changes","CMDB & Assets":"cmdb","Everything":"everything","Yes":"yes","No":"no"}},
+};
+const RULE_DONE={
+  report:b=>`It's on the <a class="link" data-go="reports">Reports page →</a>${b.spec.deliver==="email_weekly"?"<br>Weekly email sending isn't connected yet — open it on the Reports page or export CSV.":""}`,
+  notification:b=>`It's live: it fires the next time that happens. You'll see it under the 🔔 bell.${b.spec.channel!=="inapp"?`<br>${b.spec.channel==="sms"?"SMS":b.spec.channel==="slack"?"Slack":"Email"} sending isn't connected yet, so for now each alert lands in the bell and says so.`:""} <a class="link" data-go="notifications">See all notification rules →</a>`,
+  flow:b=>`It's live: it runs the next time that happens and logs each step under the 🔔 bell.${b.spec.trigger==="ci_down"?"<br>CI-down events need a monitoring feed, which isn't connected yet, so this flow won't start until it is.":""} <a class="link" data-go="flow">See all flows →</a>`,
+  role:b=>`Saved as a role definition. <a class="link" data-go="roles">See roles →</a><br>Assigning it to people comes with the Roles &amp; Access module.`,
+};
+async function buildRule(){
+  const kind=S.flow,cfg=RULE_SPEC[kind];const spec={};cfg.keys.forEach((k,i)=>spec[k]=cfg.map[S.ans[i]]);
+  const btn=$("#studioApprove");btn.disabled=true;btn.textContent="Building…";
+  try{
+    const b=await api("POST","/api/builds",{kind,spec});
+    botMsg(`Done ✓ <b>${esc(b.name)}</b> is saved as version ${b.version}. ${RULE_DONE[kind](b)} Changed your mind? <button class="chip" data-undo="${esc(b.id)}">Undo</button>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
+    wireChatLinks();toast("Built & saved as v"+b.version);const ab=$("#approveBar");if(ab)ab.hidden=true;
+  }catch(e){
+    if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(buildRule));}
+    else botMsg("Not built: "+esc(e.message));
+  }finally{btn.disabled=false;btn.textContent="Approve & build";}
+}
+
+/* Saved reports on the Reports page. */
+async function loadReports(holder){
+  if(!holder)return;holder.innerHTML=`<div class="help">Loading saved reports…</div>`;
+  try{
+    const {items}=await api("GET","/api/reports");
+    if(!items.length){holder.innerHTML=`<div class="banner" data-newreport>No saved reports yet. ✦ Build one: answer 4 questions, approve, done →</div>`;return;}
+    const parts=await Promise.all(items.map(b=>api("GET","/api/reports/"+encodeURIComponent(b.id)+"/data").then(r=>reportCard(r.build,r.data)).catch(e=>`<div class="card" style="padding:14px 18px;margin-bottom:16px"><b>${esc(b.name)}</b><div class="help">Couldn't load: ${esc(e.message)}</div></div>`)));
+    holder.innerHTML=`<h3 style="margin:4px 0 12px">Saved reports</h3>`+parts.join("");
+    holder.querySelectorAll("[data-undo-dash]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undoDash,x).then(()=>loadReports(holder)));
+  }catch(e){
+    if(e.status===401){holder.innerHTML="";holder.appendChild(signInBox(()=>loadReports(holder)));}
+    else holder.innerHTML=`<div class="help">Couldn't load saved reports: ${esc(e.message)}</div>`;}
+}
+function reportCard(b,d){
+  return `<div class="card" style="margin-bottom:16px"><div class="c-h"><h3>${esc(b.name)}</h3><span class="tag" style="margin-left:auto">v${b.version}</span>
+    <button class="btn ghost" data-csv="${esc(b.id)}" data-csv-name="${esc(b.name)}" title="Download as a CSV file">Export CSV</button>
+    <button class="btn ghost" data-undo-dash="${esc(b.id)}" title="Go back one version, or remove it if this is the first version">Undo</button></div>
+    <div style="padding:14px 18px">${d.rows.length?`<div class="tbl-wrap"><table><thead><tr>${d.columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
+      ${d.rows.map(r=>`<tr>${d.columns.map(c=>`<td>${esc(r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<div class="help">Nothing in this period yet.</div>`}
+    <div class="help" style="margin-top:10px">${esc(d.notes)} Updated ${esc(new Date(d.generatedAt).toLocaleString())}. <a class="link" href="${HELP_BUILDS}" target="_blank" rel="noopener">How reports work →</a></div></div></div>`;}
+function downloadCsv(name,csv){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=(name||"report").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+
+/* Active rules on the Notifications, Flow Designer and Roles pages. */
+const RULE_PAGE={notifications:"notification",flow:"flow",roles:"role"};
+async function loadRules(kind,holder){
+  if(!holder)return;holder.innerHTML=`<div class="help">Loading…</div>`;
+  try{const {items}=await api("GET","/api/rules");const mine=items.filter(b=>b.kind===kind);
+    holder.innerHTML=`<div class="card" style="margin-top:16px"><div class="c-h"><h3>Live ${kind==="role"?"roles":kind+"s"} (${mine.length})</h3><button class="btn teal" style="margin-left:auto" data-startflow="${kind}">＋ New ${kind}</button></div>
+      ${mine.length?`<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Version</th><th>Built by</th><th>Updated</th><th></th></tr></thead><tbody>${mine.map(b=>`<tr><td>${esc(b.name)}</td><td>v${b.version}</td><td>${esc(b.ownerName||b.owner)}</td><td>${esc(new Date(b.updatedAt).toLocaleString())}</td><td><button class="btn ghost" data-undo-rule="${esc(b.id)}">Undo</button></td></tr>`).join("")}</tbody></table></div>`
+      :`<div class="help" style="padding:14px 18px">None yet. Build one in a few questions.</div>`}</div>`;
+    holder.querySelectorAll("[data-undo-rule]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undoRule,x).then(()=>loadRules(kind,holder)));
+  }catch(e){
+    if(e.status===401){holder.innerHTML="";holder.appendChild(signInBox(()=>loadRules(kind,holder)));}
+    else holder.innerHTML=`<div class="help" style="margin-top:12px">Couldn't load: ${esc(e.message)}</div>`;}
+}
+
+/* The bell: in-app feed from notification rules and flows. */
+async function refreshBell(){const b=$("#bellBtn");if(!b||D.authNeeded)return;
+  try{const f=await api("GET","/api/notifications");D.feed=f;b.dataset.count=f.unread?String(Math.min(f.unread,99)):"";}catch(e){}}
+async function openBell(){
+  let p=$("#bellPanel");if(p){p.remove();return;}
+  p=document.createElement("div");p.id="bellPanel";
+  p.style.cssText="position:fixed;top:64px;right:16px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border-2);border-radius:12px;box-shadow:var(--shadow-md);z-index:70";
+  p.innerHTML=`<div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center"><b>Notifications</b><a class="link" style="margin-left:auto" data-go-bell="notifications">Rules →</a></div><div id="bellList" style="padding:6px 0"><div class="help" style="padding:10px 16px">Loading…</div></div>`;
+  document.body.appendChild(p);p.querySelector("[data-go-bell]").onclick=()=>{p.remove();go("notifications");};
+  const list=p.querySelector("#bellList");
+  try{const f=await api("GET","/api/notifications");
+    list.innerHTML=f.items.length?f.items.map(x=>`<div style="padding:10px 16px;border-bottom:1px solid var(--border)">
+      <div style="font-weight:700;font-size:13px">${esc(x.text)}</div>
+      <div class="help">${esc(x.channel)} → ${esc(x.to)} · ${esc(new Date(x.at).toLocaleString())}</div>
+      ${x.steps?`<div class="help">${x.steps.map(esc).join(" · ")}</div>`:""}
+      ${x.note?`<div class="help" style="color:var(--warn,#e8820c)">${esc(x.note)}</div>`:""}
+      <div class="help">Rule: ${esc(x.buildName)}</div></div>`).join("")
+      :`<div class="help" style="padding:10px 16px">Nothing yet. Alerts from your notification rules and flows show up here. <a class="link" data-bell-new>Add a notification →</a></div>`;
+    const n=list.querySelector("[data-bell-new]");if(n)n.onclick=()=>{p.remove();go("studio");setTimeout(()=>{userMsg("Add a notification");startFlow("notification");},50);};
+    if(f.unread){await api("POST","/api/notifications/read",{});const b=$("#bellBtn");if(b)b.dataset.count="";}
+  }catch(e){
+    if(e.status===401){list.innerHTML="";list.appendChild(signInBox(()=>{p.remove();openBell();}));}
+    else list.innerHTML=`<div class="help" style="padding:10px 16px">Couldn't load: ${esc(e.message)}</div>`;}
 }
 
 /* Builder Studio → a real catalog item (saved with POST /api/catalog). */
@@ -1092,8 +1194,22 @@ $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").
   for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
   go("studio");$("#globalSearch").value="";}};
 
+$("#bellBtn").onclick=openBell;
+setInterval(refreshBell,60000);setTimeout(refreshBell,1500);
 /* Buttons rendered inside views: delegated so they work after every re-render. */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-soon],[data-newreport],[data-dismiss]");if(!b)return;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-soon],[data-newreport],[data-dismiss],[data-csv],[data-sample-csv],[data-startflow],[data-newstory],[data-notifyme]");if(!b)return;
+  if(b.dataset.csv){api("GET","/api/reports/"+encodeURIComponent(b.dataset.csv)+"/data?format=csv").then(r=>{downloadCsv(b.dataset.csvName,r.csv);toast("CSV downloaded");}).catch(err=>toast(err.message));return;}
+  if(b.dataset.sampleCsv){const card=b.closest(".card");const rows=[...card.querySelectorAll(".bars .row, .legend .li")].map(r=>r.textContent.trim().replace(/\s*·\s*|\s{2,}/g,",").replace(/(\D)(\d+)$/,"$1,$2"));downloadCsv("sample-"+b.dataset.sampleCsv,"Group,Value\n"+rows.join("\n"));toast("Sample CSV downloaded");return;}
+  if(b.dataset.startflow){const f=b.dataset.startflow;go("studio");setTimeout(()=>{userMsg("New "+f);startFlow(f);},50);return;}
+  if(b.dataset.notifyme){const l=lsGet("itsm.notifyme",[]);if(!l.includes(b.dataset.notifyme))l.push(b.dataset.notifyme);lsSet("itsm.notifyme",l);b.textContent="✓ You'll be told";toast("Noted — this page will show when it's ready");return;}
+  if(b.dataset.newstory!==undefined){const h=$("#storyForm");if(!h)return;
+    h.innerHTML=`<form class="card" style="display:flex;gap:8px;padding:12px;margin-bottom:14px;flex-wrap:wrap"><select name="t" style="padding:8px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);color:var(--fg)"><option>Story</option><option>Bug</option><option>Enhancement</option><option>Epic</option></select>
+      <input name="n" required maxlength="120" placeholder="Story title" style="flex:1;min-width:180px;padding:8px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);color:var(--fg)">
+      <input name="p" type="number" min="1" max="40" value="3" title="Story points" style="width:70px;padding:8px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);color:var(--fg)">
+      <button class="btn teal" type="submit">Add to Backlog</button><button class="btn ghost" type="button" data-cancel>Cancel</button></form>`;
+    const f=h.querySelector("form");f.n.focus();h.querySelector("[data-cancel]").onclick=()=>{h.innerHTML="";};
+    f.onsubmit=ev=>{ev.preventDefault();const l=lsGet("itsm.stories",[]);l.push(["ITSM-"+(200+l.length),f.t.value,f.n.value.trim(),+f.p.value||3,"SA","#12a97e"]);lsSet("itsm.stories",l);render();toast("Added to Backlog");};
+    return;}
   if(b.dataset.soon!==undefined)toast(b.dataset.soon);
   else if(b.dataset.newreport!==undefined){go("studio");setTimeout(()=>{userMsg("Make a report");startFlow("report");},50);}
   else if(b.dataset.dismiss!==undefined){const card=b.closest("div[style]");if(card)card.remove();toast("Dismissed");}});

@@ -9,6 +9,8 @@ import { createMcp } from './mcp.js';
 import { TokenStore, isAdmin, isAgent } from './tokens.js';
 import { BuildStore, checkDashboardSpec } from './builds-store.js';
 import { dashboardData } from './dashboards.js';
+import { reportData, toCsv } from './reports.js';
+import { Engine } from './engine.js';
 import { CatalogStore, registerCatalog } from './catalog.js';
 import { timingSafeEqual } from 'node:crypto';
 import {
@@ -62,6 +64,8 @@ export function createApp({ config, backend, audit }) {
   const studio = createStudio(config);
   const builds = new BuildStore(config.dataDir);
   const catalog = new CatalogStore(config.dataDir);
+  const engine = new Engine({ dataDir: config.dataDir, backend, builds });
+  if (backend.mode !== 'mock') engine.start();
   const tokens = new TokenStore(config.dataDir);
   const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
 
@@ -130,6 +134,13 @@ export function createApp({ config, backend, audit }) {
   route('GET', '/api/me', true, (ctx) => publicUser(ctx.session.user));
   route('GET', '/healthz', false, () => ({ ok: true, mode: backend.mode }));
 
+  /** After a ticket write, run the notification/flow engine so matching rules fire right away. */
+  const afterWrite = async (p) => {
+    const out = await p;
+    engine.sweep().catch((e) => console.error(`engine sweep: ${e.message}`));
+    return out;
+  };
+
   // ---- generic entity routes
   const base = (ent) => `/api/${ent.path}`;
   for (const ent of Object.values(ENTITIES)) {
@@ -142,11 +153,11 @@ export function createApp({ config, backend, audit }) {
     route('GET', `${base(ent)}/:id`, true, (ctx) => backend.get(ent, idParam(ctx.params.id)));
     if (ent.create) {
       route('POST', base(ent), true, async (ctx) =>
-        reply(201, await backend.create(ent, parseBody(ent, ctx.body, 'create'), ctx.session.user)));
+        reply(201, await afterWrite(backend.create(ent, parseBody(ent, ctx.body, 'create'), ctx.session.user))));
     }
     if (ent.update) {
       route('PATCH', `${base(ent)}/:id`, true, (ctx) =>
-        backend.update(ent, idParam(ctx.params.id), parseBody(ent, ctx.body, 'update'), ctx.session.user));
+        afterWrite(backend.update(ent, idParam(ctx.params.id), parseBody(ent, ctx.body, 'update'), ctx.session.user)));
     }
   }
 
@@ -338,6 +349,31 @@ export function createApp({ config, backend, audit }) {
     if (b.status !== 'active' || b.kind !== 'dashboard') throw new HttpError(404, 'not_found', 'Not found');
     return { build: publicBuild(b), data: await dashboardData(backend, b.spec) };
   });
+  // ---- reports built in Builder Studio
+  route('GET', '/api/reports', true, (ctx) => {
+    const u = ctx.session.user;
+    return { items: builds.list(u, isAgent(u)).filter((b) => b.kind === 'report' && b.status === 'active').map(publicBuild) };
+  });
+  route('GET', '/api/reports/:id/data', true, async (ctx) => {
+    const b = visibleBuild(ctx.session.user, ctx.params.id);
+    if (b.status !== 'active' || b.kind !== 'report') throw new HttpError(404, 'not_found', 'Not found');
+    const data = await reportData(backend, b.spec);
+    if (ctx.query.format === 'csv') return { build: publicBuild(b), csv: toCsv(data) };
+    return { build: publicBuild(b), data };
+  });
+
+  // ---- notification + flow engine: in-app feed (the bell) and active rules
+  route('GET', '/api/notifications', true, async (ctx) => {
+    await engine.sweep().catch((e) => console.error(`engine sweep: ${e.message}`));
+    return engine.feed(ctx.session.user);
+  });
+  route('POST', '/api/notifications/read', true, (ctx) => engine.markRead(ctx.session.user));
+  route('GET', '/api/rules', true, (ctx) => {
+    const u = ctx.session.user;
+    if (!isAgent(u)) throw new HttpError(403, 'forbidden', 'Agents only');
+    return { items: builds.list(u, true).filter((b) => b.status === 'active' && b.kind !== 'dashboard' && b.kind !== 'report').map(publicBuild) };
+  });
+
   route('POST', '/api/dashboards/preview', true, async (ctx) => {
     if (!isAgent(ctx.session.user)) throw new HttpError(403, 'forbidden', 'Agents only');
     const spec = checkDashboardSpec({ placement: 'preview', ...(ctx.body?.spec ?? {}) });
@@ -431,7 +467,9 @@ export function createApp({ config, backend, audit }) {
     tokens,
     sessions,
     catalog,
+    engine,
     async close() {
+      engine.stop();
       sessions.close();
       await new Promise((r) => server.close(r));
       server.closeAllConnections?.();
