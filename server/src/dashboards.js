@@ -5,7 +5,7 @@ import { ENTITIES } from './mapping.js';
 const DAY = 86_400_000;
 const PAGE = 200;
 const MAX_ROWS = 2000;
-const CLOSED = new Set(['resolved', 'closed']);
+export const CLOSED = new Set(['resolved', 'closed']);
 const ESCALATED = new Set(['escalated_tto', 'escalated_ttr']);
 /** Default resolution targets in hours by priority (1 = critical). At risk = open for 75% of the target or escalated. */
 export const SLA_TARGET_HOURS = { 1: 4, 2: 8, 3: 24, 4: 72 };
@@ -16,11 +16,12 @@ export function periodStart(period, now = new Date()) {
   if (period === 'today') return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   if (period === '7d') return new Date(t - 7 * DAY);
   if (period === '30d') return new Date(t - 30 * DAY);
+  if (period === 'year') return new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
   const q = Math.floor(now.getUTCMonth() / 3) * 3;
   return new Date(Date.UTC(now.getUTCFullYear(), q, 1));
 }
 
-async function all(backend, ent) {
+export async function all(backend, ent) {
   const items = [];
   for (let offset = 0; offset < MAX_ROWS; offset += PAGE) {
     const page = await backend.list(ent, { filters: {}, q: undefined, limit: PAGE, offset });

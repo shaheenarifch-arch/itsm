@@ -1,12 +1,36 @@
 // Builder Studio builds: every approved build is a versioned record, with an audit trail and undo.
 // One small JSON file in the data dir, written atomically (same approach as tokens.js).
-// Phase 1 build kind: 'dashboard'. Other kinds (catalog item, report, notification, flow, role) come later.
+// Build kinds: dashboard, report, notification, flow, role (catalog items live in catalog.js).
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HttpError } from './errors.js';
 
-export const KINDS = ['dashboard'];
+export const KINDS = ['dashboard', 'report', 'notification', 'flow', 'role'];
+/** Allowed spec values for the non-dashboard kinds. */
+export const SPECS = {
+  report: {
+    on: ['sla_breaches', 'incidents_by_team', 'change_success', 'asset_lifecycle'],
+    groupBy: ['team', 'service', 'priority', 'month'],
+    period: ['7d', '30d', 'quarter', 'year'],
+    deliver: ['screen', 'email_weekly', 'csv'],
+  },
+  notification: {
+    trigger: ['p1_created', 'incident_resolved', 'sla_breach', 'change_approved'],
+    notify: ['caller', 'team', 'oncall', 'manager'],
+    channel: ['email', 'slack', 'sms', 'inapp'],
+  },
+  flow: {
+    trigger: ['p1_created', 'request_approved', 'ci_down'],
+    action: ['notify_oncall', 'open_bridge', 'create_task', 'assign_team'],
+    then: ['wait_ack', 'escalate_15m', 'post_update'],
+  },
+  role: {
+    for: ['service_desk', 'fulfiller', 'approver', 'auditor'],
+    access: ['incidents', 'changes', 'cmdb', 'everything'],
+    approve: ['yes', 'no'],
+  },
+};
 export const DASHBOARD = {
   shows: ['open_incidents_sla', 'team_workload', 'asset_inventory', 'change_calendar'],
   groupBy: ['team', 'priority', 'service', 'status'],
@@ -19,7 +43,14 @@ const LABELS = {
   asset_inventory: 'Asset inventory',
   change_calendar: 'Change calendar',
   team: 'assignment team', priority: 'priority', service: 'service', status: 'status',
-  today: 'today', '7d': 'last 7 days', '30d': 'last 30 days', quarter: 'this quarter',
+  today: 'today', '7d': 'last 7 days', '30d': 'last 30 days', quarter: 'this quarter', year: 'this year', month: 'month',
+  sla_breaches: 'SLA breaches', incidents_by_team: 'Incidents', change_success: 'Change success rate', asset_lifecycle: 'Asset lifecycle',
+  p1_created: 'a P1 is created', incident_resolved: 'an incident is resolved', sla_breach: 'an SLA is breached', change_approved: 'a change is approved',
+  request_approved: 'a request is approved', ci_down: 'a CI goes down',
+  caller: 'the caller', oncall: 'on-call', manager: 'a manager', email: 'email', slack: 'Slack', sms: 'SMS', inapp: 'in-app',
+  notify_oncall: 'notify on-call', open_bridge: 'open a bridge', create_task: 'create a task', assign_team: 'assign a team',
+  service_desk: 'Service Desk', fulfiller: 'Fulfiller', approver: 'Approver', auditor: 'Read-only auditor',
+  incidents: 'incidents', changes: 'changes', cmdb: 'CMDB & assets', everything: 'everything',
 };
 const MAX_BUILDS = 500;
 const MAX_NAME = 120;
@@ -37,7 +68,26 @@ export function checkDashboardSpec(spec) {
   return out;
 }
 
-export const defaultName = (s) => `${LABELS[s.shows]} by ${LABELS[s.groupBy]}, ${LABELS[s.period]}`;
+/** Validate a spec for any kind; returns a clean copy. */
+export function checkSpec(kind, spec) {
+  if (kind === 'dashboard') return checkDashboardSpec(spec);
+  if (!spec || typeof spec !== 'object') throw bad('spec must be an object');
+  const rules = SPECS[kind];
+  const out = {};
+  for (const k of Object.keys(rules)) {
+    if (!rules[k].includes(spec[k])) throw bad(`spec.${k} must be one of: ${rules[k].join(', ')}`);
+    out[k] = spec[k];
+  }
+  return out;
+}
+
+export const defaultName = (s, kind = 'dashboard') => {
+  if (kind === 'report') return `${LABELS[s.on]} by ${LABELS[s.groupBy]}, ${LABELS[s.period]}`;
+  if (kind === 'notification') return `Tell ${LABELS[s.notify]} by ${LABELS[s.channel]} when ${LABELS[s.trigger]}`;
+  if (kind === 'flow') return `When ${LABELS[s.trigger]}: ${LABELS[s.action]}, then ${s.then === 'wait_ack' ? 'wait for ack' : s.then === 'escalate_15m' ? 'escalate in 15m' : 'post an update'}`;
+  if (kind === 'role') return `${LABELS[s.for]} — ${LABELS[s.access]}${s.approve === 'yes' ? ', can approve' : ''}`;
+  return `${LABELS[s.shows]} by ${LABELS[s.groupBy]}, ${LABELS[s.period]}`;
+};
 
 export class BuildStore {
   /** @param {string} dir */
@@ -67,9 +117,14 @@ export class BuildStore {
     return b;
   }
 
-  /** Who may see a build: its owner always; team dashboards every agent. */
+  /** Who may see a build: its owner always; team dashboards and every non-dashboard build, every agent. */
   visibleTo(b, user, isAgentUser) {
-    return b.owner === user.login || (b.spec.placement === 'team' && isAgentUser);
+    return b.owner === user.login || (isAgentUser && (b.kind !== 'dashboard' || b.spec.placement === 'team'));
+  }
+
+  /** Active builds of one kind (used by the notification/flow engine). */
+  active(kind) {
+    return this.state.builds.filter((b) => b.status === 'active' && b.kind === kind);
   }
 
   list(user, isAgentUser, { placement } = {}) {
@@ -82,7 +137,7 @@ export class BuildStore {
   /** Approve a build: creates v1 of a new build. */
   create(user, { kind, spec, name, sessionId, source }) {
     if (!KINDS.includes(kind)) throw bad(`kind must be one of: ${KINDS.join(', ')}`);
-    const clean = checkDashboardSpec(spec);
+    const clean = checkSpec(kind, spec);
     if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > MAX_NAME)) {
       throw bad(`name must be a non-empty string (max ${MAX_NAME} chars)`);
     }
@@ -93,7 +148,7 @@ export class BuildStore {
     const b = {
       id: randomUUID(),
       kind,
-      name: (name ?? defaultName(clean)).trim(),
+      name: (name ?? defaultName(clean, kind)).trim(),
       spec: clean,
       status: 'active',
       version: 1,
@@ -103,7 +158,7 @@ export class BuildStore {
       source: source === 'chat' ? 'chat' : 'guided',
       createdAt: now,
       updatedAt: now,
-      versions: [{ version: 1, action: 'approved', spec: clean, name: (name ?? defaultName(clean)).trim(), by: user.login, at: now }],
+      versions: [{ version: 1, action: 'approved', spec: clean, name: (name ?? defaultName(clean, kind)).trim(), by: user.login, at: now }],
     };
     this.state.builds.push(b);
     this.save();
@@ -114,7 +169,7 @@ export class BuildStore {
   update(user, id, { spec, name }) {
     const b = this.find(id);
     if (b.status !== 'active') throw new HttpError(409, 'not_active', 'This build was undone. Build it again instead.');
-    const clean = spec === undefined ? b.spec : checkDashboardSpec(spec);
+    const clean = spec === undefined ? b.spec : checkSpec(b.kind, spec);
     if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > MAX_NAME)) {
       throw bad(`name must be a non-empty string (max ${MAX_NAME} chars)`);
     }

@@ -19,7 +19,7 @@ test('approve a dashboard: saved as v1, shown on the right page, audited', async
   const s = await start();
   try {
     await s.login('carol', 'demo');
-    assert.equal((await s.call('POST', '/api/builds', { kind: 'report', spec: SPEC })).status, 400);
+    assert.equal((await s.call('POST', '/api/builds', { kind: 'nonsense', spec: SPEC })).status, 400);
     assert.equal((await s.call('POST', '/api/builds', { kind: 'dashboard', spec: { ...SPEC, period: 'forever' } })).status, 400);
     const c = await s.call('POST', '/api/builds', { kind: 'dashboard', spec: SPEC });
     assert.equal(c.status, 201);
