@@ -2,14 +2,745 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>ITSM | GetServices.ai</title>
-<script>try{var t=localStorage.getItem('itsm.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script type="module" crossorigin src="/app/assets/index-BFiC5uCt.js"></script>
-  <link rel="stylesheet" crossorigin href="/app/assets/index-CkH9uDD-.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*{box-sizing:border-box}img{max-width:100%}[hidden]{display:none!important}:root{color-scheme:light}html,body{margin:0}</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ITSM Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: hero command bar on top; 3 columns below — color-coded nav rail, work canvas, Bhaddru copilot.
+     Direction: colorful + simple, ServiceNow-familiar structure, iTop backend. */
+  :root{
+    --bg:#f4f6fc; --surface:#ffffff; --surface-2:#eef1fa; --rail:#ffffff;
+    --border:#e7eaf5; --border-2:#d8deef; --fg:#1b2138; --muted:#6b7characters;
+    --muted:#6b74a0; --fg-dim:#3a4straight;
+    --fg-dim:#394straight;
+    --fg-dim:#39425f;
+    --brand:#5b5bd6; --brand-2:#8b5cf6; --brand-soft:#ecebff;
+    --ok:#16a34a; --warn:#f59e0b; --crit:#ef4444; --info:#2563eb;
+    --p1:#ef4444; --p2:#f97316; --p3:#eab308; --p4:#94a3b8;
+    --c-inc:#ff5a6a; --c-req:#0ea5e9; --c-chg:#8b5cf6; --c-prob:#f59e0b;
+    --c-task:#64748b; --c-board:#3b82f6; --c-cmdb:#14b8a6; --c-cat:#ec4899;
+    --c-fail:#f43f5e; --c-integ:#22c55e; --c-rep:#6366f1; --c-notif:#0891b2;
+    --c-admin:#7c8characters; --c-admin:#7c86a8; --c-asset:#f97316; --c-spm:#a855f7;
+    --shadow:0 1px 2px rgba(20,25,50,.05), 0 6px 24px rgba(20,25,50,.06);
+    --shadow-lg:0 12px 40px rgba(20,25,50,.14);
+    --r:14px; --r-sm:10px;
+    color-scheme:light;
+    --ui:'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --bg:#0e1120; --surface:#161a2c; --surface-2:#1b2036; --rail:#13172700;
+    --rail:#141829; --border:#262c45; --border-2:#303css; --border-2:#303a5c;
+    --fg:#e9ecf8; --muted:#9aa2c2; --fg-dim:#c3c9e4;
+    --brand:#8b8bf2; --brand-2:#a78bfa; --brand-soft:#23234a;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.4);
+    --shadow-lg:0 14px 44px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0e1120; --surface:#161a2c; --surface-2:#1b2036; --rail:#141829;
+    --border:#262c45; --border-2:#303a5c; --fg:#e9ecf8; --muted:#9aa2c2; --fg-dim:#c3c9e4;
+    --brand:#8b8bf2; --brand-2:#a78bfa; --brand-soft:#23234a;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.4);
+    --shadow-lg:0 14px 44px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  .mono{font-family:var(--mono)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:20px;border:2px solid transparent;background-clip:content-box}
+
+  /* ---- shell ---- */
+  .app{height:100%;display:grid;grid-template-rows:auto 1fr;min-height:0}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+
+  /* ---- top command bar ---- */
+  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);
+    border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;
+    padding-block:10px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;box-shadow:var(--shadow)}
+  .brand b{font-weight:800;letter-spacing:-.02em}
+  .brand span{color:var(--muted);font-weight:600}
+  .cmd{flex:1;min-width:0;position:relative;max-width:720px}
+  .cmd-input{width:100%;display:flex;align-items:center;gap:10px;background:var(--surface-2);
+    border:1.5px solid var(--border-2);border-radius:999px;padding:9px 16px;transition:.15s}
+  .cmd-input:focus-within{border-color:var(--brand);background:var(--surface);box-shadow:0 0 0 4px var(--brand-soft)}
+  .cmd-input input{flex:1;min-width:0;border:none;background:none;outline:none;color:var(--fg);font-size:14px}
+  .cmd-input .spark{color:var(--brand);font-size:16px}
+  .cmd-input kbd{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--surface);
+    border:1px solid var(--border-2);border-radius:6px;padding:1px 6px}
+  .cmd-pop{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--surface);
+    border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);padding:8px;z-index:70}
+  .cmd-pop .lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px}
+  .cmd-chip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:9px;font-weight:500}
+  .cmd-chip:hover{background:var(--surface-2)}
+  .cmd-chip .ci{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:13px;flex-shrink:0}
+  .top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .iconbtn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);position:relative}
+  .iconbtn:hover{background:var(--surface-2);color:var(--fg)}
+  .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--crit);border:2px solid var(--surface)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);
+    color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+
+  /* ---- body columns ---- */
+  .body{display:grid;grid-template-columns:244px minmax(0,1fr) 332px;min-height:0}
+  nav.rail{background:var(--rail);border-right:1px solid var(--border);overflow-y:auto;padding:12px 10px 40px}
+  .rail .tabs{display:flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:4px;margin-bottom:10px}
+  .rail .tabs button{flex:1;padding:6px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
+  .rail .tabs button.on{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+  .grp{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    padding:14px 12px 6px}
+  .nav-i{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 11px;border-radius:10px;
+    font-weight:600;color:var(--fg-dim);font-size:13.5px;position:relative}
+  .nav-i:hover{background:var(--surface-2)}
+  .nav-i.on{background:var(--surface-2);color:var(--fg)}
+  .nav-i.on::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--ac)}
+  .nav-i .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;
+    background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac);font-size:14px}
+  .nav-i .ct{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-2);
+    border-radius:20px;padding:1px 7px}
+  .nav-i.on .ct{background:var(--surface)}
+  .tag{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);border-radius:20px;padding:2px 7px}
+
+  main.canvas{overflow-y:auto;min-width:0;padding:20px max(18px,env(safe-area-inset-right,0px)) 60px max(18px,env(safe-area-inset-left,0px))}
+  .crumb{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;font-weight:600;margin-bottom:12px}
+  .crumb b{color:var(--fg)}
+  .h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+  .sub{color:var(--muted);margin:3px 0 0;font-weight:500}
+  .pagehead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .pagehead .pill{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
+  .btn.p{background:var(--brand);color:#fff;box-shadow:var(--shadow)}
+  .btn.p:hover{filter:brightness(1.07)}
+  .btn.g{background:var(--surface);border:1px solid var(--border-2);color:var(--fg-dim)}
+  .btn.g:hover{background:var(--surface-2)}
+
+  /* KPI tiles */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .kpi .k-top{display:flex;align-items:center;gap:9px;color:var(--muted);font-weight:700;font-size:12px}
+  .kpi .k-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:14px}
+  .kpi .k-val{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:8px;line-height:1}
+  .kpi .k-sub{font-size:12px;font-weight:600;margin-top:5px}
+  .up{color:var(--ok)} .down{color:var(--crit)}
+
+  .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card .c-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)}
+  .card .c-h h3{margin:0;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .card .c-h .chip{margin-left:auto}
+  .card .c-b{padding:14px 16px}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 9px;
+    background:var(--surface-2);color:var(--muted)}
+  .chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+  .chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:#a86b00}
+  .chip.crit{background:color-mix(in srgb,var(--crit) 15%,transparent);color:var(--crit)}
+  .chip.info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
+  :root[data-theme="dark"] .chip.warn, :root:not([data-theme="light"]) .chip.warn{color:#fbbf24}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.warn{color:#fbbf24}}
+
+  .pri{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px}
+  .pri::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--pc)}
+  .st{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;border-radius:7px;padding:3px 9px}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto;border-radius:var(--r)}
+  table{width:100%;border-collapse:collapse;min-width:720px}
+  th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+    padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:12px 14px;border-bottom:1px solid var(--border);font-weight:500;vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--surface-2)}
+  .ref{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--brand)}
+  .av{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:10.5px;font-weight:700}
+  .sla{display:flex;align-items:center;gap:8px}
+  .sla .bar{width:60px;height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+  .sla .bar i{display:block;height:100%;border-radius:6px}
+
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border-2);
+    border-radius:10px;padding:7px 12px;flex:1;min-width:180px;max-width:320px}
+  .search input{border:none;background:none;outline:none;flex:1;min-width:0;color:var(--fg)}
+
+  /* record */
+  .rec-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .rec-head .t{min-width:0}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;background:var(--border);
+    border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+  .f{background:var(--surface);padding:12px 15px}
+  .f label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .f .v{margin-top:4px;font-weight:600}
+  .tabs2{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:18px 0 0}
+  .tabs2 button{padding:9px 14px;font-weight:700;font-size:13px;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+  .tabs2 button.on{color:var(--brand);border-color:var(--brand)}
+  .logitem{display:flex;gap:11px;padding:12px 2px;border-bottom:1px solid var(--border)}
+  .logitem .av{flex-shrink:0}
+  .logitem .lt{font-size:12px;color:var(--muted);font-weight:600}
+  .logitem.pub{border-left:3px solid var(--info);padding-left:11px;background:color-mix(in srgb,var(--info) 5%,transparent)}
+
+  /* kanban */
+  .board{display:flex;gap:13px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+  .col{flex:0 0 268px;background:var(--surface-2);border-radius:var(--r);padding:10px;min-width:0}
+  .col-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;padding:4px 6px 10px}
+  .col-h .n{margin-left:auto;font-size:11px;color:var(--muted);background:var(--surface);border-radius:20px;padding:1px 8px;font-weight:700}
+  .col-h .dotc{width:9px;height:9px;border-radius:50%}
+  .scard{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:9px;box-shadow:var(--shadow);cursor:grab}
+  .scard:hover{border-color:var(--brand-2)}
+  .scard .s-type{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+  .scard .s-title{font-weight:600;margin:8px 0 10px;font-size:13.5px}
+  .scard .s-foot{display:flex;align-items:center;gap:8px}
+  .s-key{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:600}
+  .pts{margin-left:auto;font-size:11px;font-weight:800;background:var(--surface-2);border-radius:20px;padding:2px 8px;color:var(--fg-dim)}
+  .ttype{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;color:#fff;font-size:11px}
+
+  /* REST explorer */
+  .rest{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .rest .req,.rest .res{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .rest .r-h{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--border);font-weight:800;font-size:13px}
+  .method{font-family:var(--mono);font-weight:700;font-size:12px;color:#fff;border-radius:7px;padding:4px 9px}
+  .urlbar{display:flex;gap:8px;padding:12px 13px;border-bottom:1px solid var(--border)}
+  .urlbar input{flex:1;min-width:0;font-family:var(--mono);font-size:12px;border:1px solid var(--border-2);border-radius:8px;padding:8px 10px;background:var(--surface-2);color:var(--fg);outline:none}
+  pre.code{margin:0;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.6;overflow-x:auto;color:var(--fg-dim);white-space:pre}
+  .kv{display:flex;gap:8px;padding:8px 13px;font-family:var(--mono);font-size:12px;border-bottom:1px solid var(--border);color:var(--muted)}
+  .kv b{color:var(--fg-dim);font-weight:600}
+  .status200{color:var(--ok);font-weight:800;font-family:var(--mono)}
+
+  /* copilot */
+  aside.cop{background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;
+    padding:14px max(14px,env(safe-area-inset-right,0px)) 30px 14px}
+  .cop-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .cop-logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:#fff;font-weight:800}
+  .cost{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 12%,var(--surface)),var(--surface));
+    border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+  .cost .c-row{display:flex;align-items:baseline;gap:8px}
+  .cost .c-val{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .cost .meter{height:7px;border-radius:7px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+  .cost .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:7px;transition:width .5s}
+  .sug{border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:11px;background:var(--surface)}
+  .sug .s-top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;margin-bottom:7px}
+  .sug .s-ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:12px}
+  .sug p{margin:0 0 11px;color:var(--fg-dim);font-size:13px}
+  .sug .acts{display:flex;gap:8px}
+  .mini{padding:7px 12px;border-radius:9px;font-weight:700;font-size:12.5px;flex:1}
+  .mini.ok{background:var(--brand);color:#fff}
+  .mini.no{background:var(--surface-2);color:var(--muted)}
+  .applied{display:flex;align-items:center;gap:7px;color:var(--ok);font-weight:800;font-size:13px;justify-content:center;padding:6px}
+  .help{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);background:var(--surface-2);
+    border-radius:10px;padding:10px 12px;margin-top:auto;font-weight:500}
+  .help a{color:var(--brand);font-weight:700;text-decoration:none}
+
+  .module-hero{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .module-hero .mh-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:24px;flex-shrink:0}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .feat .ft{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+  .feat .ft b{display:block;margin-bottom:5px}
+  .feat .ft span{color:var(--muted);font-size:13px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:200;
+    background:var(--fg);color:var(--bg);font-weight:700;font-size:13px;padding:11px 18px;border-radius:12px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1;bottom:34px}
+
+  .menu-toggle{display:none}
+  @media (max-width:1140px){
+    .body{grid-template-columns:244px minmax(0,1fr)}
+    aside.cop{position:fixed;top:0;right:0;bottom:0;width:332px;max-width:88vw;z-index:120;
+      box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .25s;
+      padding-top:max(14px,env(safe-area-inset-top,0px))}
+    aside.cop.open{transform:none}
+    .menu-toggle{display:grid}
+  }
+  @media (max-width:820px){
+    .body{grid-template-columns:minmax(0,1fr)}
+    nav.rail{position:fixed;top:0;left:0;bottom:0;width:264px;z-index:120;box-shadow:var(--shadow-lg);
+      transform:translateX(-100%);transition:transform .25s;padding-top:max(14px,env(safe-area-inset-top,0px))}
+    nav.rail.open{transform:none}
+    .grid2{grid-template-columns:1fr}
+    .rest{grid-template-columns:1fr}
+    .cmd kbd{display:none}
+    .brand span{display:none}
+  }
+  .scrim{display:none;position:fixed;inset:0;background:rgba(10,12,25,.4);z-index:110}
+  .scrim.on{display:block}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-<div id="root"></div>
+<div class="app">
+  <header class="top">
+    <button class="iconbtn menu-toggle" id="navToggle" aria-label="Menu">☰</button>
+    <div class="brand">
+      <div class="logo">i</div>
+      <div><b>ITSM</b> <span>· getservices.ai</span></div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-input">
+        <span class="spark">✦</span>
+        <input id="cmd" autocomplete="off" placeholder="Ask or build in plain English — e.g. “create a dashboard of P1 incidents”">
+        <kbd>⏎</kbd>
+      </div>
+      <div class="cmd-pop" id="cmdPop" hidden></div>
+    </div>
+    <div class="top-actions">
+      <button class="iconbtn" title="Help">?</button>
+      <button class="iconbtn" title="Notifications">🔔<span class="dot"></span></button>
+      <button class="iconbtn" id="themeBtn" title="Theme">◐</button>
+      <button class="iconbtn menu-toggle" id="copToggle" title="Bhaddru">✦</button>
+      <div class="avatar" title="Shaheen Arif">SA</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="rail" id="rail"></nav>
+    <main class="canvas" id="canvas"></main>
+    <aside class="cop" id="cop"></aside>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- data ---------------- */
+const NAV = [
+  {g:"Operate"},
+  {id:"overview", label:"Overview", ic:"▦", ac:"--brand", ct:""},
+  {id:"incidents", label:"Incidents", ic:"◆", ac:"--c-inc", ct:"24"},
+  {id:"requests", label:"User Requests", ic:"✚", ac:"--c-req", ct:"41"},
+  {id:"problems", label:"Problems", ic:"◈", ac:"--c-prob", ct:"6"},
+  {id:"changes", label:"Changes", ic:"⇄", ac:"--c-chg", ct:"9"},
+  {id:"tasks", label:"Tasks", ic:"✓", ac:"--c-task", ct:"33"},
+  {g:"Agile"},
+  {id:"board", label:"Board (Kanban)", ic:"▤", ac:"--c-board", ct:""},
+  {id:"epics", label:"Epics & Stories", ic:"❏", ac:"--c-board", ct:""},
+  {g:"Build & Connect"},
+  {id:"catalog", label:"Service Catalog", ic:"▚", ac:"--c-cat", ct:""},
+  {id:"cmdb", label:"CMDB", ic:"⬡", ac:"--c-cmdb", ct:""},
+  {id:"failure", label:"Failure Detection", ic:"⚡", ac:"--c-fail", ct:"3"},
+  {id:"flow", label:"Flow Designer", ic:"⟐", ac:"--c-chg", ct:""},
+  {id:"integrations", label:"Integrations", ic:"⇌", ac:"--c-integ", ct:""},
+  {id:"rest", label:"REST Explorer", ic:"{ }", ac:"--c-integ", ct:""},
+  {g:"Insight"},
+  {id:"reports", label:"Reports", ic:"▧", ac:"--c-rep", ct:""},
+  {id:"dashboards", label:"Dashboards", ic:"◳", ac:"--c-rep", ct:""},
+  {id:"notifications", label:"Notifications & Email", ic:"✉", ac:"--c-notif", ct:""},
+  {g:"Admin"},
+  {id:"users", label:"Users & Groups", ic:"◐", ac:"--c-admin", ct:""},
+  {id:"roles", label:"Roles & Access", ic:"⚿", ac:"--c-admin", ct:""},
+  {g:"Coming soon"},
+  {id:"assets", label:"Asset Management", ic:"▣", ac:"--c-asset", tag:"Phase 2"},
+  {id:"spm", label:"Portfolio (SPM)", ic:"◉", ac:"--c-spm", tag:"Phase 3"},
+];
+
+const INCIDENTS = [
+  {ref:"R-000142", title:"Email delivery delayed for Finance", caller:"Aisha Khan", org:"Finance", svc:"Email", sub:"Delivery delay", pri:2, st:"Assigned", team:"Messaging", agent:"SA", ttr:62},
+  {ref:"R-000141", title:"VPN drops every few minutes", caller:"Marcus Lee", org:"Sales", svc:"Network Access", sub:"VPN", pri:1, st:"New", team:"Service Desk", agent:"—", ttr:30},
+  {ref:"R-000140", title:"Laptop won't boot after update", caller:"Jordan Doe", org:"HR", svc:"Endpoint", sub:"Boot failure", pri:3, st:"Pending", team:"Deskside", agent:"RM", ttr:85},
+  {ref:"R-000139", title:"Payroll app returns 500 error", caller:"Rhea Patel", org:"Finance", svc:"Payroll App", sub:"App error", pri:1, st:"Assigned", team:"App Support", agent:"TC", ttr:18, flag:true},
+  {ref:"R-000138", title:"New shared mailbox request", caller:"Talha Ch", org:"IT", svc:"Email", sub:"Mailbox", pri:4, st:"Resolved", team:"Messaging", agent:"SA", ttr:100},
+  {ref:"R-000137", title:"Printer on 3rd floor offline", caller:"Dana Ruiz", org:"Facilities", svc:"Printing", sub:"Device offline", pri:3, st:"Assigned", team:"Deskside", agent:"RM", ttr:54},
+  {ref:"R-000136", title:"Cannot access shared drive", caller:"Omar Said", org:"Legal", svc:"File Share", sub:"Access", pri:2, st:"Pending", team:"Service Desk", agent:"SA", ttr:71},
+];
+const PRI_NAME={1:"P1 · Critical",2:"P2 · High",3:"P3 · Moderate",4:"P4 · Low"};
+const ST_STYLE={New:["info"],Assigned:["info"],Pending:["warn"],Resolved:["ok"],Closed:[""]};
+
+const BOARD = {
+  cols:[
+    {id:"backlog", name:"Backlog", c:"#94a3b8"},
+    {id:"todo", name:"To Do", c:"#3b82f6"},
+    {id:"prog", name:"In Progress", c:"#f59e0b"},
+    {id:"review", name:"In Review", c:"#8b5cf6"},
+    {id:"done", name:"Done", c:"#16a34a"},
+  ],
+  items:[
+    {key:"ITSM-101", type:"Epic", title:"Natural-language dashboard builder", pts:21, col:"prog", who:"SA", wc:"#ef4444"},
+    {key:"ITSM-118", type:"Story", title:"Create incident by one English sentence", pts:5, col:"prog", who:"TC", wc:"#0ea5e9"},
+    {key:"ITSM-124", type:"Story", title:"Approve/reject card for every AI change", pts:8, col:"review", who:"SA", wc:"#0ea5e9"},
+    {key:"ITSM-131", type:"Enhancement", title:"Cost meter per session + per action", pts:3, col:"todo", who:"RM", wc:"#8b5cf6"},
+    {key:"ITSM-140", type:"Story", title:"Change-failure correlation score 0–100", pts:13, col:"todo", who:"TC", wc:"#0ea5e9"},
+    {key:"ITSM-145", type:"Bug", title:"Wide result table overflows side panel", pts:2, col:"backlog", who:"RM", wc:"#f43f5e"},
+    {key:"ITSM-150", type:"Enhancement", title:"OAuth connect by words", pts:5, col:"backlog", who:"SA", wc:"#8b5cf6"},
+    {key:"ITSM-099", type:"Story", title:"Record producer: Report Outage", pts:5, col:"done", who:"SA", wc:"#0ea5e9"},
+    {key:"ITSM-092", type:"Epic", title:"REST API Explorer (Postman-style)", pts:21, col:"review", who:"TC", wc:"#ef4444"},
+  ]
+};
+const TYPE_C={Epic:"#ef4444",Story:"#0ea5e9",Enhancement:"#8b5cf6",Bug:"#f43f5e",Task:"#64748b"};
+const TYPE_IC={Epic:"❏",Story:"✦",Enhancement:"⚑",Bug:"●",Task:"✓"};
+
+const AVC={SA:"#f59e0b",TC:"#8b5cf6",RM:"#0ea5e9","—":"#cbd5e1"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- state ---------------- */
+let view="overview", recRef=null, cost=0.04, applied={};
+const $=s=>document.querySelector(s);
+
+/* ---------------- nav ---------------- */
+function renderNav(){
+  let h=`<div class="tabs"><button class="on">All</button><button>Favorites</button><button>Recent</button></div>`;
+  for(const n of NAV){
+    if(n.g){h+=`<div class="grp">${n.g}</div>`;continue;}
+    const on=n.id===view||(n.id==="incidents"&&view==="record");
+    h+=`<button class="nav-i ${on?'on':''}" style="--ac:var(${n.ac})" data-v="${n.id}">
+      <span class="ic">${n.ic}</span><span>${n.label}</span>
+      ${n.tag?`<span class="tag">${n.tag}</span>`:n.ct?`<span class="ct">${n.ct}</span>`:''}</button>`;
+  }
+  $("#rail").innerHTML=h;
+  $("#rail").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{go(b.dataset.v);closeDrawers();});
+}
+
+/* ---------------- views ---------------- */
+function avatar(w){return `<span class="av" style="background:${AVC[w]||'#94a3b8'}">${w==='—'?'?':w}</span>`;}
+function slaBar(v){const c=v>=100?'var(--ok)':v<40?'var(--crit)':v<70?'var(--warn)':'var(--ok)';
+  return `<span class="sla"><span class="bar"><i style="width:${Math.min(v,100)}%;background:${c}"></i></span><span class="mono" style="font-size:11px;color:var(--muted)">${v>=100?'Met':v+'%'}</span></span>`;}
+
+function vOverview(){
+  const kpis=[
+    {l:"Open incidents",v:"24",s:"+3 today",cls:"down",c:"--c-inc",ic:"◆"},
+    {l:"P1 critical",v:"2",s:"1 breaching SLA",cls:"down",c:"--crit",ic:"⚡"},
+    {l:"SLA at risk",v:"5",s:"next in 22 min",cls:"",c:"--warn",ic:"⏲"},
+    {l:"Changes this week",v:"9",s:"2 awaiting CAB",cls:"",c:"--c-chg",ic:"⇄"},
+    {l:"Failure alerts",v:"3",s:"1 high correlation",cls:"down",c:"--c-fail",ic:"◈"},
+  ];
+  return `
+  <div class="crumb"><b>Overview</b></div>
+  <div class="pagehead"><div><h1 class="h1">Service Desk Overview</h1>
+    <p class="sub">Live picture across incidents, changes and SLAs — built from your iTop backend.</p></div>
+    <div class="pill"><button class="btn g">This week ▾</button><button class="btn p">✦ Build a view</button></div></div>
+  <div class="kpis">${kpis.map(k=>`<div class="kpi">
+    <div class="k-top"><span class="k-ic" style="background:var(${k.c})">${k.ic}</span>${k.l}</div>
+    <div class="k-val">${k.v}</div><div class="k-sub ${k.cls}">${k.s}</div></div>`).join("")}</div>
+  <div class="grid2">
+    <div class="card"><div class="c-h"><h3>Incident volume · last 14 days</h3><span class="chip info">▲ live</span></div>
+      <div class="c-b">${sparkArea()}</div></div>
+    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3><span class="chip crit">1 high</span></div>
+      <div class="c-b" style="display:flex;flex-direction:column;gap:10px">
+        ${failRow("R-000139","CHG00231 · Payroll DB patch",82,"crit")}
+        ${failRow("R-000137","CHG00228 · Print server reboot",54,"warn")}
+        ${failRow("R-000128","CHG00219 · Firewall rule push",37,"")}
+        <div class="help" style="margin-top:4px">These link a new incident to a recent completed change on the same CI, scored 0–100. <a href="#">How scoring works →</a></div>
+      </div></div>
+  </div>`;
+}
+function failRow(inc,chg,score,cls){
+  const c=cls==='crit'?'var(--crit)':cls==='warn'?'var(--warn)':'var(--muted)';
+  return `<div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:11px">
+    <div style="width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:${c}">${score}</div>
+    <div style="min-width:0"><div style="font-weight:700" class="mono">${inc}</div>
+      <div style="color:var(--muted);font-size:12.5px;font-weight:600">${chg}</div></div>
+    <span class="chip ${cls}" style="margin-left:auto">${cls==='crit'?'High':cls==='warn'?'Medium':'Low'} match</span></div>`;
+}
+function sparkArea(){
+  const d=[8,11,9,14,12,18,15,21,17,13,19,24,20,24];const w=560,h=130,mx=Math.max(...d);
+  const pts=d.map((v,i)=>[i*(w/(d.length-1)),h-8-(v/mx)*(h-24)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=line+` L${w} ${h} L0 ${h} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" preserveAspectRatio="none">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--brand)" stop-opacity=".28"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs>
+    ${[0.25,0.5,0.75].map(f=>`<line x1="0" y1="${(h*f).toFixed(0)}" x2="${w}" y2="${(h*f).toFixed(0)}" stroke="var(--border)" stroke-width="1"/>`).join("")}
+    <path d="${area}" fill="url(#g1)"/><path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="4.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+}
+
+function vIncidents(){
+  return `
+  <div class="crumb"><span>Operate</span> › <b>Incidents</b></div>
+  <div class="pagehead"><div><h1 class="h1">Incidents</h1>
+    <p class="sub">iTop · UserRequest + Incident · 24 open</p></div>
+    <div class="pill"><button class="btn p" id="newInc">＋ New incident</button></div></div>
+  <div class="toolbar">
+    <div class="search">🔎<input placeholder="Filter — or type “show P1s assigned to me”"></div>
+    <button class="btn g">Status ▾</button><button class="btn g">Priority ▾</button><button class="btn g">⚙ Columns</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>Ref</th><th>Title</th><th>Caller</th><th>Service</th><th>Priority</th><th>Status</th><th>Agent</th><th>TTR SLA</th></tr></thead>
+    <tbody>${INCIDENTS.map(r=>`<tr data-ref="${r.ref}">
+      <td><span class="ref">${r.ref}</span></td>
+      <td style="font-weight:600">${esc(r.title)} ${r.flag?'<span class="chip crit" style="margin-left:6px">⚡ linked change</span>':''}</td>
+      <td>${esc(r.caller)}</td><td>${esc(r.svc)}</td>
+      <td><span class="pri" style="--pc:var(--p${r.pri})">P${r.pri}</span></td>
+      <td><span class="st chip ${ST_STYLE[r.st][0]}">${r.st}</span></td>
+      <td>${avatar(r.agent)}</td>
+      <td>${slaBar(r.ttr)}</td></tr>`).join("")}</tbody>
+  </table></div></div>`;
+}
+
+function vRecord(){
+  const r=INCIDENTS.find(x=>x.ref===recRef)||INCIDENTS[3];
+  return `
+  <div class="crumb"><span data-v="incidents" class="lnk">Incidents</span> › <b>${r.ref}</b></div>
+  <div class="rec-head"><div class="t">
+    <h1 class="h1">${esc(r.title)}</h1>
+    <p class="sub"><span class="ref">${r.ref}</span> · opened 2h ago · origin: Portal</p></div>
+    <div class="pill" style="margin-left:auto;display:flex;gap:8px">
+      <span class="st chip ${ST_STYLE[r.st][0]}" style="align-self:center">${r.st}</span>
+      <span class="pri" style="--pc:var(--p${r.pri});align-self:center">${PRI_NAME[r.pri]}</span>
+      <button class="btn g">⋯</button><button class="btn p">Resolve</button></div></div>
+  <div style="display:grid;grid-template-columns:2px;gap:0"></div>
+  <div class="fields">
+    <div class="f"><label>Caller</label><div class="v">${esc(r.caller)}</div></div>
+    <div class="f"><label>Organization</label><div class="v">${esc(r.org)}</div></div>
+    <div class="f"><label>Service</label><div class="v">${esc(r.svc)}</div></div>
+    <div class="f"><label>Service subcategory</label><div class="v">${esc(r.sub)}</div></div>
+    <div class="f"><label>Urgency</label><div class="v">High</div></div>
+    <div class="f"><label>Impact</label><div class="v">Department</div></div>
+    <div class="f"><label>Priority</label><div class="v">${PRI_NAME[r.pri]}</div></div>
+    <div class="f"><label>Assignment team</label><div class="v">${esc(r.team)}</div></div>
+    <div class="f"><label>Agent</label><div class="v">${avatar(r.agent)} ${r.agent==='SA'?'Shaheen Arif':r.agent==='TC'?'Talha Ch':r.agent==='RM'?'R. Mehta':'Unassigned'}</div></div>
+    <div class="f"><label>TTO (time to own)</label><div class="v">${slaBar(Math.min(r.ttr+20,100))}</div></div>
+    <div class="f"><label>TTR (time to resolve)</label><div class="v">${slaBar(r.ttr)}</div></div>
+    <div class="f"><label>Related CI</label><div class="v">${esc(r.svc)} cluster</div></div>
+  </div>
+  <div class="tabs2"><button class="on">Public log</button><button>Private log</button><button>Related changes</button><button>Related CIs</button></div>
+  <div style="padding:6px 2px 0">
+    <div class="logitem pub">${avatar(r.agent)}<div><div style="font-weight:700">${r.agent==='TC'?'Talha Ch':'Agent'} <span class="lt">· 14 min ago · visible to caller</span></div>
+      <div>We've identified a likely cause and are working on it. Expect an update within the hour.</div></div></div>
+    <div class="logitem">${avatar('SA')}<div><div style="font-weight:700">Bhaddru <span class="lt">· 18 min ago · internal</span></div>
+      <div>Correlated with change <b>CHG00231</b> (Payroll DB patch) completed 2h ago on the same CI. Correlation score 82/100.</div></div></div>
+    <div class="logitem">${avatar('—')}<div><div style="font-weight:700">System <span class="lt">· 2h ago</span></div>
+      <div>Incident created from Portal and assigned to ${esc(r.team)}.</div></div></div>
+  </div>`;
+}
+
+function vBoard(){
+  return `
+  <div class="crumb"><span>Agile</span> › <b>Board</b></div>
+  <div class="pagehead"><div><h1 class="h1">Sprint Board</h1>
+    <p class="sub">Jira-style Kanban · Epics → Stories / Enhancements → Bugs · Sprint 24</p></div>
+    <div class="pill"><button class="btn g">Sprint 24 ▾</button><button class="btn p">＋ New story</button></div></div>
+  <div class="board">${BOARD.cols.map(c=>{
+    const items=BOARD.items.filter(i=>i.col===c.id);
+    return `<div class="col"><div class="col-h"><span class="dotc" style="background:${c.c}"></span>${c.name}
+      <span class="n">${items.length}</span></div>
+      ${items.map(i=>`<div class="scard" draggable="true">
+        <span class="s-type" style="color:${TYPE_C[i.type]}"><span class="ttype" style="background:${TYPE_C[i.type]}">${TYPE_IC[i.type]}</span>${i.type}</span>
+        <div class="s-title">${esc(i.title)}</div>
+        <div class="s-foot"><span class="s-key">${i.key}</span><span class="pts">${i.pts} pts</span>${avatar(i.who)}</div>
+      </div>`).join("")}</div>`;
+  }).join("")}</div>`;
+}
+
+function vRest(){
+  return `
+  <div class="crumb"><span>Build & Connect</span> › <b>REST Explorer</b></div>
+  <div class="pagehead"><div><h1 class="h1">REST API Explorer</h1>
+    <p class="sub">Postman-style — connect any URL, run calls, read responses. Or just say “connect to Jira” and Bhaddru runs the OAuth.</p></div>
+    <div class="pill"><button class="btn g">Env: Production ▾</button><button class="btn g">Saved ▾</button></div></div>
+  <div class="rest">
+    <div class="req">
+      <div class="r-h">Request <span class="chip ok" style="margin-left:auto">OAuth 2.0 · connected</span></div>
+      <div class="urlbar"><span class="method" style="background:var(--ok)">GET</span>
+        <input value="https://itsm.getservices.ai/rest/v1/incident?status=new" readonly></div>
+      <div class="kv"><b>Authorization</b> Bearer ••••••••••••  (set by words)</div>
+      <div class="kv"><b>Accept</b> application/json</div>
+      <div class="kv"><b>X-Env</b> production</div>
+      <div style="padding:12px 13px"><button class="btn p" id="sendReq">▶ Send</button>
+        <button class="btn g" style="margin-left:8px">Save</button></div>
+    </div>
+    <div class="res">
+      <div class="r-h">Response <span class="status200" style="margin-left:auto" id="resStatus">200 OK · 142 ms</span></div>
+      <pre class="code" id="resBody">{
+  "code": 0,
+  "message": "Found: 3",
+  "objects": {
+    "Incident::142": {
+      "fields": {
+        "ref": "R-000142",
+        "title": "Email delivery delayed for Finance",
+        "status": "assigned",
+        "priority": "2",
+        "caller_id_friendlyname": "Aisha Khan",
+        "team_id_friendlyname": "Messaging"
+      }
+    }
+  }
+}</pre>
+    </div>
+  </div>
+  <div class="feat" style="margin-top:16px">
+    <div class="ft"><b>🔗 Connect by URL</b><span>Paste any endpoint — Bhaddru detects auth, builds the request, shows the response.</span></div>
+    <div class="ft"><b>🔑 OAuth by words</b><span>“Connect to ServiceNow / Jira / Slack” → it walks the OAuth, no config screens.</span></div>
+    <div class="ft"><b>📚 Saved requests & environments</b><span>Collections, variables, and Dev/QA/Prod environments like Postman.</span></div>
+  </div>`;
+}
+
+const MODULES={
+  requests:["✚","--c-req","User Requests","Service requests from the catalog, routed to fulfillment teams on your iTop backend.",
+    ["Record producers per intake type","SLA-tracked fulfillment steps","Caller self-service portal"]],
+  problems:["◈","--c-prob","Problems","Root-cause records linking recurring incidents, known errors and workarounds.",
+    ["Known-error database","Link incidents → problem","Workaround publishing"]],
+  changes:["⇄","--c-chg","Changes","Normal, standard and emergency changes with CAB approval and change-failure detection.",
+    ["Standard change templates","CAB approval flow","Post-deploy failure detection"]],
+  tasks:["✓","--c-task","Tasks","Every work item — incident tasks, change tasks, catalog tasks — in one assignable queue.",
+    ["My work / team queue","Dependencies & checklists","Bulk reassign by words"]],
+  epics:["❏","--c-board","Epics & Stories","Full agile hierarchy: Epics break into Stories, Enhancements and Bugs, tracked to the board.",
+    ["Epic → Story → Enhancement → Bug","Story points & velocity","Backlog grooming by words"]],
+  catalog:["▚","--c-cat","Service Catalog","Catalog items and record producers, built with the Catalog Builder — no code.",
+    ["Record Producer Builder","Dynamic catalog client scripts","Approval + fulfillment steps"]],
+  cmdb:["⬡","--c-cmdb","CMDB","Configuration items and their relationships — the map behind every ticket and failure score.",
+    ["CIs, services & dependencies","Impact & blast-radius view","Auto-discovery connectors"]],
+  failure:["⚡","--c-fail","Failure Detection","Your signature feature: correlate a new incident with recent completed changes on the same CI.",
+    ["Correlation score 0–100","Window & threshold set by words","Auto-notify the change owner"]],
+  flow:["⟐","--c-chg","Flow Designer","Orchestration by description — approvals, notifications, and record actions, no script includes.",
+    ["Describe the flow in English","Visual flow preview before build","Approve each step before it runs"]],
+  integrations:["⇌","--c-integ","Integrations","Connect anything the easy way — describe it in English, confirm, done.",
+    ["OAuth set up by words","Connect any URL / endpoint","Email, SSO/LDAP, Slack, monitoring"]],
+  reports:["▧","--c-rep","Reports","Ask for a report in English; get a saved, shareable, scheduled report.",
+    ["“Report P1s by team this month”","Schedule & email delivery","Export CSV / PDF"]],
+  dashboards:["◳","--c-rep","Dashboards","Type what you want to see; answer 4–5 questions; get a full dashboard with specs.",
+    ["Built by one sentence","Drag tiles to rearrange","Share & set as home"]],
+  notifications:["✉","--c-notif","Notifications & Email","Notification rules and email templates, written and edited in plain language.",
+    ["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
+  users:["◐","--c-admin","Users & Groups","People, teams and assignment groups mapped to iTop persons and teams.",
+    ["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
+  roles:["⚿","--c-admin","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",
+    ["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
+  assets:["▣","--c-asset","Asset Management","Phase 2 — hardware/software assets, stock, lifecycle and contracts, tied to the CMDB.",
+    ["Asset lifecycle & stock","Software licenses & contracts","Links to CIs & requests"]],
+  spm:["◉","--c-spm","Portfolio (SPM)","Phase 3 — strategic portfolio management: demands, projects, roadmaps and capacity.",
+    ["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
+};
+function vModule(id){
+  const m=MODULES[id];if(!m)return `<div class="h1">${id}</div>`;
+  const [ic,ac,name,desc,feats]=m;
+  const phase=id==='assets'?'Phase 2':id==='spm'?'Phase 3':null;
+  return `
+  <div class="crumb"><b>${name}</b></div>
+  <div class="module-hero">
+    <div class="mh-ic" style="background:var(${ac})">${ic}</div>
+    <div><h1 class="h1">${name} ${phase?`<span class="tag" style="--ac:var(${ac});font-size:11px;vertical-align:middle">${phase}</span>`:''}</h1>
+      <p class="sub">${esc(desc)}</p></div>
+    <div style="margin-left:auto">${phase?`<button class="btn g">Notify me</button>`:`<button class="btn p" style="background:var(${ac})">✦ Build with words</button>`}</div>
+  </div>
+  <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
+  <div class="help" style="margin-top:16px;max-width:640px">💡 Everything here is driven by the command bar. Try: <b>“${sampleCmd(id)}”</b> &nbsp; <a href="#">See docs →</a></div>`;
+}
+function sampleCmd(id){return ({
+  requests:"create a request type for new laptop with manager approval",changes:"raise a standard change to patch the payroll DB tonight",
+  catalog:"build a record producer called Report Outage on the incident table",cmdb:"show the blast radius if the email cluster goes down",
+  failure:"set the failure-detection window to 48 hours and threshold to 70",flow:"when a P1 is created, notify the on-call team and open a bridge",
+  integrations:"connect to Jira and sync our bugs",reports:"report P1 incidents by team this month",
+  dashboards:"create a dashboard of SLA breaches by service",notifications:"email the caller when their incident is resolved",
+  roles:"give the service desk team read access to changes but not approve",problems:"open a problem from the last three VPN incidents",
+  tasks:"show tasks assigned to me due today",epics:"break the billing epic into stories",users:"add Talha to the Messaging team",
+  assets:"(available in Phase 2)",spm:"(available in Phase 3)"
+}[id]||"create a dashboard of P1 incidents");}
+
+/* ---------------- render ---------------- */
+function render(){
+  const c=$("#canvas");
+  if(view==="overview")c.innerHTML=vOverview();
+  else if(view==="incidents")c.innerHTML=vIncidents();
+  else if(view==="record")c.innerHTML=vRecord();
+  else if(view==="board")c.innerHTML=vBoard();
+  else if(view==="rest")c.innerHTML=vRest();
+  else c.innerHTML=vModule(view);
+  c.scrollTop=0;
+  // wire row clicks
+  c.querySelectorAll("tr[data-ref]").forEach(tr=>tr.onclick=()=>{recRef=tr.dataset.ref;go("record");});
+  c.querySelectorAll(".lnk,[data-v]").forEach(el=>{if(el.dataset.v)el.onclick=()=>go(el.dataset.v);});
+  const ni=$("#newInc");if(ni)ni.onclick=()=>toast("✦ Say: “create an incident for …” — Bhaddru drafts it for approval");
+  const sr=$("#sendReq");if(sr)sr.onclick=()=>{toast("▶ 200 OK · 3 objects");cost+=0.002;renderCop();};
+  renderNav();
+}
+function go(v){view=v;if(v!=="record")recRef=null;render();}
+
+/* ---------------- copilot ---------------- */
+function renderCop(){
+  const sugg=[
+    {id:"fail",ic:"⚡",c:"--c-fail",t:"Possible change-induced failure",
+     p:"Incident <b>R-000139</b> matches change <b>CHG00231</b> (same CI, completed 2h ago). Correlation <b>82/100</b>. Link them and notify the change owner?"},
+    {id:"assign",ic:"◆",c:"--c-inc",t:"Suggested assignment",
+     p:"<b>R-000141</b> (VPN) looks like a Network issue. Assign to <b>Network team</b> and set priority <b>P1</b>?"},
+    {id:"dash",ic:"◳",c:"--c-rep",t:"Build from your last question",
+     p:"Create a dashboard of <b>SLA breaches by service</b>, last 30 days, as your home view?"},
+  ];
+  $("#cop").innerHTML=`
+    <div class="cop-head"><div class="cop-logo">✦</div><div><div style="font-weight:800">Bhaddru</div>
+      <div style="color:var(--muted);font-size:12px;font-weight:600">Your ITSM copilot</div></div>
+      <button class="iconbtn menu-toggle" id="copClose" style="margin-left:auto">✕</button></div>
+    <div class="cost"><div style="color:var(--muted);font-weight:700;font-size:12px">Session cost</div>
+      <div class="c-row"><span class="c-val">$${cost.toFixed(3)}</span><span style="color:var(--muted);font-weight:600;font-size:12px">· ~${Math.round(cost*42000).toLocaleString()} tokens</span></div>
+      <div class="meter"><i style="width:${Math.min(cost*280,100)}%"></i></div>
+      <div style="color:var(--muted);font-size:11px;font-weight:600;margin-top:7px">Budget $20/mo · you'll see the cost before every action</div></div>
+    ${sugg.map(s=>`<div class="sug">
+      <div class="s-top"><span class="s-ic" style="background:var(${s.c})">${s.ic}</span>${s.t}</div>
+      <p>${s.p}</p>
+      ${applied[s.id]?`<div class="applied">✓ ${applied[s.id]}</div>`:
+      `<div class="acts"><button class="mini ok" data-ok="${s.id}">Approve</button><button class="mini no" data-no="${s.id}">Dismiss</button></div>`}
+    </div>`).join("")}
+    <div class="help">💡 Type a request up top in plain English. Bhaddru plans it, shows the cost, and waits for your approval before changing anything. <a href="#">Learn more →</a></div>`;
+  $("#cop").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.ok;applied[id]={fail:"Linked & owner notified",assign:"Assigned to Network · P1",dash:"Dashboard created"}[id];
+    cost+=0.012;toast("✓ Approved — Bhaddru applied it");renderCop();});
+  $("#cop").querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{applied[b.dataset.no]="Dismissed";renderCop();});
+  const cc=$("#copClose");if(cc)cc.onclick=()=>$("#cop").classList.remove("open");
+}
+
+/* ---------------- command bar ---------------- */
+const CMDS=[
+  {t:"create a dashboard of P1 incidents",v:"dashboards",ic:"◳",c:"--c-rep"},
+  {t:"show me the sprint board",v:"board",ic:"▤",c:"--c-board"},
+  {t:"open incidents assigned to the Messaging team",v:"incidents",ic:"◆",c:"--c-inc"},
+  {t:"connect to Jira with OAuth",v:"integrations",ic:"⇌",c:"--c-integ"},
+  {t:"build a record producer “Report Outage”",v:"catalog",ic:"▚",c:"--c-cat"},
+  {t:"set failure-detection window to 48h",v:"failure",ic:"⚡",c:"--c-fail"},
+  {t:"test a REST call to our incident API",v:"rest",ic:"{ }",c:"--c-integ"},
+];
+function route(text){
+  const s=text.toLowerCase();
+  const map=[["dashboard","dashboards"],["report","reports"],["board","board"],["kanban","board"],["sprint","board"],
+    ["story","epics"],["epic","epics"],["incident","incidents"],["request","requests"],["problem","problems"],
+    ["change","changes"],["task","tasks"],["catalog","catalog"],["producer","catalog"],["cmdb","cmdb"],["ci ","cmdb"],
+    ["failure","failure"],["flow","flow"],["oauth","integrations"],["connect","integrations"],["integrat","integrations"],
+    ["rest","rest"],["api","rest"],["postman","rest"],["notif","notifications"],["email","notifications"],
+    ["role","roles"],["access","roles"],["user","users"],["group","users"],["asset","assets"],["portfolio","spm"],["spm","spm"]];
+  for(const [k,v] of map)if(s.includes(k))return v;
+  return "dashboards";
+}
+function initCmd(){
+  const inp=$("#cmd"),pop=$("#cmdPop");
+  const fill=()=>{pop.innerHTML=`<div class="lbl">Try saying…</div>`+CMDS.map(c=>
+    `<button class="cmd-chip" data-v="${c.v}" data-t="${esc(c.t)}"><span class="ci" style="background:var(${c.c})">${c.ic}</span>${esc(c.t)}</button>`).join("");
+    pop.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{run(b.dataset.t,b.dataset.v);});};
+  inp.onfocus=()=>{fill();pop.hidden=false;};
+  inp.onblur=()=>setTimeout(()=>pop.hidden=true,180);
+  inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim()){run(inp.value.trim(),route(inp.value));}};
+  function run(text,v){inp.value="";pop.hidden=true;cost+=0.006;go(v);renderCop();
+    toast(`✦ Bhaddru built: “${text.length>42?text.slice(0,40)+'…':text}”`);}
+}
+
+/* ---------------- misc ---------------- */
+let tT;function toast(m){const t=$("#toast");t.innerHTML="✦ "+m;t.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("show"),2600);}
+function closeDrawers(){$("#rail").classList.remove("open");$("#cop").classList.remove("open");$("#scrim").classList.remove("on");}
+function initTheme(){
+  const root=document.documentElement;
+  $("#themeBtn").onclick=()=>{const cur=root.getAttribute("data-theme")|| (matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+    root.setAttribute("data-theme",cur==="dark"?"light":"dark");};
+}
+function initDrawers(){
+  $("#navToggle").onclick=()=>{$("#rail").classList.toggle("open");$("#scrim").classList.toggle("on");};
+  $("#copToggle").onclick=()=>{$("#cop").classList.toggle("open");$("#scrim").classList.toggle("on");};
+  $("#scrim").onclick=closeDrawers;
+}
+
+renderNav();render();renderCop();initCmd();initTheme();initDrawers();
+</script>
+
 </body>
 </html>
