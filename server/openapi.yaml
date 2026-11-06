@@ -15,6 +15,7 @@ security:
   - sessionCookie: []
 tags:
   - name: auth
+  - name: mcp
   - name: incidents
   - name: requests
   - name: changes
@@ -431,6 +432,94 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/StatsSummary' }
         '401': { $ref: '#/components/responses/Error' }
+  /api/tokens:
+    get:
+      tags: [mcp]
+      summary: Your personal access tokens (never includes the secret)
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [mcp]
+      summary: Create a personal access token for MCP clients. The token is returned once, then only its hash is kept.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, scope]
+              properties:
+                name: { type: string, maxLength: 80 }
+                scope: { type: string, enum: [read, write] }
+                expiresInDays: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        '201': { description: "Created; includes token (shown once)" }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/tokens/{id}:
+    delete:
+      tags: [mcp]
+      summary: Revoke one of your tokens
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Revoked }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/admin/mcp:
+    get:
+      tags: [mcp]
+      summary: MCP admin overview - on/off, endpoint, all tokens, clients (Administrator only)
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [mcp]
+      summary: Switch the MCP server on or off (Administrator only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [enabled], properties: { enabled: { type: boolean } } }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/admin/mcp/tokens/{id}:
+    delete:
+      tags: [mcp]
+      summary: Revoke any user's token (Administrator only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Revoked }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/admin/mcp/logs:
+    get:
+      tags: [mcp]
+      summary: Recent MCP tool calls, newest first (Administrator only). Never contains tokens or ticket text.
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+  /mcp:
+    post:
+      tags: [mcp]
+      summary: 'MCP server (Streamable HTTP, JSON-RPC 2.0). Methods: initialize, ping, tools/list, tools/call, resources/list, resources/templates/list, resources/read, prompts/list, prompts/get.'
+      description: 'Authenticate with Authorization: Bearer itsm_pat_... (personal access token). Stateless; responses are application/json. Notifications return 202.'
+      security: [{ personalAccessToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: JSON-RPC response }
+        '202': { description: Notification accepted }
+        '401': { description: Missing, invalid, expired or revoked token }
+        '403': { description: Origin or role not allowed }
+        '429': { description: Rate limited (Retry-After) }
+        '503': { description: Switched off by an administrator }
   /api/studio/sessions:
     post:
       tags: [studio]
@@ -555,6 +644,10 @@ components:
       type: apiKey
       in: cookie
       name: itsm_session
+    personalAccessToken:
+      type: http
+      scheme: bearer
+      description: 'MCP personal access token (Profile > Access tokens). Only valid on /mcp.'
   parameters:
     id:
       name: id

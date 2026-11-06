@@ -1,4 +1,4 @@
-import type { Change, CI, Comment, Incident, ServiceRequest, Summary, Team, User } from './types';
+import type { AccessToken, Change, CI, Comment, Incident, ServiceRequest, Summary, Team, User } from './types';
 import { isOpen } from './types';
 
 export class HttpError extends Error {
@@ -9,7 +9,7 @@ const d = (n: number) => new Date(Date.now() - n * 3600_000).toISOString();
 
 export function seed() {
   const users: User[] = [
-    { id: 'u1', name: 'Alex Agent', email: 'agent@example.com', role: 'agent', teams: ['t1'] },
+    { id: 'u1', name: 'Alex Agent', email: 'agent@example.com', role: 'agent', teams: ['t1'], admin: true },
     { id: 'u2', name: 'Sam Support', email: 'sam@example.com', role: 'agent', teams: ['t1', 't2'] },
     { id: 'u3', name: 'Una User', email: 'user@example.com', role: 'user', teams: [] },
   ];
@@ -41,7 +41,8 @@ export function seed() {
     { id: 'ci2', name: 'sw-core-01', class: 'Network device', status: 'In production', owner: 'Network', environment: 'Production', description: 'Core switch.', related: ['ci1'] },
     { id: 'ci3', name: 'lap-0412', class: 'Laptop', status: 'In stock', owner: 'Service Desk', environment: 'Office', description: 'Spare laptop.' },
   ];
-  return { users, teams, incidents, requests, changes, cis };
+  const tokens: AccessToken[] = [];
+  return { users, teams, incidents, requests, changes, cis, tokens, mcpEnabled: true };
 }
 
 const match = (hay: string[], q?: string | null) => !q || hay.join(' ').toLowerCase().includes(q.toLowerCase());
@@ -84,6 +85,19 @@ export function createMock(delay = 120) {
     };
     const now = () => new Date().toISOString();
     const nextNo = (pre: string, arr: { number: string }[]) => pre + (Math.max(...arr.map((a) => +a.number.slice(3))) + 1);
+
+    if (p === '/tokens' && method === 'GET') return { items: db.tokens.map((t) => ({ ...t })) };
+    if (p === '/tokens' && method === 'POST') {
+      const t: AccessToken = { id: `tok${db.tokens.length + 1}`, name: body.name, scope: body.scope, hint: '…mock', createdAt: now(),
+        expiresAt: new Date(Date.now() + (body.expiresInDays ?? 30) * 86400_000).toISOString(), lastUsedAt: null, lastClient: null, status: 'active' };
+      db.tokens.push(t); return { ...t, token: 'itsm_pat_mock_example_token' };
+    }
+    if (seg[0] === 'tokens' && method === 'DELETE') {
+      const t = db.tokens.find((x) => x.id === seg[1]); if (!t) throw new HttpError(404, 'Not found'); t.status = 'revoked'; return null;
+    }
+    if (p === '/admin/mcp' && method === 'GET') return { enabled: db.mcpEnabled, endpoint: 'https://itsm-api.getservices.ai/mcp', tokens: db.tokens, clients: [], limits: { perMinute: 60, writesPerMinute: 10 } };
+    if (p === '/admin/mcp' && method === 'PATCH') { db.mcpEnabled = !!body.enabled; return { enabled: db.mcpEnabled }; }
+    if (p === '/admin/mcp/logs') return { items: [] };
 
     if (p === '/stats/summary') {
       const open = [...db.incidents, ...db.requests];

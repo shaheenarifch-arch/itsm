@@ -46,6 +46,7 @@ export const api = {
   get: <T,>(path: string) => transport('GET', path) as Promise<T>,
   post: <T,>(path: string, body: unknown) => transport('POST', path, body) as Promise<T>,
   patch: <T,>(path: string, body: unknown) => transport('PATCH', path, body) as Promise<T>,
+  del: <T,>(path: string) => transport('DELETE', path) as Promise<T>,
 };
 
 export const qs = (params: Record<string, string | undefined>) => {
