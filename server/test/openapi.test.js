@@ -12,6 +12,7 @@ test('openapi.yaml documents every endpoint', () => {
     '/api/users', '/api/users/{id}', '/api/teams', '/api/teams/{id}', '/api/stats/summary', '/healthz', '/mcp', '/api/tokens', '/api/tokens/{id}', '/api/admin/mcp', '/api/admin/mcp/tokens/{id}', '/api/admin/mcp/logs',
     '/api/studio/sessions', '/api/studio/sessions/{id}', '/api/studio/sessions/{id}/answers', '/api/studio/sessions/{id}/plan',
     '/api/studio/sessions/{id}/gates/{gate}', '/api/studio/sessions/{id}/checkpoints/{cp}', '/api/studio/sessions/{id}/checkpoints/{cp}/restore',
+    '/api/builds', '/api/builds/{id}', '/api/builds/{id}/undo', '/api/dashboards', '/api/dashboards/{id}/data', '/api/dashboards/preview',
   ];
   for (const p of expected) assert.ok(yaml.includes(`\n  ${p}:\n`), `missing path ${p}`);
 });

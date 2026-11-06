@@ -7,6 +7,10 @@ import {
 import { createStudio } from './studio.js';
 import { createMcp } from './mcp.js';
 import { TokenStore, isAdmin, isAgent } from './tokens.js';
+import { BuildStore, checkDashboardSpec } from './builds-store.js';
+import { dashboardData } from './dashboards.js';
+import { CatalogStore, registerCatalog } from './catalog.js';
+import { timingSafeEqual } from 'node:crypto';
 import {
   AuditLog, COOKIE_NAME, RateLimiter, SessionStore,
 } from './security.js';
@@ -56,18 +60,10 @@ export function createApp({ config, backend, audit }) {
   const limitPair = new RateLimiter({ max: config.loginMaxAttempts, windowSeconds: config.loginWindowSeconds });
   let statsCache = null;
   const studio = createStudio(config);
+  const builds = new BuildStore(config.dataDir);
+  const catalog = new CatalogStore(config.dataDir);
   const tokens = new TokenStore(config.dataDir);
   const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
-
-  const mcpStore = new McpStore(config.dataDir);
-  const mcp = createMcp({ config, backend, store: mcpStore, audit: audit_ });
-  const MOCK_TOKEN = 'itsm_pat_mock_test_agent_token_not_for_production';
-  if (config.mock && !mcpStore.find(MOCK_TOKEN)) {
-    // Seed (#13): one test client + token for the test agent user. Mock mode only.
-    backend.checkCredentials('alice', config.mockPassword).then((u) => {
-      if (u) mcpStore.createToken(u, { name: 'Test agent (mock)', scopes: ['read', 'write'], expiresInDays: 365 }, MOCK_TOKEN);
-    });
-  }
 
   const clientIp = (req) => {
     if (config.trustProxy) {
@@ -130,7 +126,7 @@ export function createApp({ config, backend, audit }) {
     return reply(204);
   });
 
-  const publicUser = (u) => ({ login: u.login, name: u.name, email: u.email, roles: u.roles });
+  const publicUser = (u) => ({ login: u.login, name: u.name, email: u.email, roles: u.roles, contactId: u.contactId ?? null });
   route('GET', '/api/me', true, (ctx) => publicUser(ctx.session.user));
   route('GET', '/healthz', false, () => ({ ok: true, mode: backend.mode }));
 
@@ -154,14 +150,16 @@ export function createApp({ config, backend, audit }) {
     }
   }
 
-  route('POST', '/api/incidents/:id/comments', true, async (ctx) => {
-    const id = idParam(ctx.params.id);
-    const msg = ctx.body?.message;
-    if (typeof msg !== 'string' || !msg.trim() || msg.length > 10000) {
-      throw new HttpError(400, 'validation_failed', 'message must be a non-empty string (max 10000 chars)');
-    }
-    return reply(201, await backend.addComment(ENTITIES.incidents, id, msg, ctx.session.user));
-  });
+  for (const key of ['incidents', 'requests']) {
+    route('POST', `/api/${key}/:id/comments`, true, async (ctx) => {
+      const id = idParam(ctx.params.id);
+      const msg = ctx.body?.message;
+      if (typeof msg !== 'string' || !msg.trim() || msg.length > 10000) {
+        throw new HttpError(400, 'validation_failed', 'message must be a non-empty string (max 10000 chars)');
+      }
+      return reply(201, await backend.addComment(ENTITIES[key], id, msg, ctx.session.user));
+    });
+  }
 
   async function getStats() {
     if (statsCache && statsCache.at > Date.now() - 30_000) return statsCache.body;
@@ -235,101 +233,6 @@ export function createApp({ config, backend, audit }) {
     return { items: lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) };
   });
 
-  // ---- MCP server (Streamable HTTP) + access tokens + admin
-  const requireAdmin = (ctx) => {
-    if (!isAdmin(ctx.session.user.roles)) throw new HttpError(403, 'forbidden', 'Administrator role required');
-  };
-  const mcpAudit = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
-
-  route('POST', '/mcp', false, async (ctx) => {
-    const auth = String(ctx.req.headers.authorization || '');
-    const m = /^Bearer (\S+)$/i.exec(auth);
-    const rec = m ? mcpStore.find(m[1]) : null;
-    if (!rec) {
-      ctx.res.setHeader('WWW-Authenticate', 'Bearer realm="ITSM"');
-      audit_.write('mcp_auth_failed', { ip: clientIp(ctx.req) });
-      throw new HttpError(401, 'unauthenticated', 'A valid access token is required');
-    }
-    if (!mcpStore.settings.enabled) throw new HttpError(403, 'mcp_disabled', 'The MCP server is switched off');
-    mcpStore.touch(rec);
-    const out = await mcp.handle(rec, ctx.body, ctx.req.headers['mcp-session-id']);
-    for (const [k, v] of Object.entries(out.headers ?? {})) ctx.res.setHeader(k, v);
-    return reply(out.status, out.body);
-  });
-
-  route('GET', '/api/tokens', true, (ctx) => ({ items: mcpStore.listFor(ctx.session.user.login) }));
-  route('POST', '/api/tokens', true, async (ctx) => {
-    const u = ctx.session.user;
-    if (u.impersonatedBy) throw new HttpError(403, 'forbidden', 'Impersonation sessions cannot create access tokens');
-    if (!isAgent(u.roles)) throw new HttpError(403, 'forbidden', 'Your role cannot create access tokens');
-    const { name, scopes, expiresInDays = 30 } = ctx.body ?? {};
-    if (typeof name !== 'string' || !name.trim() || name.length > 80) throw new HttpError(400, 'validation_failed', 'name is required (max 80 chars)');
-    if (!Array.isArray(scopes) || !scopes.length || !scopes.every((x) => SCOPES.includes(x))) throw new HttpError(400, 'validation_failed', `scopes must be a list of: ${SCOPES.join(', ')}`);
-    if (!Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 365) throw new HttpError(400, 'validation_failed', 'expiresInDays must be 1-365');
-    if (mcpStore.activeCount(u.login) >= MAX_TOKENS_PER_USER) throw new HttpError(409, 'too_many_tokens', `Limit of ${MAX_TOKENS_PER_USER} active tokens reached; revoke one first`);
-    const { secret, token } = mcpStore.createToken(u, { name: name.trim(), scopes: [...new Set(scopes)], expiresInDays });
-    mcpAudit(ctx, 'token_created', { tokenId: token.id, name: token.name, scopes: token.scopes });
-    return reply(201, { ...token, token: secret, note: 'Copy this token now. It is shown once and cannot be retrieved later.' });
-  });
-  route('POST', '/api/tokens/:id/revoke', true, (ctx) => {
-    const t = mcpStore.revoke(ctx.params.id, ctx.session.user.login);
-    if (!t) throw new HttpError(404, 'not_found', 'Not found');
-    mcpAudit(ctx, 'token_revoked', { tokenId: t.id });
-    return mcpStore.publicToken(t);
-  });
-
-  route('GET', '/api/mcp/admin', true, (ctx) => {
-    requireAdmin(ctx);
-    return {
-      serverUrl: config.mcpPublicUrl,
-      settings: mcpStore.settings,
-      activeSessions: mcp.sessionCount(),
-      tools: mcp.docs(),
-      clients: mcpStore.listAll(),
-      approvals: mcpStore.state.approvals.slice(-100).reverse().map(mcp.publicApproval),
-    };
-  });
-  route('PATCH', '/api/mcp/settings', true, (ctx) => {
-    requireAdmin(ctx);
-    const { enabled, disabledTools } = ctx.body ?? {};
-    const patch = {};
-    if (enabled !== undefined) {
-      if (typeof enabled !== 'boolean') throw new HttpError(400, 'validation_failed', 'enabled must be boolean');
-      patch.enabled = enabled;
-    }
-    if (disabledTools !== undefined) {
-      const known = new Set(mcp.tools.map((t) => t.name));
-      if (!Array.isArray(disabledTools) || !disabledTools.every((n) => known.has(n))) throw new HttpError(400, 'validation_failed', 'disabledTools must be a list of tool names');
-      patch.disabledTools = [...new Set(disabledTools)];
-    }
-    if (!Object.keys(patch).length) throw new HttpError(400, 'validation_failed', 'nothing to update');
-    mcpAudit(ctx, 'mcp_settings', patch);
-    return mcpStore.updateSettings(patch);
-  });
-  route('POST', '/api/mcp/clients/:id/revoke', true, (ctx) => {
-    requireAdmin(ctx);
-    const t = mcpStore.revoke(ctx.params.id);
-    if (!t) throw new HttpError(404, 'not_found', 'Not found');
-    mcpAudit(ctx, 'token_revoked', { tokenId: t.id, owner: t.login, byAdmin: true });
-    return mcpStore.publicToken(t);
-  });
-  route('POST', '/api/mcp/clients/:id/disable', true, (ctx) => {
-    requireAdmin(ctx);
-    const disabled = ctx.body?.disabled !== false;
-    const t = mcpStore.setDisabled(ctx.params.id, disabled);
-    if (!t) throw new HttpError(404, 'not_found', 'Not found');
-    mcpAudit(ctx, 'mcp_client_kill_switch', { tokenId: t.id, disabled });
-    return mcpStore.publicToken(t);
-  });
-  route('GET', '/api/mcp/logs', true, async (ctx) => {
-    requireAdmin(ctx);
-    return { items: await mcp.readLogs(100) };
-  });
-  route('POST', '/api/mcp/approvals/:id/decision', true, async (ctx) => {
-    requireAdmin(ctx);
-    return mcp.decideApproval(ctx.params.id, ctx.body?.decision, ctx.session.user);
-  });
-
   // ---- studio (proxy to the AI builder; the service token never leaves this server)
   const studioAudit = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
   route('POST', '/api/studio/sessions', true, async (ctx) => {
@@ -355,6 +258,94 @@ export function createApp({ config, backend, audit }) {
     studioAudit(ctx, 'studio_restore', { session: ctx.params.id, checkpoint: ctx.params.cp });
     return out;
   });
+
+  // ---- builds (Builder Studio): every approved build is versioned, audited and can be undone
+  // Called by the UI with the user's session, or by the Bhaddru builder with the shared service token
+  // (ITSM_BUILDER_TOKEN) plus X-ITSM-User headers naming the user who approved it.
+  const sameSecret = (a, b) => {
+    const x = Buffer.from(String(a)); const y = Buffer.from(String(b));
+    return x.length === y.length && timingSafeEqual(x, y);
+  };
+  const builderActor = (ctx) => {
+    const m = /^Bearer (.+)$/.exec(ctx.req.headers.authorization || '');
+    if (!m || !config.builderToken || !sameSecret(m[1], config.builderToken)) return null;
+    const login = String(ctx.req.headers['x-itsm-user'] || '').slice(0, 200);
+    if (!login) throw new HttpError(400, 'validation_failed', 'X-ITSM-User header is required');
+    const dec = (h) => { try { return decodeURIComponent(String(ctx.req.headers[h] || '')); } catch { return ''; } };
+    return { login, name: dec('x-itsm-user-name') || login, roles: dec('x-itsm-roles').split(',').map((r) => r.trim()).filter(Boolean), via: 'builder' };
+  };
+  const buildActor = (ctx) => {
+    const svc = builderActor(ctx);
+    if (svc) return svc;
+    const s = sessions.verify(parseCookies(ctx.req.headers.cookie)[COOKIE_NAME]);
+    if (!s) throw new HttpError(401, 'unauthenticated', 'Login required');
+    return s.user;
+  };
+  const needBuilder = (u) => {
+    if (!isAdmin(u)) throw new HttpError(403, 'forbidden', 'Only administrators can build or undo. Ask an admin to approve this build.');
+  };
+  const buildAudit = (ctx, u, event, b) => audit_.write(event, {
+    login: u.login, via: u.via ?? 'ui', ip: clientIp(ctx.req), build: b.id, kind: b.kind, version: b.version, name: b.name,
+  });
+  const publicBuild = (b) => ({
+    id: b.id, kind: b.kind, name: b.name, spec: b.spec, status: b.status, version: b.version,
+    owner: b.owner, ownerName: b.ownerName, source: b.source, createdAt: b.createdAt, updatedAt: b.updatedAt, versions: b.versions,
+  });
+  const visibleBuild = (u, id) => {
+    const b = builds.find(id);
+    if (!builds.visibleTo(b, u, isAgent(u))) throw new HttpError(404, 'not_found', 'Not found');
+    return b;
+  };
+
+  route('GET', '/api/builds', false, (ctx) => {
+    const u = buildActor(ctx);
+    return { items: builds.list(u, isAgent(u)).map(publicBuild) };
+  });
+  route('POST', '/api/builds', false, async (ctx) => {
+    const u = buildActor(ctx);
+    needBuilder(u);
+    const b = builds.create(u, { ...(ctx.body ?? {}), source: u.via === 'builder' ? 'chat' : ctx.body?.source });
+    buildAudit(ctx, u, 'build_approved', b);
+    return reply(201, publicBuild(b));
+  });
+  route('GET', '/api/builds/:id', false, (ctx) => publicBuild(visibleBuild(buildActor(ctx), ctx.params.id)));
+  route('PATCH', '/api/builds/:id', false, async (ctx) => {
+    const u = buildActor(ctx);
+    needBuilder(u);
+    visibleBuild(u, ctx.params.id);
+    const b = builds.update(u, ctx.params.id, ctx.body ?? {});
+    buildAudit(ctx, u, 'build_changed', b);
+    return publicBuild(b);
+  });
+  route('POST', '/api/builds/:id/undo', false, async (ctx) => {
+    const u = buildActor(ctx);
+    needBuilder(u);
+    visibleBuild(u, ctx.params.id);
+    const b = builds.undo(u, ctx.params.id);
+    buildAudit(ctx, u, b.status === 'removed' ? 'build_removed' : 'build_restored', b);
+    return publicBuild(b);
+  });
+
+  // ---- dashboards built in Builder Studio (placement 'team' = Dashboards page, 'home' = the owner's Dashboard page)
+  route('GET', '/api/dashboards', true, (ctx) => {
+    const u = ctx.session.user;
+    const placement = ctx.query.placement ?? 'team';
+    if (!['team', 'home'].includes(placement)) throw new HttpError(400, 'validation_failed', 'placement must be team or home');
+    return { items: builds.list(u, isAgent(u), { placement }).filter((b) => b.kind === 'dashboard').map(publicBuild) };
+  });
+  route('GET', '/api/dashboards/:id/data', true, async (ctx) => {
+    const b = visibleBuild(ctx.session.user, ctx.params.id);
+    if (b.status !== 'active' || b.kind !== 'dashboard') throw new HttpError(404, 'not_found', 'Not found');
+    return { build: publicBuild(b), data: await dashboardData(backend, b.spec) };
+  });
+  route('POST', '/api/dashboards/preview', true, async (ctx) => {
+    if (!isAgent(ctx.session.user)) throw new HttpError(403, 'forbidden', 'Agents only');
+    const spec = checkDashboardSpec({ placement: 'preview', ...(ctx.body?.spec ?? {}) });
+    return { data: await dashboardData(backend, spec) };
+  });
+
+  // ---- service catalog: items, orders, approvals, fulfillment tasks (catalog.js)
+  registerCatalog({ route, reply, backend, store: catalog, audit: audit_, isAdmin, isAgent, clientIp });
 
   // ---- request pipeline
   function applyCors(req, res) {
@@ -439,7 +430,7 @@ export function createApp({ config, backend, audit }) {
     mcpAudit,
     tokens,
     sessions,
-    mcpStore,
+    catalog,
     async close() {
       sessions.close();
       await new Promise((r) => server.close(r));

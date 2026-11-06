@@ -149,6 +149,59 @@ The script creates the `itsm-api` system user, copies the code to `/opt/itsm-api
 - In mock mode a built-in demo builder with the same contract runs, so the UI and tests work without the real one.
 - Contract with the builder (paths relative to `ITSM_BUILDER_URL`, same shapes as the itsm-api routes above): see the header of [`src/studio.js`](src/studio.js). **This contract was written on our side; confirm it against the builder's actual API before going live.**
 
+## Builds and dashboards (Builder Studio)
+
+Every build approved in Builder Studio is saved as a versioned record in `builds.json` (in `ITSM_DATA_DIR`), with an
+audit line in `auth.jsonl` (`build_approved`, `build_changed`, `build_restored`, `build_removed`: who, when, which version).
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/builds` | Approve a build, saved as v1. Administrator only. Phase 1 kind: `dashboard` |
+| `PATCH /api/builds/:id` | Change it, saved as the next version |
+| `POST /api/builds/:id/undo` | Back to the previous version; at v1 the build is removed |
+| `GET /api/dashboards?placement=team\|home` | `team` = the Dashboards page (all agents), `home` = the owner's Dashboard page |
+| `GET /api/dashboards/:id/data` | Live numbers computed from current tickets (read-only) |
+| `POST /api/dashboards/preview` | Numbers for a spec without saving ("Just preview") |
+
+A dashboard spec is `{shows, groupBy, period, placement}`: shows = `open_incidents_sla`, `team_workload`,
+`asset_inventory`, `change_calendar`; groupBy = `team`, `priority`, `service`, `status`; period = `today`, `7d`, `30d`,
+`quarter`. "At SLA risk" = escalated, or open for 75% of its resolution target (P1 4h, P2 8h, P3 24h, P4 72h).
+
+The Bhaddru builder saves chat-built dashboards here with the shared service token: `Authorization: Bearer
+$ITSM_BUILDER_TOKEN` plus `X-ITSM-User`, `X-ITSM-User-Name`, `X-ITSM-Roles` for the admin who approved it.
+
+## Service Catalog: order to fulfillment
+
+`catalog.js` adds the request lifecycle on top of the back end's tickets:
+
+```
+order an item (portal)  ->  ticket created (user request; "Report an issue" items open an incident)
+                        ->  approval, if the item needs it (Administrators approve or reject; reject needs a reason)
+                        ->  one fulfillment task per step, routed to a team (Tasks page)
+                        ->  every task closed  ->  order fulfilled  ->  ticket resolved with a summary of the work
+```
+
+- Catalog items have order-form questions (text, long text, choice; required or not), an approval setting, the teams
+  that fulfil them, and a visibility (everyone, or agents only). 8 default items are created on first run; admins
+  add more from Builder Studio ("Create a catalog item") or `POST /api/catalog`, and retire them with `PATCH {active:false}`.
+- Catalog, orders and tasks are kept in `catalog.json` in `ITSM_DATA_DIR`. Every step is also written to the ticket's
+  public log, and to `auth.jsonl` (`catalog_order`, `catalog_approved`, `catalog_rejected`, `catalog_task`, `catalog_item_*`).
+- If the back end refuses a status change (for example it wants the ticket assigned before it can be resolved), the
+  server assigns it to the task's team and the person closing the task, then resolves. If that is refused too, the
+  order is still fulfilled and the reason is shown on the order (`ticketSync`) so someone can resolve the ticket by hand.
+
+## Test data
+
+`scripts/seed.js` fills an empty back end with test data: 1 organization, 6 people, 3 teams with members
+(Service Desk, Network Operations, Application Support, the teams the default catalog routes to), 4 services,
+4 configuration items, 8 incidents and 4 user requests. Safe to re-run: existing records are matched by name and left alone.
+
+```bash
+cd /opt/itsm-api            # wherever the server is installed
+sudo -u itsm-api node scripts/seed.js --dry-run                          # show what it would create
+sudo -u itsm-api env ADMIN_FIRST=Shaheen ADMIN_LAST=Arif node scripts/seed.js   # create it, and fix the admin's placeholder name
+```
+
 ## MCP server (phase 1)
 
 `POST https://itsm-api.getservices.ai/mcp`: Model Context Protocol, Streamable HTTP, JSON-RPC 2.0, stateless, JSON responses (protocol versions 2025-06-18, 2025-03-26, 2024-11-05). Supports `initialize`, `ping`, `tools/list|call`, `resources/list|templates/list|read`, `prompts/list|get`. `GET /mcp` returns 405 (no SSE stream yet).
