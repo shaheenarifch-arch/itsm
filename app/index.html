@@ -339,7 +339,7 @@ const NAV=[
   {id:"users",label:"Users & Groups"},
   {id:"roles",label:"Roles & Access"},
   {g:"Automation"},
-  {id:"bhaddru",label:"Bhaddru Agent",liveBadge:true},
+  {id:"bhaddru",label:"Floppy Agent",liveBadge:true},
   {g:"Coming soon"},
   {id:"assets",label:"Asset Management",tag:"Phase 2"},
   {id:"spm",label:"Portfolio (SPM)",tag:"Phase 3"},
@@ -449,7 +449,7 @@ function vReports(){
   return `
   <div class="page-h"><div><h1>Reports</h1><p class="sub">Ask in English, or open a saved report</p></div>
     <div class="r"><button class="btn ghost">Schedule ▾</button><button class="btn teal">＋ New report</button></div></div>
-  <div class="banner">✦ Try: "report P1 incidents by team this month" — Bhaddru builds and saves it.</div>
+  <div class="banner">✦ Try: "report P1 incidents by team this month" — Floppy builds and saves it.</div>
   <div class="rep-grid">
     <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link">Export</span></div>
       <div style="padding:18px"><div class="bars">${byTeam.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="track"><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><span class="num">${v}</span></div>`).join("")}</div></div></div>
@@ -478,7 +478,7 @@ function vStudio(){
 }
 function vBhaddru(){
   return `
-  <div class="page-h"><div><h1>Bhaddru Agent <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
+  <div class="page-h"><div><h1>Floppy Agent <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
   <div class="kpis">
     <div class="kpi"><div class="l">Actions suggested today</div><div class="v">37</div><div class="d up">29 approved</div></div>
     <div class="kpi"><div class="l">Auto-triaged</div><div class="v">22</div><div class="d up">incidents routed</div></div>
@@ -1211,7 +1211,7 @@ function wireCommon(c){
   c.querySelectorAll("[data-refresh]").forEach(el=>el.onclick=()=>refresh());
   c.querySelectorAll("[data-ticket]").forEach(el=>el.onclick=e=>{e.stopPropagation();const [t,id]=el.dataset.ticket.split(":");openTicket(t,id);});
   c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{if(b.dataset.new==="incidents")openIssueForm();else{portal={cat:null,item:null,q:"",done:null};go("portal");}});
-  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
+  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Floppy applied it");});
 }
 function go(v){const d=$("#drawer");if(d)d.remove();if(v!=="portal"&&view==="portal")portal={cat:null,item:null,q:"",done:null};if(v==="catalog"&&isAdminMe()&&!D.catalogAll){loadCatalogAll().then(()=>{if(view==="catalog")render();});}view=v;render();}
 
@@ -1436,7 +1436,7 @@ $("#newTicket").onclick=()=>{portal={cat:null,item:null,q:"",done:null};go("port
 $("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const next=cur==="dark"?"light":"dark";r.setAttribute("data-theme",next);if(D.me)savePrefs({theme:next});};
 $("#meBtn").onclick=e=>{e.stopPropagation();$("#meMenu")?closeMeMenu():openMeMenu();};
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").value.toLowerCase();
-  const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["catalog","catalog"],["order","portal"],["task","tasks"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
+  const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["catalog","catalog"],["order","portal"],["task","tasks"],["studio","studio"],["build","studio"],["floppy","bhaddru"],["bhaddru","bhaddru"],["agent","bhaddru"]];
   for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
   go("studio");$("#globalSearch").value="";}};
 
