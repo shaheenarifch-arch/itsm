@@ -143,3 +143,15 @@ The script creates the `itsm-api` system user, copies the code to `/opt/itsm-api
 - Not configured (`ITSM_BUILDER_TOKEN` empty) gives `503 studio_unavailable`; builder down or rejecting our token gives `502 builder_unavailable`, without leaking upstream details.
 - In mock mode a built-in demo builder with the same contract runs, so the UI and tests work without the real one.
 - Contract with the builder (paths relative to `ITSM_BUILDER_URL`, same shapes as the itsm-api routes above): see the header of [`src/studio.js`](src/studio.js). **This contract was written on our side; confirm it against the builder's actual API before going live.**
+
+## MCP server (phase 1)
+
+`POST /mcp` is ITSM's own Model Context Protocol server (Streamable HTTP, JSON-RPC 2.0; `GET` returns 405, so no SSE stream is offered yet). It runs inside this process, with no extra service.
+
+- **Auth:** `Authorization: Bearer itsm_pat_…`, a per-user personal access token created in the UI under Profile → Access tokens (`POST /api/tokens`). Scopes `read` / `write`, 1–365 days, revocable, shown once and stored only as a SHA-256 hash in `$ITSM_DATA_DIR/mcp-state.json`. Max 10 active tokens per user. Impersonation sessions and portal roles cannot create tokens. OAuth 2.1 one-click connect is phase 2.
+- **Runs as the token owner:** every call goes through the same backend as the REST API with the owner's identity. A snapshot of the owner's roles is taken when the token is created (revoke and re-create after a role change). There is no super-user token.
+- **Tools:** `search`, `get_record`, `list_incidents`, `my_work`, `lookup_ci`, `stats` (read); `create_incident`, `update_incident`, `assign`, `add_comment` (write, each accepts `preview: true` to show the change first); `close_incidents` (always a **pending approval**, applied only after an administrator approves in ITSM). **Resources:** `itsm://incident|request|change|ci/{id}`, `itsm://dashboard/summary`. **Prompts:** `triage_incident`, `draft_change_plan`, `post_incident_review`.
+- **Limits and audit:** `ITSM_MCP_RATE_PER_MINUTE` (default 60 per client, `429` + `Retry-After`), `ITSM_MCP_MAX_SESSIONS` (default 50, `503` beyond). Every tool call is written to `auth.jsonl` as `mcp_call` (client, user, tool, arguments with secrets masked, result). Admins can switch the server off, disable tools, revoke or kill-switch a client, and decide approvals (`/api/mcp/*`, UI at `#/integrations/mcp`).
+- **Config:** `ITSM_DATA_DIR` (default = `ITSM_LOG_DIR`), `ITSM_MCP_PUBLIC_URL` (shown in the help card).
+- **Mock mode** seeds a test client token for `alice` (`itsm_pat_mock_test_agent_token_not_for_production`). Never run mock mode in production.
+- **Not in phase 1:** tools for requests/changes/problems/tasks/alerts/flows/Floppy builds, per-domain/role tool toggles (needs #18/#20), group queues in `my_work`, OAuth, the "Try it" console, building tools by writing, Floppy as MCP client.

@@ -10,7 +10,7 @@ export function useTheme() {
   return [theme, () => setTheme(theme === 'dark' ? 'light' : 'dark')] as const;
 }
 
-const agentNav = [['/', 'Dashboard'], ['/my-work', 'My work'], ['/incidents', 'Incidents'], ['/requests', 'Requests'], ['/changes', 'Changes'], ['/cmdb', 'CMDB'], ['/portal', 'Portal']];
+const agentNav = [['/', 'Dashboard'], ['/my-work', 'My work'], ['/incidents', 'Incidents'], ['/requests', 'Requests'], ['/changes', 'Changes'], ['/cmdb', 'CMDB'], ['/portal', 'Portal'], ['/profile/tokens', 'Access tokens'], ['/integrations/mcp', 'MCP']];
 const userNav = [['/portal', 'My tickets'], ['/portal/new', 'Get help']];
 
 export function Layout() {

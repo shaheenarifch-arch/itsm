@@ -7,6 +7,7 @@ import { ChangeList, CmdbList, IncidentList, MyWork, RequestList } from './pages
 import { ChangeDetail, CiDetail } from './pages/details';
 import { TicketForm } from './pages/TicketForm';
 import { Portal, PortalNew } from './pages/Portal';
+import { AccessTokens, McpAdmin } from './pages/Mcp';
 
 function Guard({ agent }: { agent?: boolean }) {
   const { user, loading } = useAuth();
@@ -26,6 +27,8 @@ export function App() {
           <Route path="/portal" element={<Portal />} />
           <Route path="/portal/new" element={<PortalNew />} />
           <Route element={<Guard agent />}>
+            <Route path="/profile/tokens" element={<AccessTokens />} />
+            <Route path="/integrations/mcp" element={<McpAdmin />} />
             <Route path="/" element={<Dashboard />} />
             <Route path="/my-work" element={<MyWork />} />
             <Route path="/incidents" element={<IncidentList />} />
