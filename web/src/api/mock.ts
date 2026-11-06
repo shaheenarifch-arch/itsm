@@ -65,7 +65,7 @@ export function createMock(delay = 120) {
 
     if (p === '/auth/login' && method === 'POST') {
       const u = db.users.find((x) => x.email === body?.username || x.email === body?.email);
-      if (!u || !body?.password) throw new HttpError(401, 'Invalid username or password');
+      if (!u || !body?.password) throw new HttpError(401, 'Wrong username or password');
       me = u;
       return { token: `mock-${u.id}`, user: u };
     }

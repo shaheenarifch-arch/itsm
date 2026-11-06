@@ -40,8 +40,12 @@ paths:
   /api/auth/login:
     post:
       tags: [auth]
-      summary: Log in with iTop credentials
-      description: Rate limited per IP and per IP+login. Successful and failed attempts are written to the auth log.
+      summary: Log in
+      description: |
+        Rate limited per IP and per IP+login (state is in memory and resets when the API restarts).
+        Successful and failed attempts are written to the auth log.
+        `401` = "Wrong username or password"; `429` = "Too many attempts, try again in N min"
+        (`error.details.retryAfterSeconds`); `502` = "Service temporarily unavailable" (back-end failure).
       security: []
       requestBody:
         required: true
@@ -68,8 +72,9 @@ paths:
                   user: { $ref: '#/components/schemas/Me' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
         '429':
-          description: Too many attempts.
+          description: Too many attempts. Message reads "Too many attempts, try again in N min".
           headers:
             Retry-After:
               schema: { type: integer }
