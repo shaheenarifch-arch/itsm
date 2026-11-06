@@ -48,6 +48,7 @@ Format: `KEY=value` lines. The file holds secrets: keep it `root:itsm-api 0640`;
 | `ITSM_BUILDER_URL` | `https://agent.getservices.ai/builder/api` | AI builder base URL used by Studio |
 | `ITSM_BUILDER_TOKEN` | empty (Studio off) | Shared service token for the builder. Server-side only; never sent to the browser |
 | `ITSM_BUILDER_TIMEOUT_MS` | `20000` | Per-call timeout to the builder |
+| `ITSM_ADMIN_ELEVATION` | `1` | Admins must "Elevate role" (30 min) before admin actions. `0` = admin role always on |
 | `ITSM_DATA_DIR` | `ITSM_LOG_DIR` | Where `mcp-state.json` (token hashes, on/off) is kept; must be writable by the service |
 | `ITSM_PUBLIC_URL` | `https://itsm-api.getservices.ai` | Public base URL shown on the MCP admin page |
 | `ITSM_MCP_ENABLED` | `1` | `0` switches MCP off at start (admins can also toggle it in the UI) |
@@ -201,6 +202,20 @@ cd /opt/itsm-api            # wherever the server is installed
 sudo -u itsm-api node scripts/seed.js --dry-run                          # show what it would create
 sudo -u itsm-api env ADMIN_FIRST=Shaheen ADMIN_LAST=Arif node scripts/seed.js   # create it, and fix the admin's placeholder name
 ```
+
+## Accounts: elevate role, impersonate, preferences
+
+- **Elevate role.** Admins sign in *without* the Administrator role. They get "Administrator (not elevated)",
+  which works like an agent role. Profile menu → **Elevate role** turns admin on for 30 minutes
+  (`POST /api/auth/elevate`); it drops by itself or with `POST /api/auth/drop-elevation`. Both are audited
+  (`role_elevated`, `role_dropped`). Turn this off with `ITSM_ADMIN_ELEVATION=0`. The Bhaddru builder's
+  service-token calls are not affected.
+- **Impersonate user.** An elevated admin can see the app as another user (`POST /api/auth/impersonate {login}`),
+  with that user's rights only, until `POST /api/auth/stop-impersonating`. Start and stop are audited with both names
+  (`impersonation_started`, `impersonation_stopped`); elevation is dropped on the way back.
+- **Profile / preferences.** `GET /api/me/profile` returns the account plus the person record (title, phone,
+  organization). `GET|PATCH /api/me/preferences` stores theme, rows per page, time zone, list columns, saved lists
+  and favourites per user in `prefs.json` in `ITSM_DATA_DIR`.
 
 ## MCP server (phase 1)
 

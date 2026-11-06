@@ -12,8 +12,9 @@ import { dashboardData } from './dashboards.js';
 import { CatalogStore, registerCatalog } from './catalog.js';
 import { timingSafeEqual } from 'node:crypto';
 import {
-  AuditLog, COOKIE_NAME, RateLimiter, SessionStore,
+  AuditLog, COOKIE_NAME, ELEVATE_MINUTES, RateLimiter, SessionStore, dropElevation, elevate, withElevationGate,
 } from './security.js';
+import { PrefsStore } from './prefs-store.js';
 
 const MAX_BODY = 100 * 1024;
 const REPLY = Symbol('reply');
@@ -62,6 +63,7 @@ export function createApp({ config, backend, audit }) {
   const studio = createStudio(config);
   const builds = new BuildStore(config.dataDir);
   const catalog = new CatalogStore(config.dataDir);
+  const prefs = new PrefsStore(config.dataDir);
   const tokens = new TokenStore(config.dataDir);
   const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
 
@@ -110,10 +112,11 @@ export function createApp({ config, backend, audit }) {
       throw new HttpError(401, 'invalid_credentials', 'Wrong username or password');
     }
     limitPair.clear(pairKey);
-    const token = sessions.create(user);
+    const gated = withElevationGate(user, config.adminElevation);
+    const token = sessions.create(gated);
     audit_.write('login', { login: user.login, ip, userAgent: ua });
     ctx.res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; ${cookieAttrs(config.sessionTtlSeconds)}`);
-    return { user: publicUser(user) };
+    return { user: publicUser(gated) };
   });
 
   route('POST', '/api/auth/logout', false, async (ctx) => {
@@ -126,7 +129,64 @@ export function createApp({ config, backend, audit }) {
     return reply(204);
   });
 
-  const publicUser = (u) => ({ login: u.login, name: u.name, email: u.email, roles: u.roles, contactId: u.contactId ?? null });
+  const publicUser = (u) => ({
+    login: u.login, name: u.name, email: u.email, roles: u.roles, contactId: u.contactId ?? null,
+    canElevate: !!u.canElevate, elevatedUntil: u.elevatedUntil ? new Date(u.elevatedUntil).toISOString() : null,
+    impersonatedBy: u.impersonatedBy ?? null,
+  });
+  const say = (ctx, event, extra = {}) => audit_.write(event, { login: ctx.session.user.login, ip: clientIp(ctx.req), ...extra });
+
+  // ---- elevate role: admins sign in without the Administrator role and turn it on for 30 minutes
+  route('POST', '/api/auth/elevate', true, (ctx) => {
+    const u = ctx.session.user;
+    if (u.impersonatedBy) throw new HttpError(409, 'impersonating', 'Stop impersonating first.');
+    if (!u.canElevate) throw new HttpError(403, 'forbidden', 'Your account has no admin role to elevate to.');
+    elevate(u);
+    say(ctx, 'role_elevated', { until: new Date(u.elevatedUntil).toISOString(), minutes: ELEVATE_MINUTES });
+    return publicUser(u);
+  });
+  route('POST', '/api/auth/drop-elevation', true, (ctx) => {
+    dropElevation(ctx.session.user);
+    say(ctx, 'role_dropped');
+    return publicUser(ctx.session.user);
+  });
+
+  // ---- impersonate: an elevated admin sees the app as another user; every call is audited as both
+  route('POST', '/api/auth/impersonate', true, async (ctx) => {
+    const s = ctx.session;
+    const me = s.user;
+    if (me.impersonatedBy) throw new HttpError(409, 'impersonating', 'Already impersonating. Stop first.');
+    if (!(me.roles ?? []).includes('Administrator')) throw new HttpError(403, 'forbidden', 'Elevate your admin role to impersonate.');
+    const login = ctx.body?.login;
+    if (typeof login !== 'string' || !login.trim() || login.length > 200) throw new HttpError(400, 'validation_failed', 'login is required');
+    if (login.toLowerCase() === me.login.toLowerCase()) throw new HttpError(400, 'validation_failed', 'That is you.');
+    const target = await backend.lookupUser(login.trim());
+    if (!target) throw new HttpError(404, 'not_found', `No user with login ${login}`);
+    const as = { ...withElevationGate(target, true), canElevate: false, impersonatedBy: { login: me.login, name: me.name } };
+    sessions.swapUser(s.id, as, me);
+    audit_.write('impersonation_started', { login: me.login, as: target.login, ip: clientIp(ctx.req) });
+    return publicUser(as);
+  });
+  route('POST', '/api/auth/stop-impersonating', true, (ctx) => {
+    const s = ctx.session;
+    const orig = sessions.original(s.id);
+    if (!orig) throw new HttpError(409, 'not_impersonating', 'You are not impersonating anyone.');
+    dropElevation(orig);
+    sessions.swapUser(s.id, orig);
+    sessions.clearOriginal(s.id);
+    audit_.write('impersonation_stopped', { login: orig.login, as: s.user.login, ip: clientIp(ctx.req) });
+    return publicUser(orig);
+  });
+
+  // ---- profile + preferences
+  route('GET', '/api/me/profile', true, async (ctx) => {
+    const u = ctx.session.user;
+    let person = null;
+    if (u.contactId) { try { person = await backend.get(ENTITIES.users, u.contactId); } catch { /* not readable */ } }
+    return { user: publicUser(u), person };
+  });
+  route('GET', '/api/me/preferences', true, (ctx) => prefs.get(ctx.session.user.login));
+  route('PATCH', '/api/me/preferences', true, (ctx) => prefs.update(ctx.session.user.login, ctx.body ?? {}));
   route('GET', '/api/me', true, (ctx) => publicUser(ctx.session.user));
   route('GET', '/healthz', false, () => ({ ok: true, mode: backend.mode }));
 

@@ -60,19 +60,7 @@ export function createItopBackend(config, fetchImpl = fetch) {
     return objectsOf(json)[0]?.fields?.org_id;
   }
 
-  return {
-    mode: 'itop',
-
-    /**
-     * Sign-in must work with a service account that has no Administrator profile, so
-     * the User class is NOT required. The person (contact) record gives name/email/contact id;
-     * profiles (roles) are read only if the account is allowed to, otherwise roles are empty.
-     * If nothing can be read, the login name alone is used.
-     */
-    async checkCredentials(login, password) {
-      const res = await rest('core/check_credentials', { user: login, password });
-      if (res.authorized !== true) return null;
-
+  async function lookupUser(login, strict) {
       // Tolerate "not allowed" answers, but not outages.
       const optional = async (fn) => {
         try { return await fn(); } catch (e) {
@@ -85,6 +73,7 @@ export function createItopBackend(config, fetchImpl = fetch) {
         key: `SELECT User WHERE login = ${oqlStr(login)}`,
         output_fields: 'contactid,profile_list',
       }))[0]?.fields);
+      if (strict && !user) return null;
       const contactId = Number(user?.contactid) || null;
       const personKey = contactId ?? (login.includes('@') ? `SELECT Person WHERE email = ${oqlStr(login)}` : null);
       const person = personKey === null ? null : await optional(async () => objectsOf(await rest('core/get', {
@@ -101,7 +90,25 @@ export function createItopBackend(config, fetchImpl = fetch) {
         contactId: contactId ?? (Number(person?.key) || null),
         roles,
       };
+    }
+
+  return {
+    mode: 'itop',
+
+    /**
+     * Sign-in must work with a service account that has no Administrator profile, so
+     * the User class is NOT required. The person (contact) record gives name/email/contact id;
+     * profiles (roles) are read only if the account is allowed to, otherwise roles are empty.
+     * If nothing can be read, the login name alone is used.
+     */
+    async checkCredentials(login, password) {
+      const res = await rest('core/check_credentials', { user: login, password });
+      if (res.authorized !== true) return null;
+      return lookupUser(login, false);
     },
+
+    /** A user's identity and roles by login, without a password (used for impersonation: strict = must exist). */
+    lookupUser: (login) => lookupUser(login, true),
 
     async list(ent, { filters, q, limit, offset }) {
       const key = buildOql(ent, { filters, q });

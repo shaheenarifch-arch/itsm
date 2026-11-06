@@ -13,6 +13,7 @@ export function testConfig(extra = {}) {
     ITSM_MOCK: '1',
     ITSM_LOG_DIR: mkdtempSync(join(tmpdir(), 'itsm-')),
     ITSM_LOGIN_MAX_ATTEMPTS: '3',
+    ITSM_ADMIN_ELEVATION: '0',
     ...extra,
   });
 }

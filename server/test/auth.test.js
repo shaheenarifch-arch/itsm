@@ -19,7 +19,7 @@ test('good login sets a hardened cookie and /api/me works', async () => {
     assert.match(sc, /SameSite=Lax/);
     const me = await s.call('GET', '/api/me');
     assert.equal(me.status, 200);
-    assert.deepEqual(Object.keys(me.body).sort(), ['contactId', 'email', 'login', 'name', 'roles']);
+    assert.deepEqual(Object.keys(me.body).sort(), ['canElevate', 'contactId', 'elevatedUntil', 'email', 'impersonatedBy', 'login', 'name', 'roles']);
     assert.equal(me.body.name, 'Alice Morgan');
   } finally { await s.close(); }
 });

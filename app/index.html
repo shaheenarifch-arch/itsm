@@ -237,6 +237,49 @@
     .scrim.on{display:block}
     .f-rows{grid-template-columns:1fr}
   }
+  /* ---- profile menu, banners, list view, drawers ---- */
+  .me-btn{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border)}
+  .me-menu{position:fixed;top:64px;right:16px;width:300px;background:var(--navy-2);color:#e8eef6;border-radius:14px;box-shadow:var(--shadow-md);z-index:90;overflow:hidden}
+  .me-menu .hd{display:flex;gap:14px;align-items:center;padding:18px;border-bottom:1px solid var(--navy-line)}
+  .me-menu .av{width:56px;height:56px;border-radius:50%;background:#fff;color:var(--navy);font-weight:800;font-size:20px;display:grid;place-items:center}
+  .me-menu .nm{font-weight:800;font-size:16px}.me-menu .tt{font-size:12.5px;color:#93a1b5}
+  .me-menu button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 18px;color:#e8eef6;font-weight:600;font-size:14px;background:none;border:none;cursor:pointer}
+  .me-menu button:hover{background:var(--navy-3)}.me-menu hr{border:0;border-top:1px solid var(--navy-line);margin:4px 0}
+  .me-menu .i{width:20px;text-align:center;opacity:.8}
+  .sbanner{padding:9px 20px;font-weight:700;font-size:13px;display:flex;gap:12px;align-items:center}
+  .sbanner.elev{background:var(--p2-bg);color:var(--p2)}.sbanner.imp{background:var(--crit);color:#fff}
+  .sbanner button{margin-left:auto;background:rgba(255,255,255,.18);color:inherit;border:1px solid currentColor;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+  .modal-bg{position:fixed;inset:0;background:rgba(10,18,30,.45);z-index:95;display:grid;place-items:center;padding:16px}
+  .modal{background:var(--surface);color:var(--fg);border-radius:14px;box-shadow:var(--shadow-md);width:min(560px,100%);max-height:85vh;overflow:auto;padding:20px}
+  .modal h3{margin:0 0 12px}.kbd{display:inline-block;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-family:ui-monospace,monospace;font-size:12px;background:var(--surface-2)}
+  .inp{padding:8px 10px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px}
+  .crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;font-weight:600;margin:0 0 10px}
+  .crumbs a{color:var(--info);cursor:pointer}.crumbs .sep{color:var(--muted)}
+  .fb{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+  .fb .grp{border-left:3px solid var(--teal);padding-left:10px;display:flex;flex-direction:column;gap:6px}
+  .fb .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  table.lv th{cursor:pointer;user-select:none;white-space:nowrap}table.lv th.nosort{cursor:default}
+  table.lv tr.colsrch th{background:var(--surface-2);padding:6px 8px;cursor:default;text-transform:none;letter-spacing:0}
+  table.lv tr.colsrch input{width:100%;min-width:80px;padding:6px 8px;font-size:12.5px}
+  table.lv td,table.lv th{padding:10px 12px;white-space:nowrap}
+  table.lv td.ck,table.lv th.ck,table.lv td.pk,table.lv th.pk{width:36px;padding-left:10px;padding-right:4px;text-align:center}
+  table.lv td.ttl{white-space:normal;min-width:220px}
+  table.lv tr.sel td{background:var(--teal-soft)}
+  .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--teal-soft);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-weight:700;font-size:13px}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 14px;font-size:13px;color:var(--muted);font-weight:600}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);box-shadow:var(--shadow-md);z-index:80;overflow:auto;padding:18px;border-left:1px solid var(--border)}
+  .colmenu{position:absolute;z-index:70;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);padding:10px;display:flex;flex-direction:column;gap:4px;min-width:200px}
+  .form2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+  .form2 .frow{min-height:66px}
+  .help:empty{display:none}
+  .navf{display:flex;gap:6px;padding:10px 12px 0;align-items:center}
+  .navf input{flex:1;min-width:0;background:#17283d;border:1px solid #24354d;color:#e8eef6;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+  .navf button{background:none;border:1px solid #24354d;color:#b4c2d4;border-radius:9px;width:34px;height:34px;cursor:pointer}
+  .side a.item .star{opacity:0;color:#f5b301;font-size:14px;padding:0 2px;cursor:pointer}
+  .side a.item:hover .star,.side a.item .star.on{opacity:1}
+  @media (max-width:900px){.form2{grid-template-columns:1fr}.form2 .frow{grid-column:1!important;grid-row:auto!important}}
+  @media print{.side,.top,.sbanner,.toolbar,.bulk,.pager,.me-menu,.drawer,#toast,.crumbs a,.btn,.navf{display:none!important}
+    .app{display:block!important}.canvas{overflow:visible!important;padding:0!important}body{background:#fff!important}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -257,7 +300,9 @@
       <button class="btn teal" id="newTicket">＋ New Ticket</button>
       <button class="ic-btn" title="Notifications">🔔</button>
       <button class="ic-btn" id="theme" title="Theme">◐</button>
+      <button class="me-btn" id="meBtn" title="Profile menu" aria-haspopup="menu">?</button>
     </div>
+    <div id="sBanner"></div>
     <div class="canvas" id="canvas"></div>
   </div>
 </div>
@@ -355,19 +400,6 @@ let view="dashboard", recSet=null, recId=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function avatar(name,c){const i=name==='Unassigned'||name==='—'?'·':name.split(' ').map(x=>x[0]).slice(0,2).join('');return `<span class="avs" style="background:${c||'#8a96a6'}">${i}</span>`;}
-
-/* ---------------- nav ---------------- */
-function renderNav(){
-  let h="";
-  for(const n of NAV){
-    if(n.g){h+=`<div class="grp">${n.g}</div>`;continue;}
-    const on=n.id===view||(view==="record"&&recSet===n.id);
-    h+=`<a class="item ${on?'on':''}" data-v="${n.id}"><span class="dotb"></span><span class="lbl">${n.label}</span>`+
-      (n.badge?`<span class="badge ${n.red?'red':''}">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:n.tag?`<span class="tag">${n.tag}</span>`:'')+`</a>`;
-  }
-  $("#nav").innerHTML=h;
-  $("#nav").querySelectorAll("[data-v]").forEach(a=>a.onclick=()=>{go(a.dataset.v);closeSide();});
-}
 
 /* ---------------- views ---------------- */
 function sparkArea(){
@@ -539,7 +571,8 @@ async function loadAll(force){
     try{D.me=await api("GET","/api/me");D.authNeeded=false;}
     catch(e){if(e.status===401){D.authNeeded=true;D.loaded=true;return;}D.error=e.message;D.loaded=true;return;}
     const agent=isAgentMe();
-    const jobs={catalog:api("GET","/api/catalog"),orders:api("GET","/api/orders")};
+    if(!agent){D.incidents=[];D.requests=[];D.changes=[];D.cis=[];D.teams=[];D.tasks=[];D.approvals=[];D.allOrders=[];}
+    const jobs={catalog:api("GET","/api/catalog"),orders:api("GET","/api/orders"),prefs:api("GET","/api/me/preferences"),profile:api("GET","/api/me/profile")};
     if(agent)Object.assign(jobs,{incidents:getAll("/api/incidents"),requests:getAll("/api/requests"),changes:getAll("/api/changes"),cis:getAll("/api/cis"),teams:getAll("/api/teams"),
       tasks:api("GET","/api/fulfillment-tasks?state=all"),approvals:api("GET","/api/approvals"),allOrders:api("GET","/api/orders?scope=all")});
     const keys=Object.keys(jobs);const res=await Promise.allSettled(Object.values(jobs));
@@ -554,7 +587,10 @@ async function loadAll(force){
       else if(k==="approvals")D.approvals=v.items;
       else if(k==="orders")D.orders=v.items;
       else if(k==="allOrders")D.allOrders=v.items;
-      else if(k==="catalog")D.catalog=v.items;});
+      else if(k==="catalog")D.catalog=v.items;
+      else if(k==="prefs"){D.prefs=v;applyTheme();}
+      else if(k==="profile")D.profile=v;});
+    renderTopUser();scheduleElevationEnd();
     D.error=errs.length?errs.join(" · "):null;
     SETS.incidents=D.incidents;SETS.requests=D.requests;SETS.changes=D.changes;SETS.cmdb=D.cis;
     const open=a=>a.filter(r=>!DONE.has(r.status)).length;
@@ -607,26 +643,10 @@ function vDashboard(){
 const ORDER_ST={awaiting_approval:["Awaiting approval","pending"],in_fulfillment:["In fulfillment","inprog"],fulfilled:["Fulfilled","resolved"],rejected:["Rejected","closed"],cancelled:["Cancelled","closed"],logged:["Logged as incident","inprog"]};
 
 /* ---------- lists ---------- */
-let listMode="all",listQ="";
 function vList(setId){
   if(setId==="problems")return vModuleNote("problems","Problems","Problem management isn't connected yet. Incidents, requests, changes and the CMDB are live.");
   if(setId==="assets")return vModule("assets");
-  const m=META[setId];let rows=SETS[setId]||[];
-  const total=rows.length;
-  if(listMode==="open")rows=rows.filter(r=>!DONE.has(r.status));
-  if(listMode==="mine")rows=rows.filter(r=>r.raw&&r.raw.agent&&D.me&&r.raw.agent.name===D.me.name);
-  if(listMode==="unassigned")rows=rows.filter(r=>r.raw&&!r.raw.agent&&!DONE.has(r.status));
-  if(listQ)rows=rows.filter(r=>(r.id+" "+r.sub+" "+r.who).toLowerCase().includes(listQ.toLowerCase()));
-  const ticket=setId==="incidents"||setId==="requests";
-  return `${errBanner()}
-  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${rows.length} of ${total} ${m.noun}${total===1?'':'s'} · live</p></div>
-    <div class="r">${ticket?`<button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button>`:""}</div></div>
-  <div class="toolbar">
-    ${ticket?`<div class="seg">${[["all","All"],["open","Open"],["mine","Mine"],["unassigned","Unassigned"]].map(([k,l])=>`<button class="${listMode===k?'on':''}" data-mode="${k}">${l}</button>`).join("")}</div>`:""}
-    <input class="filt" id="listQ" value="${esc(listQ)}" placeholder="⚲ Filter by number, subject or person" style="min-width:260px">
-    <button class="filt" data-refresh style="margin-left:auto">↻ Refresh</button>
-  </div>
-  <div class="card" style="margin:0">${rows.length?listTable(rows,m,setId):`<div class="help" style="padding:16px 18px">Nothing here${listQ||listMode!=="all"?" for this filter":" yet"}.</div>`}</div>`;
+  return vListView(setId);
 }
 function vModuleNote(id,title,msg){return `<div class="page-h"><div><h1>${title}</h1></div></div><div class="card" style="padding:18px"><p style="margin:0">${esc(msg)}</p></div>`;}
 
@@ -655,19 +675,19 @@ function ticketRecord(r,o){
     <div class="r" style="margin-left:auto;display:flex;gap:9px;align-items:center">
       ${r.priority?`<span class="pill p${r.priority}">${PRI[r.priority]}</span>`:""}<span class="stt ${s[1]}">${s[0]}</span></div></div>
   <div class="rec-grid"><div>
-    <div class="fieldset"><div class="fs-h">Details</div><div class="f-rows">
-      ${fr("Caller",esc(r.caller?.name||"—"))}${fr("Service",esc(r.service?.name||"—"))}${fr("Impact / Urgency",`${r.impact??"—"} / ${r.urgency??"—"}`)}${fr("Status",s[0])}
-      ${fr("Description",`<div style="white-space:pre-line;font-weight:500">${esc(r.description||"—")}</div>`,true)}
-      ${r.solution?fr("Solution",`<div style="white-space:pre-line;font-weight:500">${esc(r.solution)}</div>`,true):""}</div></div>
+    <div class="fieldset"><div class="fs-h">${recSet==="incidents"?"Incident":"User request"} ${esc(r.ref)}</div>${form2(
+      [["Number",`<span class="idlink">${esc(r.ref)}</span>`],["Caller",esc(r.caller?.name||"—")],["Service",esc(r.service?.name||"—")],["Channel",esc(r.origin||"—")],
+       ["Opened",fmtDT(r.createdAt)],["Updated",fmtDT(r.updatedAt)],["Resolved",fmtDT(r.resolvedAt)]],
+      [["State",`<span class="stt ${s[1]}">${s[0]}</span>`],["Impact",esc(r.impact??"—")],["Urgency",esc(r.urgency??"—")],["Priority",r.priority?`<span class="pill p${r.priority}">${PRI[r.priority]}</span>`:"—"],
+       ["Assignment group",esc(r.team?.name||"—")],["Assigned to",`${avatar(r.agent?.name||"Unassigned")} ${esc(r.agent?.name||"Unassigned")}`],["SLA",`<span class="sla ${sl.risk?'risk':'ok'}">${esc(sl.t)}</span>`]],
+      [["Description",`<div style="white-space:pre-line;font-weight:500">${esc(r.description||"—")}</div>`],...(r.solution?[["Solution",`<div style="white-space:pre-line;font-weight:500">${esc(r.solution)}</div>`]]:[])])}</div>
     ${o?orderPanel(o):""}
     <div class="fieldset" style="margin-top:18px"><div class="fs-h">Activity</div><div class="activity">
       ${(r.comments||[]).slice().reverse().map(c=>`<div class="act">${avatar(c.author||"—",colorOf(c.author))}<div><div class="who">${esc(c.author||"—")} <span class="tm">· ${ago(c.date)}</span></div><div style="white-space:pre-line">${esc(c.message)}</div></div></div>`).join("")||`<div class="help" style="padding:10px 0">No activity yet.</div>`}
       <form id="cmtForm" style="display:flex;gap:8px;padding-top:12px"><input name="m" required placeholder="Add a comment (the caller sees it)" style="flex:1;padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)"><button class="btn teal" type="submit">Post</button></form>
     </div></div>
   </div><div>
-    <div class="fieldset"><div class="fs-h">Assignment</div><div class="f-rows" style="grid-template-columns:1fr">
-      ${fr("Team",esc(r.team?.name||"—"))}${fr("Assignee",`${avatar(r.agent?.name||"Unassigned")} ${esc(r.agent?.name||"Unassigned")}`)}
-      ${fr("SLA",`<span class="sla ${sl.risk?'risk':'ok'}">${esc(sl.t)}</span><div class="help">Target: P1 4h, P2 8h, P3 24h, P4 72h.</div>`)}</div></div>
+    <div class="help" style="margin-bottom:10px">SLA targets: P1 4h, P2 8h, P3 24h, P4 72h.</div>
     ${agent&&!done?`<div class="fieldset" style="margin-top:14px"><div class="fs-h">Work it</div><div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
       <label class="help">Assign to a team and to me</label>
       <div style="display:flex;gap:8px"><select id="asTeam" style="flex:1;padding:8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">${teamOpts||'<option value="">No teams yet</option>'}</select><button class="btn ghost" id="btnAssign">Assign to me</button></div>
@@ -681,9 +701,7 @@ function ticketRecord(r,o){
 function orderPanel(o){
   const ap=o.approval;const st=ORDER_ST[o.state];
   return `<div class="fieldset" style="margin-top:18px"><div class="fs-h">Catalog order ${esc(o.number)} · ${esc(o.itemName)} <span class="stt ${st[1]}" style="float:right">${st[0]}</span></div>
-  <div class="f-rows">${o.answers.map(a=>fr(esc(a.label),esc(a.value))).join("")}
-    ${fr("Approval",ap.required?`${esc(ap.state)}${ap.by?` by ${esc(ap.by.name)}`:""}${ap.note?` — ${esc(ap.note)}`:""}`:"Not needed")}
-    ${fr("Requested by",esc(o.requestedBy.name))}</div>
+  ${form2([...o.answers.map(a=>[esc(a.label),esc(a.value)]),["Approval",ap.required?`${esc(ap.state)}${ap.by?` by ${esc(ap.by.name)}`:""}${ap.note?` — ${esc(ap.note)}`:""}`:"Not needed"],["Requested by",esc(o.requestedBy.name)],["Ordered",fmtDT(o.createdAt)]])}
   ${o.state==="awaiting_approval"&&isAdminMe()?approvalButtons(o):""}
   ${o.tasks.length?`<div class="tbl-wrap"><table><thead><tr><th>Task</th><th>Title</th><th>Team</th><th>State</th><th>Assignee</th></tr></thead><tbody>
     ${o.tasks.map(t=>`<tr><td><span class="idlink">${esc(t.number)}</span></td><td>${esc(t.title)}</td><td>${esc(t.team)}</td><td><span class="stt ${TASK_ST[t.state][1]}">${TASK_ST[t.state][0]}</span></td><td>${esc(t.assignee?.name||"—")}</td></tr>`).join("")}</tbody></table></div>`:""}
@@ -714,13 +732,11 @@ function wireRecord(r,o){
 }
 function ciRecord(r){const s=STATUS[r.status]||[r.status,"new"];
   return `<div class="rec-top"><div class="meta"><h1>${esc(r.name)}</h1><p class="sub"><span class="idlink">CI-${r.id}</span> · ${esc(r.type||"")}</p></div></div>
-  <div class="fieldset"><div class="fs-h">Configuration item</div><div class="f-rows">
-  ${fr("Type",esc(r.type||"—"))}${fr("Status",s[0])}${fr("Criticality",esc(r.criticality||"—"))}${fr("Organization",esc(r.organization?.name||"—"))}${fr("In production since",esc(r.productionAt||"—"))}${fr("Description",esc(r.description||"—"),true)}</div></div>`;}
+  <div class="fieldset"><div class="fs-h">Configuration item</div>${form2([["Name",esc(r.name)],["Class",esc(r.type||"—")],["Organization",esc(r.organization?.name||"—")]],[["Status",s[0]],["Criticality",esc(r.criticality||"—")],["In production since",esc(r.productionAt||"—")]],[["Description",esc(r.description||"—")]])}</div>`;}
 function changeRecord(r){const s=STATUS[r.status]||[r.status,"new"];
   return `<div class="rec-top"><div class="meta"><h1>${esc(r.title)}</h1><p class="sub"><span class="idlink">${esc(r.ref)}</span> · ${esc(r.type||"")}</p></div><div class="r" style="margin-left:auto"><span class="stt ${s[1]}">${s[0]}</span></div></div>
-  <div class="fieldset"><div class="fs-h">Change</div><div class="f-rows">
-  ${fr("Category",esc(r.category||"—"))}${fr("Requestor",esc(r.requestor?.name||"—"))}${fr("Manager",esc(r.manager?.name||"—"))}${fr("Status",s[0])}
-  ${fr("Planned start",fmtDate(r.startAt))}${fr("Planned end",fmtDate(r.endAt))}${fr("Description",`<div style="white-space:pre-line">${esc(r.description||"—")}</div>`,true)}</div></div>`;}
+  <div class="fieldset"><div class="fs-h">Change ${esc(r.ref)}</div>${form2([["Number",esc(r.ref)],["Category",esc(r.category||"—")],["Type",esc(r.type||"—")],["Requested by",esc(r.requestor?.name||"—")],["Created",fmtDT(r.createdAt)]],
+    [["State",`<span class="stt ${s[1]}">${s[0]}</span>`],["Change manager",esc(r.manager?.name||"—")],["Planned start",fmtDT(r.startAt)],["Planned end",fmtDT(r.endAt)],["Updated",fmtDT(r.updatedAt)]],[["Description",`<div style="white-space:pre-line">${esc(r.description||"—")}</div>`]])}</div>`;}
 
 /* ---------- portal: browse, order, track ---------- */
 const PCATS=[["🖥️","Hardware","Laptops, printers, peripherals","hardware"],["🔑","Access","Apps, drives, permissions","access"],["✉️","Email & Collab","Mailboxes, groups, lists","email"],["🛠️","Software","Install or request a licence","software"],["🌐","Network","VPN, Wi-Fi, connectivity","network"],["❓","Something else","Report an issue or ask IT","other"]];
@@ -786,6 +802,7 @@ function vCatalog(){
   const items=admin?(D.catalogAll||D.catalog):D.catalog;
   return `${errBanner()}<div class="page-h"><div><h1>Service Catalog</h1><p class="sub">${D.catalog.length} items people can order · each order creates a ticket, then approval and fulfillment tasks.</p></div>
     <div class="r">${admin?`<button class="btn teal" data-newitem>✦ New item with Builder Studio</button>`:""}<button class="btn ghost" data-v="portal">Open the portal</button></div></div>
+  ${!admin&&D.me.canElevate?`<div class="banner">Approvals and catalog changes need your admin role. <a class="link" data-elev>Elevate role (30 min) →</a></div>`:""}
   ${admin?`<div class="card"><div class="c-h"><h3>Waiting for your approval (${D.approvals.length})</h3></div>
     ${D.approvals.length?D.approvals.map(o=>`<div style="padding:12px 18px;border-bottom:1px solid var(--border)"><div><b>${esc(o.itemName)}</b> · <span class="idlink" data-ticket="${o.ticketType}:${o.ticketId}" style="cursor:pointer">${esc(o.ticketRef)}</span> · ${esc(o.requestedBy.name)} · ${ago(o.createdAt)}</div>
       <div class="help">${o.answers.map(a=>esc(a.label)+": "+esc(a.value)).join(" · ")}</div>${approvalButtons(o)}</div>`).join(""):`<div class="help" style="padding:14px 18px">Nothing waiting.</div>`}</div>`:""}
@@ -797,6 +814,7 @@ function vCatalog(){
 async function loadCatalogAll(){if(!isAdminMe())return;try{D.catalogAll=(await api("GET","/api/catalog?all=1")).items;}catch(e){}}
 function wireCatalog(c){
   wireApprovals(c);
+  c.querySelectorAll("[data-elev]").forEach(a=>a.onclick=()=>menuAction("elev"));
   c.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{portal={cat:null,item:b.dataset.order,q:"",done:null};go("portal");});
   c.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{try{await api("PATCH","/api/catalog/"+encodeURIComponent(b.dataset.toggle),{active:b.dataset.active!=="1"});await loadCatalogAll();await refresh();}catch(e){toast(e.message);}});
   c.querySelectorAll("[data-newitem]").forEach(b=>b.onclick=()=>{go("studio");setTimeout(()=>onChip("type:catalog item"),100);});
@@ -830,11 +848,336 @@ function wireTasks(c){
 function openTicket(type,id){const set=type==="incidents"?"incidents":"requests";const row=(SETS[set]||[]).find(r=>String(r.apiId)===String(id));
   recSet=set;recId=row?row.id:id;go("record");}
 
+/* ================= ACCOUNT: profile menu, elevation, impersonation, preferences ================= */
+D.prefs={theme:"system",pageSize:20,timeZone:"auto",columns:{},savedLists:[],favorites:[]};
+const initials=n=>String(n||"?").split(/\s+/).map(x=>x[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
+function applyTheme(){const t=D.prefs.theme;const r=document.documentElement;if(t==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);}
+async function savePrefs(partial){try{D.prefs=await api("PATCH","/api/me/preferences",partial);applyTheme();return true;}catch(e){toast(e.message);return false;}}
+const tz=()=>D.prefs.timeZone&&D.prefs.timeZone!=="auto"?{timeZone:D.prefs.timeZone}:{};
+function fmtDT(iso){if(!iso)return"—";try{return new Date(iso).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short",...tz()});}catch(e){return new Date(iso).toLocaleString();}}
+function renderTopUser(){
+  const b=$("#meBtn");if(b){b.textContent=D.me?initials(D.me.name||D.me.login):"?";b.title=D.me?(D.me.name||D.me.login):"Sign in";}
+  const ban=$("#sBanner");if(!ban)return;let h="";
+  if(D.me&&D.me.impersonatedBy)h+=`<div class="sbanner imp">👁 You are viewing the app as ${esc(D.me.name||D.me.login)} (signed in as ${esc(D.me.impersonatedBy.name)}). Everything you do is recorded as both. <button data-sb="stopimp">Stop impersonating</button></div>`;
+  if(D.me&&D.me.elevatedUntil)h+=`<div class="sbanner elev">↑ Admin role elevated until ${new Date(D.me.elevatedUntil).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}. Admin actions are on. <button data-sb="drop">Drop it now</button></div>`;
+  ban.innerHTML=h;
+  ban.querySelectorAll("[data-sb=stopimp]").forEach(x=>x.onclick=stopImpersonating);
+  ban.querySelectorAll("[data-sb=drop]").forEach(x=>x.onclick=async()=>{try{D.me=await api("POST","/api/auth/drop-elevation",{});await refresh();toast("Admin role dropped");}catch(e){toast(e.message);}});
+}
+let elevTimer=null;
+function scheduleElevationEnd(){clearTimeout(elevTimer);if(D.me&&D.me.elevatedUntil){const ms=Date.parse(D.me.elevatedUntil)-Date.now()+1500;elevTimer=setTimeout(()=>{toast("Admin role expired");refresh();},Math.max(1000,ms));}}
+function closeMeMenu(){const m=$("#meMenu");if(m)m.remove();}
+function openMeMenu(){
+  closeMeMenu();if(!D.me){go("dashboard");return;}
+  const p=D.profile&&D.profile.person;
+  const m=document.createElement("div");m.className="me-menu";m.id="meMenu";m.setAttribute("role","menu");
+  const adminCan=D.me.canElevate&&!D.me.impersonatedBy;const elevated=!!D.me.elevatedUntil;
+  m.innerHTML=`<div class="hd"><div class="av">${esc(initials(D.me.name||D.me.login))}</div><div><div class="nm">${esc(D.me.name||D.me.login)}</div>
+    <div class="tt">${esc((p&&p.function)||(D.me.roles||[]).join(", ")||"User")}</div><div class="tt">🏢 ${esc((p&&p.organization&&p.organization.name)||"getservices.ai")}</div></div></div>
+    <button data-m="profile"><span class="i">👤</span>Profile</button>
+    <button data-m="prefs"><span class="i">⚙</span>Preferences</button>
+    <button data-m="keys"><span class="i">⌨</span>Keyboard shortcuts</button><hr>
+    ${D.me.impersonatedBy?`<button data-m="stopimp"><span class="i">👁</span>Stop impersonating</button>`:adminCan?`<button data-m="imp"><span class="i">👁</span>Impersonate user</button>`:""}
+    ${adminCan?`<button data-m="elev"><span class="i">↑</span>${elevated?"Drop admin role":"Elevate role"}</button>`:""}
+    <button data-m="print"><span class="i">🖨</span>Printer friendly version</button><hr>
+    <button data-m="logout"><span class="i">⇥</span>Log out</button>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{closeMeMenu();menuAction(b.dataset.m);});
+  setTimeout(()=>document.addEventListener("click",function f(e){if(!m.contains(e.target)&&e.target.id!=="meBtn"){closeMeMenu();document.removeEventListener("click",f);}}),0);
+}
+async function menuAction(a){
+  if(a==="profile")go("profile");
+  else if(a==="prefs")go("prefs");
+  else if(a==="keys")showShortcuts();
+  else if(a==="print")window.print();
+  else if(a==="imp")showImpersonate();
+  else if(a==="stopimp")stopImpersonating();
+  else if(a==="elev"){try{D.me=await api("POST",D.me.elevatedUntil?"/api/auth/drop-elevation":"/api/auth/elevate",{});toast(D.me.elevatedUntil?"Admin role on for 30 minutes":"Admin role dropped");await refresh();}catch(e){toast(e.message);}}
+  else if(a==="logout"){try{await api("POST","/api/auth/logout");}catch(e){}D.me=null;D.loaded=false;D.authNeeded=true;D.profile=null;history.replaceState(null,"","#dashboard");view="dashboard";render();toast("Logged out");}
+}
+function modal(html){const bg=document.createElement("div");bg.className="modal-bg";bg.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  bg.onclick=e=>{if(e.target===bg)bg.remove();};document.body.appendChild(bg);bg.querySelectorAll("[data-close]").forEach(x=>x.onclick=()=>bg.remove());return bg;}
+const SHORTCUTS=[["/","Search"],["g then d","Dashboard"],["g then i","Incidents"],["g then r","User Requests"],["g then c","Changes"],["g then t","Tasks"],["g then p","Self-Service Portal"],["g then s","Service Catalog"],["n","New ticket"],["?","This list"],["Esc","Close menus and panels"]];
+function showShortcuts(){modal(`<h3>Keyboard shortcuts</h3><table style="width:100%">${SHORTCUTS.map(([k,l])=>`<tr><td style="padding:6px 0">${k.split(" then ").map(x=>`<span class="kbd">${esc(x)}</span>`).join(" then ")}</td><td>${esc(l)}</td></tr>`).join("")}</table>
+  <p class="help">Shortcuts are off while you're typing in a box.</p><button class="btn teal" data-close>Close</button>`);}
+async function showImpersonate(){
+  if(!isAdminMe()){toast("Elevate your role first (profile menu → Elevate role).");return;}
+  let users=[];try{users=(await getAll("/api/users")).filter(u=>u.email||u.name);}catch(e){}
+  const bg=modal(`<h3>Impersonate user</h3><p class="help">See the app exactly as this person does. A red banner stays on, and everything is recorded under both names.</p>
+    <form id="impF" style="display:flex;gap:8px"><input class="inp" name="login" list="impUsers" required placeholder="Their login, e.g. alice" style="flex:1"><button class="btn teal" type="submit">Impersonate</button></form>
+    <datalist id="impUsers">${users.map(u=>`<option value="${esc(u.email||"")}">${esc(u.name)}</option>`).join("")}</datalist>
+    <div class="help" id="impMsg" style="margin-top:8px"></div><button class="btn ghost" data-close style="margin-top:10px">Cancel</button>`);
+  bg.querySelector("#impF").onsubmit=async e=>{e.preventDefault();try{D.me=await api("POST","/api/auth/impersonate",{login:e.target.login.value.trim()});bg.remove();toast("Now viewing as "+(D.me.name||D.me.login));D.profile=null;await refresh();}
+    catch(err){bg.querySelector("#impMsg").textContent=err.message;}};
+}
+async function stopImpersonating(){try{D.me=await api("POST","/api/auth/stop-impersonating",{});D.profile=null;toast("Back to your own account");await refresh();}catch(e){toast(e.message);}}
+function vProfile(){
+  const p=D.profile&&D.profile.person;const u=D.me;
+  const left=[["Name",u.name||u.login],["Login",u.login],["Email",(p&&p.email)||u.email||"—"],["Phone",(p&&p.phone)||"—"]];
+  const right=[["Title",(p&&p.function)||"—"],["Organization",(p&&p.organization&&p.organization.name)||"—"],["Roles",(u.roles||[]).join(", ")||"—"],["Admin",u.canElevate?(u.elevatedUntil?"Elevated until "+new Date(u.elevatedUntil).toLocaleTimeString():"Available (Elevate role in the profile menu)"):"No"]];
+  return `<div class="page-h"><div><h1>Profile</h1><p class="sub">Your account. Name, email and title come from your person record; an admin changes them in Users &amp; Groups.</p></div>
+    <div class="r"><button class="btn ghost" data-v="prefs">Preferences</button></div></div>
+  <div class="fieldset">${form2(left.map(([l,v])=>[l,esc(v)]),right.map(([l,v])=>[l,esc(v)]))}</div>`;
+}
+const TZS=["auto","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","Europe/London","Europe/Berlin","Asia/Karachi","Asia/Dubai","Asia/Kolkata","Australia/Sydney","UTC"];
+function vPrefs(){const P=D.prefs;
+  const sel=(name,opts,cur)=>`<select class="inp" name="${name}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(cur)===String(v)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  return `<div class="page-h"><div><h1>Preferences</h1><p class="sub">Saved to your account, so they follow you to any device.</p></div></div>
+  <form class="fieldset" id="prefF">${form2(
+    [["Theme",sel("theme",[["system","Same as my device"],["light","Light"],["dark","Dark"]],P.theme)],["Rows per page in lists",sel("pageSize",[[10,"10"],[20,"20"],[50,"50"],[100,"100"]],P.pageSize)]],
+    [["Time zone",sel("timeZone",TZS.map(z=>[z,z==="auto"?"Same as my device":z]),P.timeZone)],["Saved lists",`${P.savedLists.length} · favourites ${P.favorites.length} <span class="help">(manage them in the side menu)</span>`]])}
+    <div style="padding:14px 18px;display:flex;gap:10px;align-items:center"><button class="btn teal" type="submit">Save</button><span class="help" id="prefMsg"></span></div></form>`;}
+function wirePrefs(){const f=$("#prefF");if(!f)return;f.onsubmit=async e=>{e.preventDefault();
+  const ok=await savePrefs({theme:f.theme.value,pageSize:Number(f.pageSize.value),timeZone:f.timeZone.value});if(ok){$("#prefMsg").textContent="Saved.";toast("Preferences saved");}};}
+
+/* ================= BALANCED TWO-COLUMN FORMS ================= */
+/** Lay fields out in two columns with the same number of rows; pads the shorter column. */
+function form2(left,right,full=[]){
+  if(right===undefined){const all=left;const h=Math.ceil(all.length/2);left=all.slice(0,h);right=all.slice(h);}
+  while(left.length<right.length)left.push(["",""]);while(right.length<left.length)right.push(["",""]);
+  const cell=([l,v],col,row)=>`<div class="frow" style="grid-column:${col};grid-row:${row}">${l?`<label>${l}</label><div class="fv">${v}</div>`:""}</div>`;
+  return `<div class="form2">${left.map((f,i)=>cell(f,1,i+1)).join("")}${right.map((f,i)=>cell(f,2,i+1)).join("")}</div>${full.length?`<div class="f-rows" style="grid-template-columns:1fr">${full.map(([l,v])=>`<div class="frow full"><label>${l}</label><div class="fv">${v}</div></div>`).join("")}</div>`:""}`;}
+
+/* ================= LIST VIEW ================= */
+const COLS={
+  incidents:[["number","Number",r=>r.ref],["title","Short description",r=>r.title],["priority","Priority",r=>r.priority?PRI[r.priority]:"—"],["status","State",r=>(STATUS[r.status]||[r.status])[0]],
+    ["caller","Caller",r=>r.caller?.name||""],["team","Assignment group",r=>r.team?.name||""],["agent","Assigned to",r=>r.agent?.name||""],["service","Service",r=>r.service?.name||""],
+    ["sla","SLA",r=>slaOf(r).t],["impact","Impact",r=>r.impact??""],["urgency","Urgency",r=>r.urgency??""],["origin","Channel",r=>r.origin||""],["createdAt","Opened",r=>r.createdAt||""],["updatedAt","Updated",r=>r.updatedAt||""]],
+  changes:[["number","Number",r=>r.ref],["title","Short description",r=>r.title],["status","State",r=>(STATUS[r.status]||[r.status])[0]],["category","Category",r=>r.category||""],["type","Type",r=>r.type||""],
+    ["requestor","Requested by",r=>r.requestor?.name||""],["manager","Change manager",r=>r.manager?.name||""],["startAt","Planned start",r=>r.startAt||""],["endAt","Planned end",r=>r.endAt||""],["createdAt","Created",r=>r.createdAt||""]],
+  cmdb:[["name","Name",r=>r.name],["type","Class",r=>r.type||""],["status","Status",r=>r.status||""],["criticality","Criticality",r=>r.criticality||""],["organization","Organization",r=>r.organization?.name||""],["productionAt","In production since",r=>r.productionAt||""]],
+};
+COLS.requests=[...COLS.incidents.slice(0,4),["requestType","Type",r=>r.requestType==="incident"?"Incident":"Service request"],...COLS.incidents.slice(4)];
+COLS.incidents.find(c=>c[0]==="caller")[1]="Caller";
+const DEFAULT_COLS={incidents:["number","title","priority","status","agent","sla","createdAt"],requests:["number","title","priority","status","caller","agent","sla"],
+  changes:["number","title","status","type","requestor","startAt"],cmdb:["name","type","status","criticality","organization"]};
+const DATE_COLS=new Set(["createdAt","updatedAt","startAt","endAt","productionAt"]);
+const OPS=[["is","is"],["isnot","is not"],["contains","contains"],["notcontains","does not contain"],["starts","starts with"],["empty","is empty"],["notempty","is not empty"]];
+const LS={};
+const lstate=set=>LS[set]||(LS[set]={groups:[],colQ:{},sort:{k:set==="cmdb"?"name":"createdAt",dir:set==="cmdb"?"asc":"desc"},page:0,q:"",sel:new Set(),fbOpen:false});
+const colsOf=set=>{const want=(D.prefs.columns&&D.prefs.columns[set])||DEFAULT_COLS[set];return want.map(k=>COLS[set].find(c=>c[0]===k)).filter(Boolean);};
+const colLabel=(set,k)=>(COLS[set].find(c=>c[0]===k)||[k,k])[1];
+const valOf=(set,r,k)=>{const c=COLS[set].find(x=>x[0]===k);return c?String(c[2](r)??""):"";};
+const showVal=(k,v)=>DATE_COLS.has(k)&&v?fmtDT(v):v;
+function condOk(set,r,c){const v=valOf(set,r,c.f).toLowerCase(),x=String(c.v||"").toLowerCase();
+  switch(c.op){case"is":return v===x;case"isnot":return v!==x;case"contains":return v.includes(x);case"notcontains":return !v.includes(x);case"starts":return v.startsWith(x);case"empty":return!v||v==="—";case"notempty":return!!v&&v!=="—";}return true;}
+function rowsFor(set){const st=lstate(set);let rows=(SETS[set]||[]).map(x=>x.raw);
+  if(st.groups.length)rows=rows.filter(r=>st.groups.some(g=>g.every(c=>condOk(set,r,c))));
+  for(const [k,q] of Object.entries(st.colQ))if(q)rows=rows.filter(r=>valOf(set,r,k).toLowerCase().includes(q.toLowerCase()));
+  if(st.q){const cols=COLS[set];const q=st.q.toLowerCase();rows=rows.filter(r=>cols.some(c=>String(c[2](r)??"").toLowerCase().includes(q)));}
+  const {k,dir}=st.sort;const m=dir==="asc"?1:-1;
+  const num=k==="priority"?(r=>r.priority||9):k==="impact"||k==="urgency"?(r=>Number(r[k])||9):null;
+  rows=rows.slice().sort((a,b)=>num?(num(a)-num(b))*m:valOf(set,a,k).localeCompare(valOf(set,b,k),undefined,{numeric:true,sensitivity:"base"})*m);
+  return rows;}
+const condText=(set,c)=>`${colLabel(set,c.f)} ${OPS.find(o=>o[0]===c.op)[1]}${["empty","notempty"].includes(c.op)?"":" "+c.v}`;
+function vListView(set){
+  const m=META[set];const st=lstate(set);const all=rowsFor(set);const ps=D.prefs.pageSize||20;
+  const pages=Math.max(1,Math.ceil(all.length/ps));if(st.page>=pages)st.page=pages-1;
+  const rows=all.slice(st.page*ps,st.page*ps+ps);const cols=colsOf(set);const ticket=set==="incidents"||set==="requests";
+  const crumbs=[`<a data-crumb="-1">All</a>`];let n=0;
+  st.groups.forEach((g,gi)=>g.forEach((c,ci)=>{crumbs.push(`<span class="sep">${gi>0&&ci===0?"or":">"}</span><a data-crumb="${gi}:${ci}">${esc(condText(set,c))}</a>`);n++;}));
+  const fields=COLS[set].map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+  const condRow=(c,gi,ci)=>`<div class="row" data-cond="${gi}:${ci}"><select class="inp" data-f>${COLS[set].map(x=>`<option value="${x[0]}" ${x[0]===c.f?"selected":""}>${esc(x[1])}</option>`).join("")}</select>
+    <select class="inp" data-op>${OPS.map(o=>`<option value="${o[0]}" ${o[0]===c.op?"selected":""}>${o[1]}</option>`).join("")}</select>
+    <input class="inp" data-val value="${esc(c.v||"")}" placeholder="value" ${["empty","notempty"].includes(c.op)?"disabled":""}><button type="button" class="btn ghost" data-rm title="Remove this condition">✕</button></div>`;
+  const draft=st.draft||(st.draft=st.groups.length?JSON.parse(JSON.stringify(st.groups)):[[{f:COLS[set][1][0],op:"contains",v:""}]]);
+  const allSel=rows.length&&rows.every(r=>st.sel.has(String(r.id)));
+  return `${errBanner()}
+  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${all.length} of ${(SETS[set]||[]).length} ${m.noun}${(SETS[set]||[]).length===1?"":"s"} · live</p></div>
+    <div class="r">${ticket?`<button class="btn teal" data-new="${set}">＋ New ${m.noun}</button>`:""}</div></div>
+  <div class="toolbar">
+    <button class="filt" data-fb title="Filter builder">⚲ Filter${n?` (${n})`:""}</button>
+    <input class="inp" id="lvQ" value="${esc(st.q)}" placeholder="🔎 Search this list" style="min-width:240px">
+    <button class="filt" data-colsbtn title="Choose columns">☰ Columns</button>
+    <button class="filt" data-export title="Download this list as a CSV file">⤓ Export</button>
+    ${ticket?`<button class="filt" data-import title="Create ${m.noun}s from a CSV file">⤒ Import</button>`:""}
+    <button class="filt" data-savelist title="Save this filter as a list in the side menu">☆ Save list</button>
+    <button class="filt" data-refresh style="margin-left:auto">↻ Refresh</button></div>
+  ${st.fbOpen?`<form class="fb" id="fbF"><div class="help">Rows match when <b>all</b> conditions in a group are true. Add an <b>OR group</b> for a second set of conditions.</div>
+    ${draft.map((g,gi)=>`<div class="grp">${gi?`<b class="help">OR</b>`:""}${g.map((c,ci)=>condRow(c,gi,ci)).join("")}<div class="row"><button type="button" class="btn ghost" data-and="${gi}">＋ AND</button></div></div>`).join("")}
+    <div class="row"><button type="button" class="btn ghost" data-or>＋ OR group</button><span style="flex:1"></span><button type="button" class="btn ghost" data-fclear>Clear all</button><button class="btn teal" type="submit">Run</button></div></form>`:""}
+  <div class="crumbs">${crumbs.join(" ")}</div>
+  ${st.sel.size?`<div class="bulk">${st.sel.size} selected
+    ${ticket&&isAgentMe()?`<select class="inp" id="bkTeam"><option value="">Assign to team…</option>${D.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select><button class="btn ghost" data-bk="assign">Assign</button>
+    <input class="inp" id="bkSol" placeholder="Solution for resolve"><button class="btn ghost" data-bk="resolve">Resolve</button>`:""}
+    <button class="btn ghost" data-bk="export">Export selected</button><button class="btn ghost" data-bk="clear">Clear</button><span class="help" id="bkMsg"></span></div>`:""}
+  <div class="card" style="margin:0"><div class="tbl-wrap"><table class="lv"><thead>
+    <tr><th class="ck nosort"><input type="checkbox" data-selall ${allSel?"checked":""} aria-label="Select all on this page"></th><th class="pk nosort"></th>
+      ${cols.map(c=>`<th data-sort="${c[0]}" title="Sort A–Z / Z–A">${esc(c[1])} ${st.sort.k===c[0]?(st.sort.dir==="asc"?"▲":"▼"):""}</th>`).join("")}</tr>
+    <tr class="colsrch"><th class="ck"></th><th class="pk"></th>${cols.map(c=>`<th><input class="inp" data-colq="${c[0]}" value="${esc(st.colQ[c[0]]||"")}" placeholder="Search"></th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr class="${st.sel.has(String(r.id))?"sel":""}"><td class="ck"><input type="checkbox" data-sel="${r.id}" ${st.sel.has(String(r.id))?"checked":""} aria-label="Select"></td>
+      <td class="pk"><a data-peek="${r.id}" title="Preview" style="cursor:pointer">ⓘ</a></td>
+      ${cols.map((c,i)=>{const v=showVal(c[0],valOf(set,r,c[0]));return `<td class="${c[0]==="title"||c[0]==="name"?"ttl":""}">${i===0?`<a class="idlink" data-open="${r.id}" style="cursor:pointer">${esc(v)}</a>`:c[0]==="priority"&&r.priority?`<span class="pill p${r.priority}">${esc(v)}</span>`:c[0]==="status"?`<span class="stt ${(STATUS[r.status]||["","new"])[1]}">${esc(v)}</span>`:c[0]==="sla"?`<span class="sla ${slaOf(r).risk?"risk":"ok"}">${esc(v)}</span>`:esc(v)}</td>`;}).join("")}</tr>`).join("")
+      ||`<tr><td colspan="${cols.length+2}" class="help" style="padding:16px">No records match.</td></tr>`}</tbody></table></div>
+    <div class="pager">${all.length?`${st.page*ps+1}–${Math.min(all.length,st.page*ps+ps)} of ${all.length}`:"0 of 0"}
+      <button class="btn ghost" data-pg="first" ${st.page?"":"disabled"}>«</button><button class="btn ghost" data-pg="prev" ${st.page?"":"disabled"}>‹</button>
+      <span>Page ${st.page+1} of ${pages}</span><button class="btn ghost" data-pg="next" ${st.page<pages-1?"":"disabled"}>›</button><button class="btn ghost" data-pg="last" ${st.page<pages-1?"":"disabled"}>»</button>
+      <a class="link" data-v="prefs" style="margin-left:8px">${ps} per page</a></div></div>`;
+}
+function wireListView(set,c){
+  const st=lstate(set);const re=()=>{render();};
+  const keepFocus=(sel,fn)=>{const el=c.querySelector(sel);if(!el)return;el.oninput=()=>{fn(el.value);st.page=0;const pos=el.selectionStart;render();const n=$("#canvas").querySelector(sel);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};};
+  keepFocus("#lvQ",v=>st.q=v);
+  c.querySelectorAll("[data-colq]").forEach(i=>keepFocus(`[data-colq="${i.dataset.colq}"]`,v=>st.colQ[i.dataset.colq]=v));
+  c.querySelectorAll("[data-sort]").forEach(th=>th.onclick=()=>{const k=th.dataset.sort;st.sort=st.sort.k===k?{k,dir:st.sort.dir==="asc"?"desc":"asc"}:{k,dir:"asc"};re();});
+  c.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{const ps=D.prefs.pageSize||20,pages=Math.ceil(rowsFor(set).length/ps);st.page={first:0,prev:st.page-1,next:st.page+1,last:pages-1}[b.dataset.pg];re();});
+  c.querySelectorAll("[data-open]").forEach(a=>a.onclick=()=>openRec(set,a.dataset.open));
+  c.querySelectorAll("[data-peek]").forEach(a=>a.onclick=()=>peek(set,a.dataset.peek));
+  c.querySelectorAll("[data-sel]").forEach(x=>x.onchange=()=>{x.checked?st.sel.add(x.dataset.sel):st.sel.delete(x.dataset.sel);re();});
+  const sa=c.querySelector("[data-selall]");if(sa)sa.onchange=()=>{const ps=D.prefs.pageSize||20;const page=rowsFor(set).slice(st.page*ps,st.page*ps+ps);page.forEach(r=>sa.checked?st.sel.add(String(r.id)):st.sel.delete(String(r.id)));re();};
+  c.querySelectorAll("[data-crumb]").forEach(a=>a.onclick=()=>{const v=a.dataset.crumb;if(v==="-1")st.groups=[];else{const [gi,ci]=v.split(":").map(Number);st.groups=st.groups.slice(0,gi+1);st.groups[gi]=st.groups[gi].slice(0,ci+1);}st.draft=null;st.page=0;re();});
+  const fbb=c.querySelector("[data-fb]");if(fbb)fbb.onclick=()=>{st.fbOpen=!st.fbOpen;st.draft=null;re();};
+  const fb=$("#fbF");if(fb){
+    const read=()=>{st.draft=[...fb.querySelectorAll(".grp")].map(g=>[...g.querySelectorAll("[data-cond]")].map(r=>({f:r.querySelector("[data-f]").value,op:r.querySelector("[data-op]").value,v:r.querySelector("[data-val]").value})));};
+    fb.querySelectorAll("[data-op]").forEach(s=>s.onchange=()=>{read();re();});
+    fb.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{read();const [gi,ci]=b.closest("[data-cond]").dataset.cond.split(":").map(Number);st.draft[gi].splice(ci,1);st.draft=st.draft.filter(g=>g.length);if(!st.draft.length)st.draft=null;re();});
+    fb.querySelectorAll("[data-and]").forEach(b=>b.onclick=()=>{read();st.draft[Number(b.dataset.and)].push({f:COLS[set][1][0],op:"contains",v:""});re();});
+    fb.querySelector("[data-or]").onclick=()=>{read();st.draft.push([{f:COLS[set][1][0],op:"contains",v:""}]);re();};
+    fb.querySelector("[data-fclear]").onclick=()=>{st.groups=[];st.draft=null;st.page=0;re();};
+    fb.onsubmit=e=>{e.preventDefault();read();st.groups=st.draft.map(g=>g.filter(x=>["empty","notempty"].includes(x.op)||String(x.v).trim())).filter(g=>g.length);st.draft=null;st.fbOpen=false;st.page=0;re();};
+  }
+  const cb=c.querySelector("[data-colsbtn]");if(cb)cb.onclick=e=>{e.stopPropagation();const old=$("#colMenu");if(old){old.remove();return;}
+    const r=cb.getBoundingClientRect();const mnu=document.createElement("div");mnu.className="colmenu";mnu.id="colMenu";mnu.style.top=(r.bottom+window.scrollY+4)+"px";mnu.style.left=r.left+"px";
+    const cur=colsOf(set).map(x=>x[0]);
+    mnu.innerHTML=`<b style="font-size:13px">Columns</b>${COLS[set].map(x=>`<label style="display:flex;gap:8px;font-size:13px"><input type="checkbox" value="${x[0]}" ${cur.includes(x[0])?"checked":""} ${x[0]===COLS[set][0][0]?"disabled":""}>${esc(x[1])}</label>`).join("")}
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="btn teal" data-cs>Save</button><button class="btn ghost" data-cr>Reset</button></div>`;
+    document.body.appendChild(mnu);
+    mnu.querySelector("[data-cs]").onclick=async()=>{const keys=[COLS[set][0][0],...[...mnu.querySelectorAll("input:checked:not(:disabled)")].map(i=>i.value)];mnu.remove();await savePrefs({columns:{...D.prefs.columns,[set]:keys}});re();};
+    mnu.querySelector("[data-cr]").onclick=async()=>{const cols={...D.prefs.columns};delete cols[set];mnu.remove();await savePrefs({columns:cols});re();};
+    setTimeout(()=>document.addEventListener("click",function f(ev){if(!mnu.contains(ev.target)){mnu.remove();document.removeEventListener("click",f);}}),0);};
+  const ex=c.querySelector("[data-export]");if(ex)ex.onclick=()=>exportCsv(set,rowsFor(set));
+  const im=c.querySelector("[data-import]");if(im)im.onclick=()=>showImport(set);
+  const sl=c.querySelector("[data-savelist]");if(sl)sl.onclick=async()=>{
+    const bg=modal(`<h3>Save this list</h3><p class="help">Saves the current filter, search and sort. It appears under <b>My lists</b> in the side menu.</p>
+      <form id="slF" style="display:flex;gap:8px"><input class="inp" name="n" required maxlength="60" placeholder="e.g. My open P1s" style="flex:1"><button class="btn teal" type="submit">Save</button></form>`);
+    bg.querySelector("#slF").onsubmit=async e=>{e.preventDefault();const id="l"+Date.now().toString(36);
+      const list={id,name:e.target.n.value.trim(),set,state:{groups:st.groups,colQ:st.colQ,sort:st.sort,q:st.q}};
+      if(await savePrefs({savedLists:[...D.prefs.savedLists,list],favorites:D.prefs.favorites})){bg.remove();toast("Saved to My lists");renderNav();}};};
+  c.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>bulk(set,b.dataset.bk));
+}
+function openRec(set,apiId){const row=(SETS[set]||[]).find(r=>String(r.apiId)===String(apiId));recSet=set;recId=row?row.id:apiId;go("record");}
+async function bulk(set,act){const st=lstate(set);const ids=[...st.sel];const msg=t=>{const m=$("#bkMsg");if(m)m.textContent=t;};
+  if(act==="clear"){st.sel.clear();render();return;}
+  if(act==="export"){exportCsv(set,(SETS[set]||[]).map(r=>r.raw).filter(r=>st.sel.has(String(r.id))));return;}
+  let body;
+  if(act==="assign"){const team=Number(($("#bkTeam")||{}).value);if(!team){msg("Pick a team.");return;}body={status:"assigned",team,...(D.me.contactId?{agent:D.me.contactId}:{})};}
+  if(act==="resolve"){const s=(($("#bkSol")||{}).value||"").trim();if(!s){msg("Write the solution first.");return;}body={status:"resolved",solution:s};}
+  let ok=0;const fail=[];
+  for(const id of ids){msg(`Working… ${ok+fail.length+1}/${ids.length}`);try{await api("PATCH",`/api/${set}/${id}`,body);ok++;}catch(e){const r=(SETS[set]||[]).find(x=>String(x.apiId)===id);fail.push(`${r?r.id:id}: ${e.message}`);}}
+  st.sel.clear();await loadAll(true);render();toast(`${ok} updated${fail.length?`, ${fail.length} failed`:""}`);
+  if(fail.length)modal(`<h3>Some updates failed</h3><ul>${fail.map(f=>`<li>${esc(f)}</li>`).join("")}</ul><button class="btn teal" data-close>OK</button>`);}
+function csvCell(v){v=String(v??"");return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;}
+function exportCsv(set,rows){
+  const cols=COLS[set];const lines=[cols.map(c=>csvCell(c[1])).join(","),...rows.map(r=>cols.map(c=>csvCell(c[2](r))).join(","))];
+  const blob=new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=`${set}-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+  toast(`Exported ${rows.length} row${rows.length===1?"":"s"}`);}
+function parseCsv(text){const rows=[];let row=[],cell="",q=false;text=text.replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=ch;}
+    else if(ch==='"')q=true;else if(ch===","){row.push(cell);cell="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell="";}else cell+=ch;}
+  if(cell||row.length){row.push(cell);rows.push(row);}return rows.filter(r=>r.some(x=>x.trim()));}
+const IMPORT_FIELDS=[["title","Short description",true],["description","Description",true],["impact","Impact (1-3)",false],["urgency","Urgency (1-4)",false],["origin","Channel (mail, phone, portal, monitoring)",false]];
+function showImport(set){
+  const noun=META[set].noun;
+  const tpl=IMPORT_FIELDS.map(f=>f[0]).join(",")+"\r\n"+(set==="incidents"?"Printer offline on floor 3,Shows error 49 since 9am,2,2,phone":"New monitor for Raj,27 inch for the finance desk,3,3,portal");
+  const bg=modal(`<h3>Import ${noun}s from CSV</h3>
+    <p class="help">First row = column names. Columns: ${IMPORT_FIELDS.map(f=>`<b>${f[0]}</b>${f[2]?" (required)":""}`).join(", ")}. Each row becomes a new ${noun} with you as the caller. Nothing is created until you press Import.</p>
+    <p><a class="link" data-tpl>Download a template</a></p>
+    <input type="file" accept=".csv,text/csv" id="impFile" class="inp" style="width:100%"><div id="impPrev" style="margin-top:10px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn teal" id="impGo" disabled>Import</button><button class="btn ghost" data-close>Cancel</button></div>`);
+  bg.querySelector("[data-tpl]").onclick=()=>{const blob=new Blob([tpl],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${set}-import-template.csv`;document.body.appendChild(a);a.click();a.remove();};
+  let good=[];
+  bg.querySelector("#impFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6){bg.querySelector("#impPrev").textContent="File is too big (max 2 MB).";return;}
+    const rows=parseCsv(await f.text());const head=(rows.shift()||[]).map(h=>h.trim().toLowerCase());
+    const idx=Object.fromEntries(IMPORT_FIELDS.map(([k])=>[k,head.indexOf(k.toLowerCase())]));
+    const errs=[];good=[];
+    if(idx.title<0||idx.description<0)errs.push("The first row must include title and description.");
+    else rows.slice(0,500).forEach((r,i)=>{const v={title:(r[idx.title]||"").trim(),description:(r[idx.description]||"").trim()};
+      for(const k of ["impact","urgency"])if(idx[k]>=0&&r[idx[k]]&&r[idx[k]].trim())v[k]=Number(r[idx[k]]);
+      if(idx.origin>=0&&r[idx.origin]&&r[idx.origin].trim())v.origin=r[idx.origin].trim().toLowerCase();
+      const bad=[];if(!v.title)bad.push("no title");if(!v.description)bad.push("no description");
+      if(v.impact!==undefined&&![1,2,3].includes(v.impact))bad.push("impact must be 1-3");if(v.urgency!==undefined&&![1,2,3,4].includes(v.urgency))bad.push("urgency must be 1-4");
+      if(v.origin&&!["mail","phone","portal","monitoring"].includes(v.origin))bad.push("unknown channel");
+      if(set==="requests")v.requestType="service_request";
+      bad.length?errs.push(`Row ${i+2}: ${bad.join(", ")}`):good.push(v);});
+    bg.querySelector("#impPrev").innerHTML=`<b>${good.length}</b> ready to import${errs.length?`, <b style="color:var(--crit)">${errs.length}</b> skipped:<ul class="help">${errs.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}${errs.length>10?"<li>…</li>":""}</ul>`:"."}
+      ${good.length?`<div class="tbl-wrap"><table><thead><tr><th>Title</th><th>Impact</th><th>Urgency</th></tr></thead><tbody>${good.slice(0,5).map(v=>`<tr><td>${esc(v.title)}</td><td>${v.impact??"—"}</td><td>${v.urgency??"—"}</td></tr>`).join("")}</tbody></table></div>`:""}`;
+    bg.querySelector("#impGo").disabled=!good.length;};
+  bg.querySelector("#impGo").onclick=async()=>{const b=bg.querySelector("#impGo");b.disabled=true;let ok=0;const fail=[];
+    for(const v of good){b.textContent=`Importing ${ok+fail.length+1}/${good.length}…`;try{await api("POST",`/api/${set}`,v);ok++;}catch(e){fail.push(`${v.title}: ${e.message}`);}}
+    bg.querySelector("#impPrev").innerHTML=`<b>${ok}</b> created${fail.length?`, ${fail.length} failed:<ul class="help">${fail.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"."}`;
+    b.textContent="Done";await loadAll(true);render();};
+}
+async function peek(set,apiId){
+  const old=$("#drawer");if(old)old.remove();
+  const d=document.createElement("div");d.className="drawer";d.id="drawer";d.innerHTML=`<div class="help">Loading…</div>`;document.body.appendChild(d);
+  const path={incidents:"/api/incidents/",requests:"/api/requests/",changes:"/api/changes/",cmdb:"/api/cis/"}[set];
+  try{const r=await api("GET",path+apiId);
+    const fields=COLS[set].map(c=>[esc(c[1]),esc(showVal(c[0],String(c[2](r)??""))||"—")]);
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><b style="font-size:16px">${esc(r.ref||r.name)}</b><button class="btn teal" data-openfull style="margin-left:auto">Open form</button><button class="btn ghost" data-x>✕</button></div>
+      <div class="fieldset">${form2(fields)}</div>${r.description?`<div class="fieldset" style="margin-top:12px"><div class="fs-h">Description</div><div style="padding:12px 18px;white-space:pre-line">${esc(r.description)}</div></div>`:""}`;
+    d.querySelector("[data-openfull]").onclick=()=>{d.remove();openRec(set,apiId);};}
+  catch(e){d.innerHTML=`<div class="help">Couldn't load: ${esc(e.message)}</div><button class="btn ghost" data-x>Close</button>`;}
+  d.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>d.remove());}
+
+/* ================= SIDE MENU: filter, favourites, saved lists ================= */
+let navQ="";
+function renderNav(){
+  const fav=new Set(D.prefs.favorites||[]);const q=navQ.toLowerCase();
+  const itemHtml=(id,label,extra="")=>{const on=id===view||(view==="record"&&recSet===id)||(view==="list"&&curList===id);
+    return `<a class="item ${on?"on":""}" data-v="${esc(id)}"><span class="dotb"></span><span class="lbl">${esc(label)}</span>${extra}${D.me?`<span class="star ${fav.has(id)?"on":""}" data-star="${esc(id)}" title="${fav.has(id)?"Remove from":"Add to"} favourites">${fav.has(id)?"★":"☆"}</span>`:""}</a>`;};
+  const badgeOf=n=>n.badge?`<span class="badge ${n.red?"red":""}">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:n.tag?`<span class="tag">${n.tag}</span>`:"";
+  let h=`<div class="navf"><input id="navQ" value="${esc(navQ)}" placeholder="Filter menu" aria-label="Filter the menu"><button id="navRefresh" title="Refresh data">↻</button></div>`;
+  const lists=(D.prefs.savedLists||[]);
+  const favItems=[...fav].map(id=>{const n=NAV.find(x=>x.id===id);if(n)return[id,n.label];const l=lists.find(x=>"list:"+x.id===id);return l?[id,l.name]:null;}).filter(Boolean).filter(([,l])=>!q||l.toLowerCase().includes(q));
+  if(favItems.length)h+=`<div class="grp">★ Favourites</div>`+favItems.map(([id,l])=>itemHtml(id,l)).join("");
+  const myLists=lists.filter(l=>!q||l.name.toLowerCase().includes(q));
+  if(myLists.length)h+=`<div class="grp">My lists</div>`+myLists.map(l=>itemHtml("list:"+l.id,l.name,`<span class="star on" data-dellist="${esc(l.id)}" title="Delete this list" style="opacity:.7">🗑</span>`)).join("");
+  let grp=null;
+  for(const n of NAV){if(n.g){grp=n.g;continue;}
+    if(q&&!n.label.toLowerCase().includes(q)&&!(grp||"").toLowerCase().includes(q))continue;
+    if(grp!==null){h+=`<div class="grp">${grp}</div>`;grp=null;}
+    h+=itemHtml(n.id,n.label,badgeOf(n));}
+  if(q&&!h.includes('class="item'))h+=`<div class="grp">No match</div>`;
+  $("#nav").innerHTML=h;
+  $("#nav").querySelectorAll("a.item[data-v]").forEach(a=>a.onclick=e=>{if(e.target.dataset.star||e.target.dataset.dellist)return;go(a.dataset.v);closeSide();});
+  $("#nav").querySelectorAll("[data-star]").forEach(s=>s.onclick=async e=>{e.stopPropagation();const id=s.dataset.star;const f=new Set(D.prefs.favorites);f.has(id)?f.delete(id):f.add(id);await savePrefs({favorites:[...f]});renderNav();});
+  $("#nav").querySelectorAll("[data-dellist]").forEach(s=>s.onclick=async e=>{e.stopPropagation();const id=s.dataset.dellist;
+    await savePrefs({savedLists:D.prefs.savedLists.filter(l=>l.id!==id),favorites:D.prefs.favorites.filter(f=>f!=="list:"+id)});toast("List deleted");renderNav();});
+  const nq=$("#navQ");nq.oninput=()=>{navQ=nq.value;const p=nq.selectionStart;renderNav();const n=$("#navQ");n.focus();n.setSelectionRange(p,p);};
+  $("#navRefresh").onclick=()=>refresh();
+}
+let curList=null;
+function openSavedList(id){const l=(D.prefs.savedLists||[]).find(x=>x.id===id);if(!l){toast("That list was deleted");go("dashboard");return null;}
+  const st=lstate(l.set);Object.assign(st,{groups:JSON.parse(JSON.stringify(l.state.groups||[])),colQ:{...(l.state.colQ||{})},sort:l.state.sort||st.sort,q:l.state.q||"",page:0,draft:null});curList="list:"+id;return l.set;}
+
+/* ================= ROUTING (each page has its own link) + SHORTCUTS ================= */
+function hashFor(){if(view==="record")return `#record/${recSet}/${encodeURIComponent(recId)}`;return "#"+view;}
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;
+  const m=/^record\/(\w+)\/(.+)$/.exec(h);if(m){recSet=m[1];recId=m[2];view="record";return;}
+  if(/^list:/.test(h)){view=h;return;}
+  if(NAV.some(n=>n.id===h)||["profile","prefs"].includes(h))view=h;}
+window.addEventListener("hashchange",()=>{const before=hashFor();fromHash();if(hashFor()!==before)render();});
+let gPending=false;
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeMeMenu();const d=$("#drawer");if(d)d.remove();document.querySelectorAll(".modal-bg").forEach(x=>x.remove());const cm=$("#colMenu");if(cm)cm.remove();return;}
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(gPending){gPending=false;const map={d:"dashboard",i:"incidents",r:"requests",c:"changes",t:"tasks",p:"portal",s:"catalog"};if(map[e.key]){e.preventDefault();go(map[e.key]);}return;}
+  if(e.key==="g"){gPending=true;setTimeout(()=>gPending=false,1200);return;}
+  if(e.key==="/"){e.preventDefault();$("#globalSearch").focus();}
+  else if(e.key==="n"){e.preventDefault();$("#newTicket").click();}
+  else if(e.key==="?"){e.preventDefault();showShortcuts();}
+});
+
 /* ---------------- render / route ---------------- */
-const LIVE_VIEWS=new Set(["dashboard","incidents","requests","changes","cmdb","record","portal","catalog","tasks","problems"]);
+const LIVE_VIEWS=new Set(["dashboard","incidents","requests","changes","cmdb","record","portal","catalog","tasks","problems","profile","prefs"]);
 function render(){
   const c=$("#canvas");
-  if(LIVE_VIEWS.has(view)&&needData()){renderNav();return;}
+  if(location.hash!==hashFor())history.replaceState(null,"",hashFor());
+  if((LIVE_VIEWS.has(view)||view.startsWith("list:"))&&needData()){renderNav();renderTopUser();return;}
+  if(view.startsWith("list:")){const set=openSavedList(view.slice(5));if(!set)return;c.innerHTML=vListView(set);c.scrollTop=0;wireListView(set,c);wireCommon(c);renderNav();renderTopUser();return;}
+  curList=null;
   if(view==="dashboard")c.innerHTML=vDashboard();
   else if(["incidents","requests","problems","changes","assets","cmdb"].includes(view))c.innerHTML=vList(view);
   else if(view==="tasks")c.innerHTML=vTasks();
@@ -844,18 +1187,15 @@ function render(){
   else if(view==="catalog")c.innerHTML=vCatalog();
   else if(view==="studio")c.innerHTML=vStudio();
   else if(view==="dashboards")c.innerHTML=vDashboards();
+  else if(view==="profile")c.innerHTML=vProfile();
+  else if(view==="prefs")c.innerHTML=vPrefs();
   else if(view==="bhaddru")c.innerHTML=vBhaddru();
   else if(view==="board")c.innerHTML=vBoard();
   else c.innerHTML=vModule(view);
   c.scrollTop=0;
-  c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
-  c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
-  c.querySelectorAll("[data-refresh]").forEach(el=>el.onclick=()=>refresh());
-  c.querySelectorAll("[data-ticket]").forEach(el=>el.onclick=e=>{e.stopPropagation();const [t,id]=el.dataset.ticket.split(":");openTicket(t,id);});
-  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{if(b.dataset.new==="incidents")openIssueForm();else{portal={cat:null,item:null,q:"",done:null};go("portal");}});
-  c.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{listMode=b.dataset.mode;render();});
-  const lq=$("#listQ");if(lq){lq.oninput=()=>{listQ=lq.value;const pos=lq.selectionStart;render();const n=$("#listQ");if(n){n.focus();n.setSelectionRange(pos,pos);}};}
-  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
+  wireCommon(c);
+  if(["incidents","requests","changes","cmdb"].includes(view))wireListView(view,c);
+  if(view==="prefs")wirePrefs();
   if(view==="portal")wirePortal(c);
   if(view==="catalog")wireCatalog(c);
   if(view==="tasks")wireTasks(c);
@@ -863,9 +1203,17 @@ function render(){
   if(view==="studio")wireStudio();
   if(view==="dashboards")loadDashboards("team",$("#dashHolder"));
   if(view==="dashboard")loadDashboards("home",$("#homeDash"));
-  renderNav();
+  renderNav();renderTopUser();
 }
-function go(v){if(v!=="portal"&&view==="portal")portal={cat:null,item:null,q:"",done:null};if(v==="catalog"&&isAdminMe()&&!D.catalogAll){loadCatalogAll().then(()=>{if(view==="catalog")render();});}view=v;render();}
+function wireCommon(c){
+  c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
+  c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
+  c.querySelectorAll("[data-refresh]").forEach(el=>el.onclick=()=>refresh());
+  c.querySelectorAll("[data-ticket]").forEach(el=>el.onclick=e=>{e.stopPropagation();const [t,id]=el.dataset.ticket.split(":");openTicket(t,id);});
+  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{if(b.dataset.new==="incidents")openIssueForm();else{portal={cat:null,item:null,q:"",done:null};go("portal");}});
+  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
+}
+function go(v){const d=$("#drawer");if(d)d.remove();if(v!=="portal"&&view==="portal")portal={cat:null,item:null,q:"",done:null};if(v==="catalog"&&isAdminMe()&&!D.catalogAll){loadCatalogAll().then(()=>{if(view==="catalog")render();});}view=v;render();}
 
 const BUILD_FLOWS={
   dashboard:{noun:"dashboard",qs:[
@@ -965,6 +1313,7 @@ async function approveBuild(){
     if(ab)ab.hidden=true;
   }catch(e){
     if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(approveBuild));}
+    else if(e.status===403&&D.me&&D.me.canElevate&&!D.me.elevatedUntil){botMsg(`Building needs your admin role, which is off by default. <a class="link" data-elevnow>Elevate role for 30 minutes →</a> then press Approve &amp; build again.`);$("#chatBody").querySelectorAll("[data-elevnow]").forEach(a=>a.onclick=async()=>{try{D.me=await api("POST","/api/auth/elevate",{});renderTopUser();scheduleElevationEnd();botMsg("Admin role is on for 30 minutes. Press <b>Approve &amp; build</b> again.");}catch(err){botMsg(esc(err.message));}});}
     else botMsg("Not built: "+esc(e.message));
   }finally{btn.disabled=false;btn.textContent="Approve & build";}
 }
@@ -996,6 +1345,7 @@ async function buildCatalogItem(){
     toast("Catalog item saved");const ab=$("#approveBar");if(ab)ab.hidden=true;
   }catch(e){
     if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(buildCatalogItem));}
+    else if(e.status===403&&D.me&&D.me.canElevate&&!D.me.elevatedUntil){botMsg(`Building needs your admin role, which is off by default. <a class="link" data-elevnow>Elevate role for 30 minutes →</a> then press Approve &amp; build again.`);$("#chatBody").querySelectorAll("[data-elevnow]").forEach(a=>a.onclick=async()=>{try{D.me=await api("POST","/api/auth/elevate",{});renderTopUser();scheduleElevationEnd();botMsg("Admin role is on for 30 minutes. Press <b>Approve &amp; build</b> again.");}catch(err){botMsg(esc(err.message));}});}
     else botMsg("Not built: "+esc(e.message));
   }finally{btn.disabled=false;btn.textContent="Approve & build";}
 }
@@ -1083,13 +1433,14 @@ function closeSide(){$("#side").classList.remove("open");$("#scrim").classList.r
 $("#menuBtn").onclick=()=>{$("#side").classList.toggle("open");$("#scrim").classList.toggle("on");};
 $("#scrim").onclick=closeSide;
 $("#newTicket").onclick=()=>{portal={cat:null,item:null,q:"",done:null};go("portal");};
-$("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",cur==="dark"?"light":"dark");};
+$("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const next=cur==="dark"?"light":"dark";r.setAttribute("data-theme",next);if(D.me)savePrefs({theme:next});};
+$("#meBtn").onclick=e=>{e.stopPropagation();$("#meMenu")?closeMeMenu():openMeMenu();};
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").value.toLowerCase();
   const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["catalog","catalog"],["order","portal"],["task","tasks"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
   for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
   go("studio");$("#globalSearch").value="";}};
 
-renderNav();render();
+fromHash();renderNav();render();
 </script>
 </body>
 </html>

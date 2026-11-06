@@ -4,6 +4,30 @@ import { appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export const COOKIE_NAME = 'itsm_session';
+export const ADMIN = 'Administrator';
+export const ELEVATE_MINUTES = 30;
+/** Stand-in role while an admin is not elevated: counts as an agent, not as an admin. */
+export const ADMIN_IDLE = 'Administrator (not elevated)';
+const idleRoles = (base) => [...base.filter((r) => r !== ADMIN), ADMIN_IDLE];
+
+/**
+ * Admins sign in WITHOUT their admin role ("elevate role" turns it on for 30 minutes).
+ * baseRoles keeps the full set; roles is what every permission check sees.
+ */
+export function withElevationGate(user, gate) {
+  const base = user.roles ?? [];
+  if (!gate || !base.includes(ADMIN)) return { ...user, baseRoles: base, canElevate: base.includes(ADMIN) };
+  return { ...user, baseRoles: base, roles: idleRoles(base), canElevate: true, elevatedUntil: null };
+}
+export function elevate(user) {
+  user.roles = [...user.baseRoles];
+  user.elevatedUntil = Date.now() + ELEVATE_MINUTES * 60_000;
+}
+export function dropElevation(user) {
+  const base = user.baseRoles ?? user.roles ?? [];
+  user.roles = base.includes(ADMIN) ? idleRoles(base) : base;
+  user.elevatedUntil = null;
+}
 
 /** Server-side sessions; the cookie carries `id.signature` only. */
 export class SessionStore {
@@ -40,8 +64,23 @@ export class SessionStore {
       this.sessions.delete(id);
       return null;
     }
+    // An elevated admin role lapses on its own: drop back to the base roles.
+    if (s.user.elevatedUntil && s.user.elevatedUntil < Date.now()) dropElevation(s.user);
     return { id, user: s.user };
   }
+
+  /** Replace the user on a live session (impersonation). Keeps the original for the way back. */
+  swapUser(id, user, original) {
+    const s = this.sessions.get(id);
+    if (!s) return false;
+    s.user = user;
+    if (original !== undefined) s.original = original;
+    return true;
+  }
+
+  original(id) { return this.sessions.get(id)?.original ?? null; }
+
+  clearOriginal(id) { const s = this.sessions.get(id); if (s) delete s.original; }
 
   destroy(token) {
     const s = this.verify(token);
