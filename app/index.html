@@ -209,6 +209,23 @@
   .banner{display:flex;align-items:center;gap:10px;background:var(--p3-bg);color:var(--p3);border-radius:10px;padding:10px 14px;
     font-weight:600;font-size:13px;margin-bottom:16px}
 
+  .board{display:flex;gap:13px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+  .col{flex:0 0 248px;background:var(--surface-2);border-radius:var(--r);padding:10px}
+  .col-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;padding:4px 6px 10px}
+  .col-h .n{margin-left:auto;font-size:11px;color:var(--muted);background:var(--surface);border-radius:20px;padding:1px 8px;font-weight:700}
+  .col-h .dotc{width:9px;height:9px;border-radius:50%}
+  .scard{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:9px;box-shadow:var(--shadow);cursor:grab}
+  .scard:hover{border-color:var(--teal)}
+  .s-type{font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+  .s-title{font-weight:600;margin:7px 0 9px;font-size:13.5px}
+  .s-foot{display:flex;align-items:center;gap:8px}
+  .s-key{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);font-weight:600}
+  .pts{margin-left:auto;font-size:11px;font-weight:800;background:var(--surface-2);border-radius:20px;padding:2px 8px;color:var(--fg-dim)}
+  .mod-hero{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .mod-hero .mi{width:54px;height:54px;border-radius:14px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+  .feat .ft{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .feat .ft b{display:block;margin-bottom:5px}.feat .ft span{color:var(--muted);font-size:13px}
   .menu-btn{display:none}
   .scrim{display:none;position:fixed;inset:0;background:rgba(8,15,25,.45);z-index:40}
   @media (max-width:1050px){ .rec-grid,.rep-grid,.studio-wrap{grid-template-columns:1fr} }
@@ -249,22 +266,38 @@
 <script>
 /* ---------------- data ---------------- */
 const NAV=[
-  {g:"Service Desk"},
+  {g:"Operate"},
   {id:"dashboard",label:"Dashboard",live:true},
   {id:"incidents",label:"Incidents",badge:"42",red:true},
-  {id:"requests",label:"Service Requests",badge:"16"},
-  {id:"problems",label:"Problems"},
-  {id:"changes",label:"Changes"},
-  {g:"Configuration"},
+  {id:"requests",label:"User Requests",badge:"16"},
+  {id:"problems",label:"Problems",badge:"6"},
+  {id:"changes",label:"Changes",badge:"9"},
+  {id:"tasks",label:"Tasks",badge:"33"},
+  {g:"Agile"},
+  {id:"board",label:"Board (Kanban)"},
+  {id:"epics",label:"Epics & Stories"},
+  {g:"Build & Connect"},
+  {id:"catalog",label:"Service Catalog"},
   {id:"cmdb",label:"CMDB"},
-  {id:"assets",label:"Asset Management"},
+  {id:"failure",label:"Failure Detection",badge:"3"},
+  {id:"flow",label:"Flow Designer"},
+  {id:"integrations",label:"Integrations"},
+  {id:"rest",label:"REST Explorer"},
+  {id:"studio",label:"Builder Studio"},
   {g:"Insight"},
   {id:"reports",label:"Reports"},
+  {id:"dashboards",label:"Dashboards"},
+  {id:"notifications",label:"Notifications & Email"},
   {g:"Experience"},
   {id:"portal",label:"Self-Service Portal"},
+  {g:"Admin"},
+  {id:"users",label:"Users & Groups"},
+  {id:"roles",label:"Roles & Access"},
   {g:"Automation"},
-  {id:"studio",label:"Builder Studio"},
   {id:"bhaddru",label:"Bhaddru Agent",liveBadge:true},
+  {g:"Coming soon"},
+  {id:"assets",label:"Asset Management",tag:"Phase 2"},
+  {id:"spm",label:"Portfolio (SPM)",tag:"Phase 3"},
 ];
 
 const INC=[
@@ -300,12 +333,18 @@ const CMDB=[
   {id:"CI-CRM-01",sub:"CRM Platform",pri:1,who:"App Support",wc:"#3e7bfa",sla:"Degraded",risk:true,st:"Degraded",sc:"pending",caller:"—",org:"IT",svc:"Application",team:"App Support",cat:"Application"},
   {id:"CI-NET-CORE",sub:"Core Network",pri:2,who:"Network",wc:"#12a97e",sla:"Operational",risk:false,st:"Active",sc:"inprog",caller:"—",org:"IT",svc:"Infrastructure",team:"Network",cat:"Infrastructure"},
 ];
-const SETS={incidents:INC,requests:REQ,problems:PROB,changes:CHG,assets:ASSETS,cmdb:CMDB};
+const TASKS=[
+  {id:"TSK0003310",sub:"Rebuild mail queue — Finance",pri:2,who:"S. Malik",wc:"#0ea574",sla:"02:00 left",risk:false,st:"In Progress",sc:"inprog",caller:"—",org:"IT",svc:"Email",team:"Messaging",cat:"Incident task · INC0010421"},
+  {id:"TSK0003307",sub:"Image & ship laptop",pri:3,who:"R. Mehta",wc:"#f08c3a",sla:"1d",risk:false,st:"New",sc:"new",caller:"—",org:"IT",svc:"Hardware",team:"Deskside",cat:"Request task · REQ0008812"},
+  {id:"TSK0003301",sub:"Pre-deploy backup — payroll DB",pri:2,who:"T. Choudary",wc:"#3e7bfa",sla:"Scheduled",risk:false,st:"Pending",sc:"pending",caller:"—",org:"IT",svc:"Payroll App",team:"App Support",cat:"Change task · CHG0002231"},
+];
+const SETS={incidents:INC,requests:REQ,problems:PROB,changes:CHG,tasks:TASKS,assets:ASSETS,cmdb:CMDB};
 const META={
   incidents:{title:"Incidents",noun:"incident",cols:["ID","Subject","Priority","Assignee","SLA","Status"]},
   requests:{title:"Service Requests",noun:"request",cols:["ID","Subject","Priority","Requested by","SLA","Status"]},
   problems:{title:"Problems",noun:"problem",cols:["ID","Subject","Priority","Owner","State","Status"]},
   changes:{title:"Changes",noun:"change",cols:["ID","Subject","Priority","Owner","CAB","Status"]},
+  tasks:{title:"Tasks",noun:"task",cols:["ID","Subject","Priority","Owner","SLA","Status"]},
   assets:{title:"Asset Management",noun:"asset",cols:["Asset ID","Name","Class","Owner","State","Status"]},
   cmdb:{title:"CMDB",noun:"CI",cols:["CI ID","Name","Class","Owned by","Health","Status"]},
 };
@@ -324,7 +363,7 @@ function renderNav(){
     if(n.g){h+=`<div class="grp">${n.g}</div>`;continue;}
     const on=n.id===view||(view==="record"&&recSet===n.id);
     h+=`<a class="item ${on?'on':''}" data-v="${n.id}"><span class="dotb"></span><span class="lbl">${n.label}</span>`+
-      (n.badge?`<span class="badge ${n.red?'red':''}">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:'')+`</a>`;
+      (n.badge?`<span class="badge ${n.red?'red':''}">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:n.tag?`<span class="tag">${n.tag}</span>`:'')+`</a>`;
   }
   $("#nav").innerHTML=h;
   $("#nav").querySelectorAll("[data-v]").forEach(a=>a.onclick=()=>{go(a.dataset.v);closeSide();});
@@ -485,25 +524,16 @@ function vPortal(){
     ${listTable([INC[0],REQ[1],REQ[3]],{cols:["ID","Subject","Priority","Owner","SLA","Status"]},"requests")}</div>`;
 }
 
-const STUDIO_SUGG=["Build a dashboard of P1 incidents by team","Create a catalog item: Report Outage","Make a report of SLA breaches this month","Add a notification when a P1 is resolved","Build a change-failure rule (window 48h, score 70)","Create a role: Service Desk — read changes, no approve"];
 function vStudio(){
   return `
-  <div class="page-h"><div><h1>Builder Studio</h1><p class="sub">Build anything a ServiceNow developer builds — by typing in plain English. Approve before it ships.</p></div>
+  <div class="page-h"><div><h1>Builder Studio</h1><p class="sub">Build anything a ServiceNow developer builds — just by asking. A few questions, then approve. No code.</p></div>
     <div class="r"><span class="tag" style="align-self:center">Bhaddru · LIVE</span></div></div>
   <div class="studio-wrap">
-    <div class="chatbox"><div class="chat-body" id="chatBody">
-      <div class="msg b"><div class="mi">✦</div><div class="bub">Hi Shaheen — tell me what to build: a dashboard, a catalog item, a report, a flow, a notification, a role. I'll ask a few questions, show the spec and the cost, and wait for your approval.</div></div>
-      <div class="msg b"><div class="mi">✦</div><div class="bub">Try one of these:<div class="chip-row">${STUDIO_SUGG.slice(0,3).map(s=>`<button class="chip" data-sg="${esc(s)}">${esc(s)}</button>`).join("")}</div></div></div>
-    </div>
-    <div class="chat-in"><input id="studioIn" placeholder="Describe what to build…"><button class="btn teal" id="studioSend">Send</button></div></div>
-    <div class="spec"><h4>Build spec <span class="tag">draft</span></h4>
-      <div class="sr"><b>Type</b><span>Dashboard</span></div>
-      <div class="sr"><b>Source</b><span>iTop · Incident</span></div>
-      <div class="sr"><b>Group by</b><span>Assignment team</span></div>
-      <div class="sr"><b>Filter</b><span>Priority = P1, last 30 days</span></div>
-      <div class="sr"><b>Tiles</b><span>Count, trend, table</span></div>
-      <div class="sr"><b>Est. cost</b><span>$0.012</span></div>
-      <div class="approve-bar"><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost">Edit</button></div>
+    <div class="chatbox"><div class="chat-body" id="chatBody"></div>
+      <div class="chat-in"><input id="studioIn" placeholder="Describe what to build… e.g. 'a dashboard of P1 incidents'"><button class="btn teal" id="studioSend">Send</button></div></div>
+    <div class="spec"><h4>Build spec <span class="tag" id="specTag">waiting</span></h4>
+      <div id="specBody"><div class="sr" style="border:none;color:var(--muted)">Pick what to build and answer a few questions — the spec fills in here.</div></div>
+      <div class="approve-bar" id="approveBar" hidden><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost">Edit</button></div>
       <div class="help" style="margin-top:12px">Nothing changes in your instance until you approve. Every build is versioned and reversible. <a href="#">Learn more →</a></div>
     </div>
   </div>`;
@@ -529,16 +559,56 @@ function approveItem(ic,t,sub){return `<div style="display:flex;align-items:cent
   <div style="min-width:0"><div style="font-weight:700">${esc(t)}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${esc(sub)}</div></div>
   <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost">Dismiss</button></div></div>`;}
 
+const BTYPE={Epic:"#e5484d",Story:"#3e7bfa",Enhancement:"#8b5cf6",Bug:"#f43f5e"};
+const BOARD=[
+  {n:"Backlog",c:"#94a3b8",items:[["ITSM-145","Bug","Wide table overflows side panel",2,"RM","#f08c3a"],["ITSM-150","Enhancement","OAuth connect by words",5,"SA","#12a97e"]]},
+  {n:"To Do",c:"#3e7bfa",items:[["ITSM-131","Enhancement","Cost meter per action",3,"RM","#f08c3a"],["ITSM-140","Story","Change-failure score 0–100",13,"TC","#3e7bfa"]]},
+  {n:"In Progress",c:"#e8820c",items:[["ITSM-101","Epic","Natural-language dashboard builder",21,"SA","#12a97e"],["ITSM-118","Story","Create incident by one sentence",5,"TC","#3e7bfa"]]},
+  {n:"In Review",c:"#8b5cf6",items:[["ITSM-124","Story","Approve/reject on every AI change",8,"SA","#12a97e"],["ITSM-092","Epic","REST API Explorer (Postman-style)",21,"TC","#3e7bfa"]]},
+  {n:"Done",c:"#12a97e",items:[["ITSM-099","Story","Record producer: Report Outage",5,"SA","#12a97e"]]},
+];
+function vBoard(){
+  return `<div class="page-h"><div><h1>Sprint Board</h1><p class="sub">Jira-style Kanban · Epics → Stories → Enhancements → Bugs · Sprint 24</p></div>
+    <div class="r"><button class="btn ghost">Sprint 24 ▾</button><button class="btn teal">＋ New story</button></div></div>
+  <div class="board">${BOARD.map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
+    ${col.items.map(([k,ty,t,pts,who,wc])=>`<div class="scard"><span class="s-type" style="color:${BTYPE[ty]}">${ty}</span><div class="s-title">${esc(t)}</div><div class="s-foot"><span class="s-key">${k}</span><span class="pts">${pts} pts</span>${avatar(who,wc)}</div></div>`).join("")}</div>`).join("")}</div>`;
+}
+const MODULES={
+  epics:["❏","Epics & Stories","Agile hierarchy: Epics break into Stories, Enhancements and Bugs, tracked on the board.",["Epic → Story → Enhancement → Bug","Story points & sprint velocity","Backlog grooming by words"]],
+  catalog:["▚","Service Catalog","Catalog items and record producers, built with the Catalog Builder — no code.",["Record Producer Builder","Dynamic catalog client scripts","Approval + fulfillment steps"]],
+  failure:["⚡","Failure Detection","Correlate a new incident with recent completed changes on the same CI.",["Correlation score 0–100","Window & threshold set by words","Auto-notify the change owner"]],
+  flow:["⟐","Flow Designer","Orchestration by description — approvals, notifications, record actions. No script includes.",["Describe the flow in English","Visual preview before build","Approve each step before it runs"]],
+  integrations:["⇌","Integrations","Connect anything the easy way — describe it in English, confirm, done.",["OAuth set up by words","Connect any URL / endpoint","Email, SSO/LDAP, Slack, monitoring"]],
+  rest:["{ }","REST Explorer","Postman-style — method, URL, headers, auth, body, with a live response pane.",["Run calls & read responses","Saved requests & environments","Generate from an English description"]],
+  dashboards:["◳","Dashboards","Type what you want to see; answer a few questions; get a full dashboard.",["Built by one sentence","Drag tiles to rearrange","Share or set as home"]],
+  notifications:["✉","Notifications & Email","Notification rules and email templates, written and edited in plain language.",["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
+  users:["◐","Users & Groups","People, teams and assignment groups mapped to iTop persons and teams.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
+  roles:["⚿","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
+  spm:["◉","Portfolio (SPM)","Phase 3 — strategic portfolio management: demands, projects, roadmaps and capacity.",["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
+};
+function sampleCmd(id){return ({epics:"break the billing epic into stories",catalog:"build a record producer Report Outage",failure:"set the failure-detection window to 48 hours",flow:"when a P1 is created, notify the on-call team",integrations:"connect to Jira and sync our bugs",rest:"test a GET on our incident API",dashboards:"a dashboard of SLA breaches by service",notifications:"email the caller when their incident is resolved",users:"add Talha to the Messaging team",roles:"give the service desk read access to changes",spm:"(available in Phase 3)"}[id]||"a dashboard of P1 incidents");}
+function vModule(id){
+  const m=MODULES[id];if(!m)return `<div class="page-h"><div><h1>${esc(id)}</h1></div></div>`;
+  const [ic,title,desc,feats]=m;const phase=id==='spm'?'Phase 3':null;
+  return `<div class="page-h"><div><h1>${title} ${phase?`<span class="tag">${phase}</span>`:''}</h1></div>
+    <div class="r">${phase?`<button class="btn ghost">Notify me</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
+  <div class="mod-hero"><div class="mi">${ic}</div><div><div style="font-weight:800;font-size:16px">${title}</div><p class="sub" style="margin-top:4px">${esc(desc)}</p></div></div>
+  <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
+  <div class="banner" style="margin-top:16px" data-v="studio">✦ Try in Builder Studio: "${esc(sampleCmd(id))}" →</div>`;
+}
+
 /* ---------------- render / route ---------------- */
 function render(){
   const c=$("#canvas");
   if(view==="dashboard")c.innerHTML=vDashboard();
-  else if(["incidents","requests","problems","changes","assets","cmdb"].includes(view))c.innerHTML=vList(view);
+  else if(["incidents","requests","problems","changes","tasks","assets","cmdb"].includes(view))c.innerHTML=vList(view);
   else if(view==="record")c.innerHTML=vRecord();
   else if(view==="reports")c.innerHTML=vReports();
   else if(view==="portal")c.innerHTML=vPortal();
   else if(view==="studio")c.innerHTML=vStudio();
   else if(view==="bhaddru")c.innerHTML=vBhaddru();
+  else if(view==="board")c.innerHTML=vBoard();
+  else c.innerHTML=vModule(view);
   c.scrollTop=0;
   c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
   c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
@@ -550,16 +620,75 @@ function render(){
 }
 function go(v){view=v;render();}
 
+const BUILD_FLOWS={
+  dashboard:{noun:"dashboard",qs:[
+    {k:"Shows",q:"What should it show?",o:["Open incidents & SLA risk","Team workload","Asset inventory","Change calendar"]},
+    {k:"Grouped by",q:"Group the data by…",o:["Assignment team","Priority","Service","Status"]},
+    {k:"Period",q:"Over what period?",o:["Today","Last 7 days","Last 30 days","This quarter"]},
+    {k:"Placement",q:"Where should it live?",o:["My home view","Share with team","Just preview"]},
+  ]},
+  "catalog item":{noun:"catalog item",qs:[
+    {k:"Request",q:"What does the user request?",o:["Report an outage","New hardware","Software install","Access request"]},
+    {k:"Creates",q:"Which record does it create?",o:["Incident","User Request","Change"]},
+    {k:"Approval",q:"Approval needed?",o:["No approval","Manager approval","Team-lead approval"]},
+    {k:"Visibility",q:"Who can see it?",o:["Everyone","Specific org","Internal only"]},
+  ]},
+  report:{noun:"report",qs:[
+    {k:"On",q:"Report on what?",o:["SLA breaches","Incidents by team","Change success rate","Asset lifecycle"]},
+    {k:"Grouped by",q:"Group by…",o:["Team","Service","Priority","Month"]},
+    {k:"Period",q:"Period?",o:["Last 7 days","Last 30 days","This quarter","This year"]},
+    {k:"Deliver",q:"Deliver how?",o:["On screen","Email weekly","Export CSV"]},
+  ]},
+  notification:{noun:"notification",qs:[
+    {k:"Trigger",q:"Trigger on which event?",o:["P1 created","Incident resolved","SLA breach","Change approved"]},
+    {k:"Notify",q:"Notify whom?",o:["The caller","Assignment team","On-call","A manager"]},
+    {k:"Channel",q:"Channel?",o:["Email","Slack","SMS","In-app"]},
+  ]},
+  flow:{noun:"flow",qs:[
+    {k:"Trigger",q:"Start the flow when…",o:["A P1 is created","A request is approved","A CI goes down"]},
+    {k:"First action",q:"First action?",o:["Notify on-call","Open a bridge","Create a task","Assign a team"]},
+    {k:"Then",q:"Then?",o:["Wait for ack","Escalate in 15m","Post an update"]},
+  ]},
+  role:{noun:"role",qs:[
+    {k:"For",q:"Role for whom?",o:["Service Desk","Fulfiller","Approver","Read-only auditor"]},
+    {k:"Access to",q:"Access to…",o:["Incidents","Changes","CMDB & Assets","Everything"]},
+    {k:"Approve",q:"Can they approve?",o:["Yes","No"]},
+  ]},
+};
+const TYPE_CHIPS=[["Build a dashboard","dashboard"],["Create a catalog item","catalog item"],["Make a report","report"],["Add a notification","notification"],["Build a flow","flow"],["Create a role","role"]];
+let S={flow:null,step:-1,ans:[]};
+function botMsg(t,chips){const b=$("#chatBody");if(!b)return;const d=document.createElement("div");d.className="msg b";
+  d.innerHTML=`<div class="mi">✦</div><div class="bub">${t}${chips?`<div class="chip-row">${chips.map(c=>`<button class="chip" data-chip="${esc(c.v)}">${esc(c.t)}</button>`).join("")}</div>`:''}</div>`;
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
+  if(chips)d.querySelectorAll("[data-chip]").forEach(x=>x.onclick=()=>onChip(x.dataset.chip));}
+function userMsg(t){const b=$("#chatBody");if(!b)return;const d=document.createElement("div");d.className="msg u";
+  d.innerHTML=`<div class="mi">SA</div><div class="bub">${esc(t)}</div>`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function wireStudio(){
-  const send=()=>{const inp=$("#studioIn");const t=(inp.value||"").trim();if(!t)return;addMsg('u',t);inp.value="";
-    setTimeout(()=>addMsg('b',"Got it. I've drafted a spec on the right — review it, then Approve & build. Est. cost shown. Want me to change the filter or grouping?"),250);};
-  $("#studioSend").onclick=send;
-  $("#studioIn").onkeydown=e=>{if(e.key==="Enter")send();};
-  document.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{$("#studioIn").value=b.dataset.sg;send();});
-  $("#studioApprove").onclick=()=>toast("✓ Built & added to your workspace");
+  S={flow:null,step:-1,ans:[]};const cb=$("#chatBody");if(cb)cb.innerHTML="";
+  botMsg("Hi Shaheen — I'm your ITSM builder. Tell me what to build and I'll do it. Pick one, or just type a request:",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
+  $("#studioSend").onclick=()=>{const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}};
+  $("#studioIn").onkeydown=e=>{if(e.key==="Enter"){const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}}};
+  $("#studioApprove").onclick=()=>{toast("✓ Built & added — reversible");botMsg("Done ✓ Your "+(S.flow?BUILD_FLOWS[S.flow].noun:"item")+" is live in the workspace. Build something else?",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));const ab=$("#approveBar");if(ab)ab.hidden=true;};
 }
-function addMsg(who,text){const b=$("#chatBody");const d=document.createElement("div");d.className="msg "+who;
-  d.innerHTML=`<div class="mi">${who==='u'?'SA':'✦'}</div><div class="bub">${esc(text)}</div>`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function onChip(v){if(v.indexOf("type:")===0){const f=v.slice(5);const found=TYPE_CHIPS.find(x=>x[1]===f);userMsg(found?found[0]:f);startFlow(f);}else answerStep(v);}
+function handleFree(t){const low=t.toLowerCase();userMsg(t);let f=null;
+  for(const k of Object.keys(BUILD_FLOWS))if(low.indexOf(k)>=0||low.indexOf(BUILD_FLOWS[k].noun)>=0)f=k;
+  if(!f){if(/report/.test(low))f="report";else if(/notif|email|alert/.test(low))f="notification";else if(/role|access|permission/.test(low))f="role";else if(/flow|workflow|orchestr/.test(low))f="flow";else if(/catalog|producer|request type/.test(low))f="catalog item";else f="dashboard";}
+  startFlow(f);}
+function startFlow(f){S.flow=f;S.step=0;S.ans=[];renderSpec();const fl=BUILD_FLOWS[f];
+  botMsg(`A ${fl.noun} — nice. ${fl.qs.length} quick questions and I'll build it.`);setTimeout(askStep,200);}
+function askStep(){const fl=BUILD_FLOWS[S.flow];const q=fl.qs[S.step];botMsg(`<b>${S.step+1}.</b> ${q.q}`,q.o.map(o=>({t:o,v:o})));}
+function answerStep(v){userMsg(v);S.ans[S.step]=v;S.step++;renderSpec();const fl=BUILD_FLOWS[S.flow];
+  if(S.step<fl.qs.length)setTimeout(askStep,150);
+  else{botMsg("Building the spec…");setTimeout(()=>{botMsg("Here's the spec on the right — review it and hit <b>Approve &amp; build</b>. Est. cost $0.012, fully reversible.");finishSpec();},450);}}
+function renderSpec(){const body=$("#specBody"),tag=$("#specTag");if(!body)return;
+  if(!S.flow){body.innerHTML=`<div class="sr" style="border:none;color:var(--muted)">Pick what to build…</div>`;if(tag)tag.textContent="waiting";return;}
+  const fl=BUILD_FLOWS[S.flow];if(tag)tag.textContent=S.step>=fl.qs.length?"ready":"draft";
+  let rows=`<div class="sr"><b>Type</b><span>${fl.noun.charAt(0).toUpperCase()+fl.noun.slice(1)}</span></div>`;
+  fl.qs.forEach((q,i)=>{rows+=`<div class="sr"><b>${q.k}</b><span>${S.ans[i]?esc(S.ans[i]):"…"}</span></div>`;});
+  rows+=`<div class="sr"><b>Source</b><span>iTop</span></div>`;body.innerHTML=rows;}
+function finishSpec(){const ab=$("#approveBar");if(ab)ab.hidden=false;const tag=$("#specTag");if(tag)tag.textContent="ready";
+  const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0.012</span></div>`;}
 
 /* ---------------- misc ---------------- */
 let tt;function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";
