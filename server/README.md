@@ -149,6 +149,27 @@ The script creates the `itsm-api` system user, copies the code to `/opt/itsm-api
 - In mock mode a built-in demo builder with the same contract runs, so the UI and tests work without the real one.
 - Contract with the builder (paths relative to `ITSM_BUILDER_URL`, same shapes as the itsm-api routes above): see the header of [`src/studio.js`](src/studio.js). **This contract was written on our side; confirm it against the builder's actual API before going live.**
 
+## Builds and dashboards (Builder Studio)
+
+Every build approved in Builder Studio is saved as a versioned record in `builds.json` (in `ITSM_DATA_DIR`), with an
+audit line in `auth.jsonl` (`build_approved`, `build_changed`, `build_restored`, `build_removed`: who, when, which version).
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/builds` | Approve a build, saved as v1. Administrator only. Phase 1 kind: `dashboard` |
+| `PATCH /api/builds/:id` | Change it, saved as the next version |
+| `POST /api/builds/:id/undo` | Back to the previous version; at v1 the build is removed |
+| `GET /api/dashboards?placement=team\|home` | `team` = the Dashboards page (all agents), `home` = the owner's Dashboard page |
+| `GET /api/dashboards/:id/data` | Live numbers computed from current tickets (read-only) |
+| `POST /api/dashboards/preview` | Numbers for a spec without saving ("Just preview") |
+
+A dashboard spec is `{shows, groupBy, period, placement}`: shows = `open_incidents_sla`, `team_workload`,
+`asset_inventory`, `change_calendar`; groupBy = `team`, `priority`, `service`, `status`; period = `today`, `7d`, `30d`,
+`quarter`. "At SLA risk" = escalated, or open for 75% of its resolution target (P1 4h, P2 8h, P3 24h, P4 72h).
+
+The Bhaddru builder saves chat-built dashboards here with the shared service token: `Authorization: Bearer
+$ITSM_BUILDER_TOKEN` plus `X-ITSM-User`, `X-ITSM-User-Name`, `X-ITSM-Roles` for the admin who approved it.
+
 ## MCP server (phase 1)
 
 `POST https://itsm-api.getservices.ai/mcp`: Model Context Protocol, Streamable HTTP, JSON-RPC 2.0, stateless, JSON responses (protocol versions 2025-06-18, 2025-03-26, 2024-11-05). Supports `initialize`, `ping`, `tools/list|call`, `resources/list|templates/list|read`, `prompts/list|get`. `GET /mcp` returns 405 (no SSE stream yet).

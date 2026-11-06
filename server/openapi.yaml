@@ -633,6 +633,95 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/StudioSession' }
         '404': { $ref: '#/components/responses/Error' }
+  /api/builds:
+    get:
+      tags: [builds]
+      summary: Builds you can see (yours, plus team dashboards)
+      description: Session cookie, or the builder's service token (Authorization Bearer ITSM_BUILDER_TOKEN + X-ITSM-User, X-ITSM-User-Name, X-ITSM-Roles).
+      responses:
+        '200': { description: List, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Build' } } } } } } }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [builds]
+      summary: Approve a build (saves version 1). Administrator only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, spec]
+              properties:
+                kind: { type: string, enum: [dashboard] }
+                spec: { $ref: '#/components/schemas/DashboardSpec' }
+                name: { type: string, maxLength: 120 }
+                sessionId: { type: string }
+      responses:
+        '201': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Build' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/builds/{id}:
+    get:
+      tags: [builds]
+      summary: One build with its version history
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Build, content: { application/json: { schema: { $ref: '#/components/schemas/Build' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [builds]
+      summary: Change a build (saves a new version). Administrator only.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { spec: { $ref: '#/components/schemas/DashboardSpec' }, name: { type: string, maxLength: 120 } } } } }
+      responses:
+        '200': { description: Build, content: { application/json: { schema: { $ref: '#/components/schemas/Build' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/builds/{id}/undo:
+    post:
+      tags: [builds]
+      summary: Undo the latest version (back to the previous one, or remove a build that is at its first version). Administrator only.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Build, content: { application/json: { schema: { $ref: '#/components/schemas/Build' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/dashboards:
+    get:
+      tags: [builds]
+      summary: Active dashboards for a page (team = Dashboards page, home = your Dashboard page)
+      parameters: [{ name: placement, in: query, schema: { type: string, enum: [team, home], default: team } }]
+      responses:
+        '200': { description: List, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Build' } } } } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/dashboards/{id}/data:
+    get:
+      tags: [builds]
+      summary: Live numbers for a dashboard, computed from current tickets
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Data, content: { application/json: { schema: { type: object, properties: { build: { $ref: '#/components/schemas/Build' }, data: { $ref: '#/components/schemas/DashboardData' } } } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/dashboards/preview:
+    post:
+      tags: [builds]
+      summary: Numbers for a spec without saving it ("Just preview")
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { spec: { $ref: '#/components/schemas/DashboardSpec' } } } } }
+      responses:
+        '200': { description: Data, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/DashboardData' } } } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     sessionCookie:
@@ -699,6 +788,42 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
   schemas:
+    DashboardSpec:
+      type: object
+      required: [shows, groupBy, period]
+      properties:
+        shows: { type: string, enum: [open_incidents_sla, team_workload, asset_inventory, change_calendar] }
+        groupBy: { type: string, enum: [team, priority, service, status] }
+        period: { type: string, enum: [today, 7d, 30d, quarter] }
+        placement: { type: string, enum: [home, team, preview] }
+    Build:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [dashboard] }
+        name: { type: string }
+        spec: { $ref: '#/components/schemas/DashboardSpec' }
+        status: { type: string, enum: [active, removed] }
+        version: { type: integer }
+        owner: { type: string }
+        ownerName: { type: string }
+        source: { type: string, enum: [guided, chat] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        versions:
+          type: array
+          items: { type: object, properties: { version: { type: integer }, action: { type: string, enum: [approved, changed, restored, removed] }, by: { type: string }, at: { type: string, format: date-time } } }
+    DashboardData:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        periodFrom: { type: string, format: date-time }
+        periodTo: { type: string, format: date-time }
+        notes: { type: array, items: { type: string } }
+        kpis: { type: array, items: { type: object, properties: { label: { type: string }, value: { type: number }, tone: { type: string } } } }
+        columns: { type: array, items: { type: object, properties: { key: { type: string }, label: { type: string } } } }
+        rows: { type: array, items: { type: object } }
+        items: { type: array, items: { type: object } }
     Error:
       type: object
       required: [error]

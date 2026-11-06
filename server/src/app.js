@@ -7,6 +7,9 @@ import {
 import { createStudio } from './studio.js';
 import { createMcp } from './mcp.js';
 import { TokenStore, isAdmin, isAgent } from './tokens.js';
+import { BuildStore, checkDashboardSpec } from './builds-store.js';
+import { dashboardData } from './dashboards.js';
+import { timingSafeEqual } from 'node:crypto';
 import {
   AuditLog, COOKIE_NAME, RateLimiter, SessionStore,
 } from './security.js';
@@ -56,6 +59,7 @@ export function createApp({ config, backend, audit }) {
   const limitPair = new RateLimiter({ max: config.loginMaxAttempts, windowSeconds: config.loginWindowSeconds });
   let statsCache = null;
   const studio = createStudio(config);
+  const builds = new BuildStore(config.dataDir);
   const tokens = new TokenStore(config.dataDir);
   const mcpAudit = new AuditLog(config.logDir, 'mcp.jsonl');
 
@@ -249,6 +253,91 @@ export function createApp({ config, backend, audit }) {
     const out = await studio.restore(ctx.session.user, ctx.params.id, ctx.params.cp);
     studioAudit(ctx, 'studio_restore', { session: ctx.params.id, checkpoint: ctx.params.cp });
     return out;
+  });
+
+  // ---- builds (Builder Studio): every approved build is versioned, audited and can be undone
+  // Called by the UI with the user's session, or by the Bhaddru builder with the shared service token
+  // (ITSM_BUILDER_TOKEN) plus X-ITSM-User headers naming the user who approved it.
+  const sameSecret = (a, b) => {
+    const x = Buffer.from(String(a)); const y = Buffer.from(String(b));
+    return x.length === y.length && timingSafeEqual(x, y);
+  };
+  const builderActor = (ctx) => {
+    const m = /^Bearer (.+)$/.exec(ctx.req.headers.authorization || '');
+    if (!m || !config.builderToken || !sameSecret(m[1], config.builderToken)) return null;
+    const login = String(ctx.req.headers['x-itsm-user'] || '').slice(0, 200);
+    if (!login) throw new HttpError(400, 'validation_failed', 'X-ITSM-User header is required');
+    const dec = (h) => { try { return decodeURIComponent(String(ctx.req.headers[h] || '')); } catch { return ''; } };
+    return { login, name: dec('x-itsm-user-name') || login, roles: dec('x-itsm-roles').split(',').map((r) => r.trim()).filter(Boolean), via: 'builder' };
+  };
+  const buildActor = (ctx) => {
+    const svc = builderActor(ctx);
+    if (svc) return svc;
+    const s = sessions.verify(parseCookies(ctx.req.headers.cookie)[COOKIE_NAME]);
+    if (!s) throw new HttpError(401, 'unauthenticated', 'Login required');
+    return s.user;
+  };
+  const needBuilder = (u) => {
+    if (!isAdmin(u)) throw new HttpError(403, 'forbidden', 'Only administrators can build or undo. Ask an admin to approve this build.');
+  };
+  const buildAudit = (ctx, u, event, b) => audit_.write(event, {
+    login: u.login, via: u.via ?? 'ui', ip: clientIp(ctx.req), build: b.id, kind: b.kind, version: b.version, name: b.name,
+  });
+  const publicBuild = (b) => ({
+    id: b.id, kind: b.kind, name: b.name, spec: b.spec, status: b.status, version: b.version,
+    owner: b.owner, ownerName: b.ownerName, source: b.source, createdAt: b.createdAt, updatedAt: b.updatedAt, versions: b.versions,
+  });
+  const visibleBuild = (u, id) => {
+    const b = builds.find(id);
+    if (!builds.visibleTo(b, u, isAgent(u))) throw new HttpError(404, 'not_found', 'Not found');
+    return b;
+  };
+
+  route('GET', '/api/builds', false, (ctx) => {
+    const u = buildActor(ctx);
+    return { items: builds.list(u, isAgent(u)).map(publicBuild) };
+  });
+  route('POST', '/api/builds', false, async (ctx) => {
+    const u = buildActor(ctx);
+    needBuilder(u);
+    const b = builds.create(u, { ...(ctx.body ?? {}), source: u.via === 'builder' ? 'chat' : ctx.body?.source });
+    buildAudit(ctx, u, 'build_approved', b);
+    return reply(201, publicBuild(b));
+  });
+  route('GET', '/api/builds/:id', false, (ctx) => publicBuild(visibleBuild(buildActor(ctx), ctx.params.id)));
+  route('PATCH', '/api/builds/:id', false, async (ctx) => {
+    const u = buildActor(ctx);
+    needBuilder(u);
+    visibleBuild(u, ctx.params.id);
+    const b = builds.update(u, ctx.params.id, ctx.body ?? {});
+    buildAudit(ctx, u, 'build_changed', b);
+    return publicBuild(b);
+  });
+  route('POST', '/api/builds/:id/undo', false, async (ctx) => {
+    const u = buildActor(ctx);
+    needBuilder(u);
+    visibleBuild(u, ctx.params.id);
+    const b = builds.undo(u, ctx.params.id);
+    buildAudit(ctx, u, b.status === 'removed' ? 'build_removed' : 'build_restored', b);
+    return publicBuild(b);
+  });
+
+  // ---- dashboards built in Builder Studio (placement 'team' = Dashboards page, 'home' = the owner's Dashboard page)
+  route('GET', '/api/dashboards', true, (ctx) => {
+    const u = ctx.session.user;
+    const placement = ctx.query.placement ?? 'team';
+    if (!['team', 'home'].includes(placement)) throw new HttpError(400, 'validation_failed', 'placement must be team or home');
+    return { items: builds.list(u, isAgent(u), { placement }).filter((b) => b.kind === 'dashboard').map(publicBuild) };
+  });
+  route('GET', '/api/dashboards/:id/data', true, async (ctx) => {
+    const b = visibleBuild(ctx.session.user, ctx.params.id);
+    if (b.status !== 'active' || b.kind !== 'dashboard') throw new HttpError(404, 'not_found', 'Not found');
+    return { build: publicBuild(b), data: await dashboardData(backend, b.spec) };
+  });
+  route('POST', '/api/dashboards/preview', true, async (ctx) => {
+    if (!isAgent(ctx.session.user)) throw new HttpError(403, 'forbidden', 'Agents only');
+    const spec = checkDashboardSpec({ placement: 'preview', ...(ctx.body?.spec ?? {}) });
+    return { data: await dashboardData(backend, spec) };
   });
 
   // ---- request pipeline
