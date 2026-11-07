@@ -340,7 +340,7 @@ const NAV=[
   {id:"users",label:"Users & Groups"},
   {id:"roles",label:"Roles & Access"},
   {g:"Automation"},
-  {id:"bhaddru",label:"Bhaddru Agent",liveBadge:true},
+  {id:"bhaddru",label:"Floppy AI Assistant",liveBadge:true},
   {g:"Coming soon"},
   {id:"assets",label:"Asset Management",tag:"Phase 2"},
   {id:"spm",label:"Portfolio (SPM)",tag:"Phase 3"},
@@ -472,7 +472,7 @@ function listTable(rows,m,setId){
 function vList(setId){
   const m=META[setId], rows=SETS[setId];
   return `
-  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">iTop · ${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
+  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
     <div class="r"><button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button></div></div>
   <div class="toolbar">
     <div class="seg"><button class="on">All</button><button>Open</button><button>Mine</button><button>Unassigned</button></div>
@@ -502,7 +502,7 @@ function vRecord(){
       </div></div>
       ${isAsset?'':`<div class="fieldset" style="margin-top:18px"><div class="fs-h">Activity</div><div class="activity">
         <div class="act cust">${avatar(r.who,r.wc)}<div><div class="who">${esc(r.who)} <span class="tm">· 14 min ago · visible to caller</span></div><div>Identified a likely cause, working on it. Update within the hour.</div></div></div>
-        <div class="act">${avatar('Bhaddru','#12a97e')}<div><div class="who">Bhaddru <span class="tm">· 18 min ago · internal</span></div><div>Correlated with <b>CHG0002231</b> (same CI, completed 2h ago). Score 82/100.</div></div></div>
+        <div class="act">${avatar('Floppy','#12a97e')}<div><div class="who">Floppy <span class="tm">· 18 min ago · internal</span></div><div>Correlated with <b>CHG0002231</b> (same CI, completed 2h ago). Score 82/100.</div></div></div>
         <div class="act">${avatar('—')}<div><div class="who">System <span class="tm">· 2h ago</span></div><div>Created from Portal and assigned to ${esc(r.team)}.</div></div></div>
       </div></div>`}
     </div>
@@ -517,7 +517,7 @@ function vRecord(){
         <div class="frow"><label>Assignee</label><div class="fv">${avatar(r.who,r.wc)} ${esc(r.who)}</div></div>
         <div class="frow"><label>TTR SLA</label><div class="fv"><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></div></div>`}
       </div></div>
-      <div class="help" style="margin-top:14px">💡 Say to Bhaddru: <b>"reassign ${r.id} to ${isAsset?'procurement':'the network team'}"</b> — it drafts the change for your approval. <a href="#">Docs →</a></div>
+      <div class="help" style="margin-top:14px">💡 Say to Floppy: <b>"reassign ${r.id} to ${isAsset?'procurement':'the network team'}"</b> — it drafts the change for your approval. <a href="#">Docs →</a></div>
     </div>
   </div>`;
 }
@@ -546,7 +546,7 @@ function vReports(){
   return `
   <div class="page-h"><div><h1>Reports</h1><p class="sub">Ask in English, or open a saved report</p></div>
     <div class="r"><button class="btn ghost">Schedule ▾</button><button class="btn teal">＋ New report</button></div></div>
-  <div class="banner">✦ Try: "report P1 incidents by team this month" — Bhaddru builds and saves it.</div>
+  <div class="banner">✦ Try: "report P1 incidents by team this month" — Floppy builds and saves it.</div>
   <div class="rep-grid">
     <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link">Export</span></div>
       <div style="padding:18px"><div class="bars">${byTeam.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="track"><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><span class="num">${v}</span></div>`).join("")}</div></div></div>
@@ -573,7 +573,7 @@ function vPortal(){
 function vStudio(){
   return `
   <div class="page-h"><div><h1>Builder Studio</h1><p class="sub">Build anything a ServiceNow developer builds — just by asking. A few questions, then approve. No code.</p></div>
-    <div class="r"><span class="tag" style="align-self:center">Bhaddru · LIVE</span></div></div>
+    <div class="r"><span class="tag" style="align-self:center">Floppy · LIVE</span></div></div>
   <div class="studio-wrap">
     <div class="chatbox"><div class="chat-body" id="chatBody"></div>
       <div class="chat-in"><input id="studioIn" placeholder="Describe what to build… e.g. 'a dashboard of P1 incidents'"><button class="btn teal" id="studioSend">Send</button></div></div>
@@ -586,7 +586,7 @@ function vStudio(){
 }
 function vBhaddru(){
   return `
-  <div class="page-h"><div><h1>Bhaddru Agent <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
+  <div class="page-h"><div><h1>Floppy AI Assistant <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
   <div class="kpis">
     <div class="kpi"><div class="l">Actions suggested today</div><div class="v">37</div><div class="d up">29 approved</div></div>
     <div class="kpi"><div class="l">Auto-triaged</div><div class="v">22</div><div class="d up">incidents routed</div></div>
@@ -628,7 +628,7 @@ const MODULES={
   rest:["{ }","REST Explorer","Postman-style — method, URL, headers, auth, body, with a live response pane.",["Run calls & read responses","Saved requests & environments","Generate from an English description"]],
   dashboards:["◳","Dashboards","Type what you want to see; answer a few questions; get a full dashboard.",["Built by one sentence","Drag tiles to rearrange","Share or set as home"]],
   notifications:["✉","Notifications & Email","Notification rules and email templates, written and edited in plain language.",["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
-  users:["◐","Users & Groups","People, teams and assignment groups mapped to iTop persons and teams.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
+  users:["◐","Users & Groups","People, teams and assignment groups mapped to people and teams.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
   roles:["⚿","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
   spm:["◉","Portfolio (SPM)","Phase 3 — strategic portfolio management: demands, projects, roadmaps and capacity.",["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
 };
@@ -650,15 +650,16 @@ const REST_PRESETS=[
   {n:"Create incident",m:"POST",u:"https://itsm-api.getservices.ai/?r=incidents",b:'{\n  "title": "Printer offline — 3rd floor",\n  "caller": "Aisha Khan",\n  "priority": 2\n}'},
 ];
 let REST_TAB="Headers";
+let REST_ENV="Production";
 function restTab(t){
-  if(t==="Headers")return `<div class="kvrow"><b>Authorization</b> Bearer ••••••••••  (set by words)</div><div class="kvrow"><b>Accept</b> application/json</div><div class="kvrow"><b>X-Env</b> production</div>`;
+  if(t==="Headers")return `<div class="kvrow"><b>Authorization</b> Bearer ••••••••••  (set by words)</div><div class="kvrow"><b>Accept</b> application/json</div><div class="kvrow"><b>X-Env</b> ${REST_ENV.toLowerCase()}</div>`;
   if(t==="Auth")return `<div class="kvrow"><b>Type</b> OAuth 2.0</div><div class="kvrow"><b>Status</b> <span style="color:var(--teal)">Connected</span></div><div class="kvrow"><b>Token</b> ••••••••••••</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Say "reconnect" to re-run the OAuth flow.</div>`;
   if(t==="Body")return `<textarea id="rBody" style="width:100%;min-height:148px;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--border-2);border-radius:8px;padding:10px;background:var(--surface-2);color:var(--fg);outline:none" placeholder="{ }"></textarea>`;
   return `<div class="kvrow"><b>r</b> incidents</div><div class="kvrow"><b>limit</b> 200</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Query params are parsed from the URL.</div>`;
 }
 function vRest(){
-  return `<div class="page-h"><div><h1>REST API Explorer</h1><p class="sub">Postman-style — connect any URL, run calls, read responses. Or say "connect to Jira" and Bhaddru runs the OAuth.</p></div>
-    <div class="r"><button class="btn ghost" data-v="integrations">Integrations</button><button class="btn ghost">Env: Production ▾</button></div></div>
+  return `<div class="page-h"><div><h1>REST API Explorer</h1><p class="sub">Postman-style — connect any URL, run calls, read responses. Or say "connect to Jira" and Floppy runs the OAuth.</p></div>
+    <div class="r"><button class="btn ghost" data-v="integrations">Integrations</button><select id="rEnv" class="btn ghost" title="Which environment requests go to. Production is your live data; Staging and Sandbox are for safe testing." style="cursor:pointer">${["Production","Staging","Sandbox"].map(e=>`<option ${e===REST_ENV?"selected":""}>${e}</option>`).join("")}</select></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${REST_PRESETS.map((p,i)=>`<button class="preset" data-preset="${i}"><span class="method" style="background:${p.m==='GET'?'var(--ok)':'var(--p3)'}">${p.m}</span>${p.n}</button>`).join("")}</div>
   <div class="rest-grid">
     <div class="rest-panel"><div class="rest-h">Request <span class="chip" style="margin-left:auto;background:var(--teal-soft);color:var(--teal-d)">OAuth 2.0 · connected</span></div>
@@ -674,11 +675,12 @@ function vRest(){
 }
 function sendRest(){
   const m=$("#rMethod").value,u=$("#rUrl").value,status=$("#rStatus"),resp=$("#rResp");const lu=u.toLowerCase();let out,code;
-  if(m==="POST"){code="201 Created · 96 ms";out={ok:true,created:true,id:"R-"+Math.floor(1000+Math.random()*9000),message:"Object created in iTop"};}
+  if(m==="POST"){code="201 Created · 96 ms";out={ok:true,created:true,id:"R-"+Math.floor(1000+Math.random()*9000),message:"Record created"};}
   else if(lu.indexOf("r=incidents")>=0){code="200 OK · 142 ms";out={ok:true,resource:"incidents",count:SETS.incidents.length,rows:SETS.incidents.slice(0,3)};}
   else if(lu.indexOf("r=assets")>=0){code="200 OK · 118 ms";out={ok:true,resource:"assets",count:SETS.assets.length,rows:SETS.assets.slice(0,3)};}
   else if(lu.indexOf("r=")>=0){const r=(u.split("r=")[1]||"").split("&")[0];const rows=(SETS[r==="userrequests"?"requests":r]||[]).slice(0,3);code="200 OK · 120 ms";out={ok:true,resource:r,count:rows.length,rows};}
   else{code="200 OK · 88 ms";out={ok:true,note:"Connected. Returns whatever the endpoint sends."};}
+  out=Object.assign({env:REST_ENV.toLowerCase()},out);if(REST_ENV!=="Production")code+=" · "+REST_ENV;
   if(status){status.textContent=code;status.style.color="var(--ok)";}
   if(resp)resp.textContent=JSON.stringify(out,null,2);toast("▶ "+code.split(" · ")[0]);
 }
@@ -686,7 +688,8 @@ function wireRest(){
   document.querySelectorAll("[data-rtab]").forEach(b=>b.onclick=()=>{REST_TAB=b.dataset.rtab;$("#rTabBody").innerHTML=restTab(REST_TAB);document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab===REST_TAB));});
   document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{const p=REST_PRESETS[+b.dataset.preset];$("#rMethod").value=p.m;$("#rUrl").value=p.u;
     if(p.b){REST_TAB="Body";$("#rTabBody").innerHTML=restTab("Body");document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab==="Body"));const ta=$("#rBody");if(ta)ta.value=p.b;}sendRest();});
-  const s=$("#rSend");if(s)s.onclick=sendRest;const sv=$("#rSave");if(sv)sv.onclick=()=>toast("Request saved to this environment");
+  const s=$("#rSend");if(s)s.onclick=sendRest;const sv=$("#rSave");if(sv)sv.onclick=()=>toast("Request saved to "+REST_ENV);
+  const ev=$("#rEnv");if(ev)ev.onchange=()=>{REST_ENV=ev.value;if(REST_TAB==="Headers")$("#rTabBody").innerHTML=restTab("Headers");toast("Environment: "+REST_ENV);};
 }
 
 /* ---------------- Integrations ---------------- */
@@ -712,10 +715,11 @@ function connectAt(i){CONN_STATE[i]=1;const el=$("#cbtn-"+i);if(el)el.innerHTML=
 function wireIntegrations(){
   document.querySelectorAll("[data-conn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.conn;b.textContent="Authorizing…";setTimeout(()=>{connectAt(i);toast("✓ Connected "+CONNECTORS[i][1]+" via OAuth");},600);});
   const g=$("#connGo");if(g)g.onclick=()=>{const t=($("#connWords").value||"").toLowerCase();let hit=-1;CONNECTORS.forEach((c,i)=>{if(t.indexOf(c[1].toLowerCase())>=0)hit=i;});
-    if(hit>=0){toast("Connecting to "+CONNECTORS[hit][1]+" via OAuth…");setTimeout(()=>connectAt(hit),700);}else toast("Bhaddru will set up that connection and walk the OAuth");$("#connWords").value="";};
+    if(hit>=0){toast("Connecting to "+CONNECTORS[hit][1]+" via OAuth…");setTimeout(()=>connectAt(hit),700);}else toast("Floppy will set up that connection and walk the OAuth");$("#connWords").value="";};
 }
 
 /* ---------------- Flow Designer ---------------- */
+let FLOW_STATE="Draft";
 let FLOW=[
   {t:"Trigger",ic:"⚡",c:"#e5484d",label:"When a P1 incident is created"},
   {t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the on-call team"},
@@ -725,10 +729,13 @@ let FLOW=[
 ];
 function flowNodes(){return FLOW.map((n,i)=>`<div class="fnode"><div class="fic" style="background:${n.c}">${n.ic}</div><div><div class="ftype">${n.t}</div><div class="flabel">${esc(n.label)}</div></div></div>${i<FLOW.length-1?'<div class="fconn"></div>':''}`).join("");}
 function vFlow(){
-  return `<div class="page-h"><div><h1>Flow Designer</h1><p class="sub">Describe the flow in plain English — Bhaddru builds the steps. Approve before it runs. No script includes.</p></div>
-    <div class="r"><button class="btn ghost">Draft</button><button class="btn teal" id="flowDeploy">Approve &amp; activate</button></div></div>
+  return `<div class="page-h"><div><h1>Flow Designer</h1><p class="sub">Describe the flow in plain English — Floppy builds the steps. Approve before it runs. No script includes.</p></div>
+    <div class="r"><span class="tag" id="flowState" style="align-self:center">${FLOW_STATE}</span><button class="btn ghost" id="flowDraft" title="Save this flow as a draft without running it">Save draft</button><button class="btn ghost" id="flowTest" title="Run every step on a TEST record — nothing real is touched, and the test record is removed afterwards">▶ Test run</button><button class="btn teal" id="flowDeploy" title="Turn the flow on for real events">Approve &amp; activate</button></div></div>
   <div class="conn-words" style="max-width:700px">✦<input id="flowIn" placeholder="Describe a flow… e.g. 'when a P1 is created, notify on-call and open a bridge'"><button class="btn teal" id="flowBuild">Build</button></div>
-  <div class="flowcanvas" id="flowCanvas">${flowNodes()}</div>`;
+  <div class="flowcanvas" id="flowCanvas">${flowNodes()}</div>
+  <div class="card" style="margin-top:14px" id="flowLogCard" hidden><div class="c-h"><h3>Test run log</h3><span class="tag" id="flowRes" style="margin-left:auto">running</span></div>
+    <div id="flowLog" style="padding:10px 18px 14px;font:12.5px/1.7 ui-monospace,Menlo,Consolas,monospace"></div></div>
+  <div class="help" style="margin-top:14px;max-width:700px">💡 <b>▶ Test run</b> runs each step on a TEST record and shows the result live. Activate only after a passing test. <a href="#" data-v="studio">Build bigger flows in Builder Studio →</a></div>`;
 }
 function wireFlow(){
   const build=()=>{const t=($("#flowIn").value||"").toLowerCase();if(!t)return;
@@ -739,9 +746,24 @@ function wireFlow(){
     if(/wait|ack|hold/.test(t))steps.push({t:"Wait",ic:"⏳",c:"#e8820c",label:"Wait for acknowledgement (15 min)"});
     if(/slack|post|update|message/.test(t))steps.push({t:"Action",ic:"📣",c:"#12a97e",label:"Post a status update"});
     if(steps.length<2)steps.push({t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the assignment team"});
-    FLOW=steps;$("#flowCanvas").innerHTML=flowNodes();toast("✦ Flow drafted — review and activate");$("#flowIn").value="";};
+    FLOW=steps;FLOW_STATE="Draft";const fs=$("#flowState");if(fs)fs.textContent="Draft";$("#flowCanvas").innerHTML=flowNodes();toast("✦ Flow drafted — run a test, then activate");$("#flowIn").value="";};
   const b=$("#flowBuild");if(b)b.onclick=build;const i=$("#flowIn");if(i)i.onkeydown=e=>{if(e.key==="Enter")build();};
-  const d=$("#flowDeploy");if(d)d.onclick=()=>toast("✓ Flow activated — runs on the next matching event");
+  const setState=st=>{FLOW_STATE=st;const e=$("#flowState");if(e)e.textContent=st;};
+  const dr=$("#flowDraft");if(dr)dr.onclick=()=>{setState("Draft");toast("Draft saved — not running yet");};
+  const ts=$("#flowTest");if(ts)ts.onclick=async()=>{
+    if(ts.disabled)return;ts.disabled=true;const card=$("#flowLogCard"),log=$("#flowLog"),res=$("#flowRes");card.hidden=false;log.innerHTML="";res.textContent="running";
+    const nodes=[...document.querySelectorAll("#flowCanvas .fnode")];const tid="TEST-INC"+Math.floor(1000+Math.random()*9000);
+    const line=(m,ok)=>{const d=document.createElement("div");d.innerHTML=`<span style="color:var(--muted)">${new Date().toLocaleTimeString()}</span> ${ok===false?'<b style="color:var(--crit)">✕</b>':'<b style="color:var(--teal)">✓</b>'} ${m}`;log.appendChild(d);};
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    line("Created test record <b>"+tid+"</b> (P1, tagged TEST) — real records untouched");await wait(500);
+    for(let i=0;i<FLOW.length;i++){const n=nodes[i];if(n){n.style.outline="3px solid var(--teal)";n.style.outlineOffset="3px";n.style.borderRadius="12px";}
+      await wait(700);const f=FLOW[i];
+      line(`Step ${i+1} · ${esc(f.t)} — ${esc(f.label)} → ${f.t==="Trigger"?"matched "+tid:f.t==="Wait"?"acknowledged by test user after 0s (simulated)":"done"}`);
+      if(n){n.style.outline="3px solid var(--ok,#16a34a)";}}
+    await wait(400);line("Removed "+tid+" — test data cleaned up");
+    res.textContent="passed · "+FLOW.length+" steps";setState("Tested");ts.disabled=false;toast("✓ Test run passed — ready to activate");
+    setTimeout(()=>nodes.forEach(n=>n.style.outline=""),2500);};
+  const d=$("#flowDeploy");if(d)d.onclick=()=>{if(FLOW_STATE!=="Tested"&&FLOW_STATE!=="Active"&&!confirm("This flow hasn't passed a test run yet. Activate anyway?"))return;setState("Active");toast("✓ Flow activated — runs on the next matching event");};
 }
 
 /* ---------------- Service Catalog + Record Producer Builder ---------------- */
@@ -762,7 +784,12 @@ function wireCatalog(){
     const table=/incident|outage/i.test(t)?"Incident":/change/i.test(t)?"Change":"User Request";
     const appr=/no approval|without approval/i.test(t)?"None":/manager/i.test(t)?"Manager":"Team-lead";
     $("#rpSpec").innerHTML=[["Item name",name],["Target table",table],["Approval",appr],["Fields","Caller, Service, Description, Urgency"],["Visibility","Everyone"],["Est. cost","$0.008"]].map(([k,v])=>`<div class="ft"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")+`<div class="ft" style="grid-column:1/-1;border-color:var(--teal)"><button class="btn teal" id="rpApprove" style="width:100%">Approve &amp; publish</button></div>`;
-    const ap=$("#rpApprove");if(ap)ap.onclick=()=>toast("✓ Catalog item published");toast("Producer spec drafted — review & publish");};
+    const ap=$("#rpApprove");if(ap)ap.onclick=()=>{
+      if(!CATALOG.some(c=>c[1].toLowerCase()===name.toLowerCase()))CATALOG.push(["🆕",name,"New · creates "+(table==="User Request"?"a ":"an ")+table+(appr==="None"?", no approval":", "+appr.toLowerCase()+" approval")]);
+      render();toast("✓ "+name+" published — opening it");
+      setTimeout(()=>{const card=[...document.querySelectorAll("[data-cat]")].find(c=>c.dataset.cat===name);
+        if(card){card.style.outline="3px solid var(--teal)";card.style.outlineOffset="3px";card.scrollIntoView({block:"center",behavior:"smooth"});}
+        setTimeout(()=>openTicket(name),700);},80);};toast("Producer spec drafted — review & publish");};
   const b=$("#rpBuild");if(b)b.onclick=build;const i=$("#rpIn");if(i)i.onkeydown=e=>{if(e.key==="Enter")build();};
 }
 
@@ -798,7 +825,7 @@ function wireNotifications(){
 /* ---------------- Users & Groups / Roles & Access ---------------- */
 const USERS=[["Shaheen Arif","shaheen@getservices.ai","Service Desk","Administrator",1],["Talha Choudary","talha@getservices.ai","App Support","Fulfiller",3],["S. Malik","smalik@getservices.ai","Network","Fulfiller",3],["R. Mehta","rmehta@getservices.ai","Deskside","Fulfiller",3],["Aisha Khan","aisha@getservices.ai","Finance","End user",4],["Marcus Lee","marcus@getservices.ai","Sales","End user",4]];
 function vUsers(){
-  return `<div class="page-h"><div><h1>Users & Groups</h1><p class="sub">People, teams and assignment groups — mapped to iTop persons and teams.</p></div>
+  return `<div class="page-h"><div><h1>Users & Groups</h1><p class="sub">People, teams and assignment groups — mapped to people and teams.</p></div>
     <div class="r"><button class="btn ghost">＋ Team</button><button class="btn teal">＋ User</button></div></div>
   <div class="card" style="margin:0"><div class="tbl-wrap"><table>
     <thead><tr><th>Name</th><th>Email</th><th>Team</th><th>Role</th><th>Status</th></tr></thead>
@@ -815,7 +842,7 @@ function vRoles(){
   <div class="card" style="margin:0"><div class="c-h"><h3>Access Analyzer</h3><span class="tag" style="margin-left:auto">live</span></div>
     <div class="tbl-wrap"><table><thead><tr><th>Role</th>${RMODS.map(m=>`<th>${m}</th>`).join("")}</tr></thead>
     <tbody>${ROLES.map(r=>`<tr><td style="font-weight:700">${r}</td>${ACCESS[r].map(n=>`<td>${lvl(n)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-  <div class="help" style="margin-top:14px;max-width:700px">💡 Change access in words: <b>"give Service Desk write access to Changes"</b> — Bhaddru updates the role and shows the diff for your approval. <a href="#">Docs →</a></div>`;
+  <div class="help" style="margin-top:14px;max-width:700px">💡 Change access in words: <b>"give Service Desk write access to Changes"</b> — Floppy updates the role and shows the diff for your approval. <a href="#">Docs →</a></div>`;
 }
 function wireRoles(){}
 
@@ -831,7 +858,7 @@ function openTicket(cat){
         <label class="mfield" style="flex:1;min-width:140px"><span>Priority</span><select id="tkPri"><option value="3">P3 Moderate</option><option value="2">P2 High</option><option value="1">P1 Critical</option><option value="4">P4 Low</option></select></label>
       </div>
       <label class="mfield"><span>Description</span><textarea id="tkDesc" placeholder="Add any detail…"></textarea></label>
-      <div class="help">✦ Or just describe it to Bhaddru and it fills this in. <a href="#" id="tkAI">Use Bhaddru →</a></div>
+      <div class="help">✦ Or just describe it to Floppy and it fills this in. <a href="#" id="tkAI">Ask Floppy →</a></div>
     </div>
     <div class="modal-f"><button class="btn ghost" id="tkCancel">Cancel</button><button class="btn teal" id="tkSubmit">Submit ticket</button></div></div>`;
   m.classList.add("open");
@@ -866,8 +893,8 @@ function render(){
   c.scrollTop=0;
   c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
   c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
-  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Bhaddru drafts it for approval"));
-  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
+  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Floppy drafts it for approval"));
+  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Floppy applied it");});
   c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>openTicket(b.dataset.portal));
   if(view==="studio")wireStudio();
   if(view==="rest")wireRest();
@@ -946,7 +973,7 @@ function renderSpec(){const body=$("#specBody"),tag=$("#specTag");if(!body)retur
   const fl=BUILD_FLOWS[S.flow];if(tag)tag.textContent=S.step>=fl.qs.length?"ready":"draft";
   let rows=`<div class="sr"><b>Type</b><span>${fl.noun.charAt(0).toUpperCase()+fl.noun.slice(1)}</span></div>`;
   fl.qs.forEach((q,i)=>{rows+=`<div class="sr"><b>${q.k}</b><span>${S.ans[i]?esc(S.ans[i]):"…"}</span></div>`;});
-  rows+=`<div class="sr"><b>Source</b><span>iTop</span></div>`;body.innerHTML=rows;}
+  rows+=`<div class="sr"><b>Data</b><span>ITSM records</span></div>`;body.innerHTML=rows;}
 function finishSpec(){const ab=$("#approveBar");if(ab)ab.hidden=false;const tag=$("#specTag");if(tag)tag.textContent="ready";
   const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0.012</span></div>`;}
 
@@ -975,10 +1002,12 @@ async function loadLive(){
       if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){ SETS[k]=j.rows; ok=true; } }catch(e){}
   }));
   const b=document.getElementById("srcBadge");
-  if(ok){ if(b){b.innerHTML="● Live · iTop"; b.style.color="var(--teal)"; b.style.borderColor="var(--teal)";} render(); }
+  if(ok){ if(b){b.innerHTML="● Live data"; b.style.color="var(--teal)"; b.style.borderColor="var(--teal)";} render(); }
 }
 
 renderNav();render();loadLive();
 </script>
+<script src="dashboard-actions.js"></script>
+<script src="studio.js"></script>
 </body>
 </html>
