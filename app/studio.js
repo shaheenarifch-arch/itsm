@@ -669,7 +669,7 @@
       rows = ((SETS && SETS[set]) || []).filter(function (r) { return !/^(resolved|closed)/i.test(r.st || ''); });
       bot('No ' + set + ' are assigned to you directly. Here are the <b>' + rows.length + ' open ' + set + '</b> instead.');
     } else bot('Found <b>' + rows.length + ' ' + set + '</b>' + (rows[0] ? ' — top one: <b>' + E(rows[0].id) + '</b> "' + E(rows[0].sub || '') + '" (' + E(rows[0].st || '') + ').' : '.'));
-    B.results = { title: cap(set) + ' — "' + t + '"', cols: ['ID', 'Subject', 'Priority', 'Assignee', 'SLA', 'Status'], rows: rows.map(function (r) { return [r.id, r.sub, (typeof PRI === 'object' && PRI[r.pri] && PRI[r.pri].l) || r.pri, r.who, r.sla, r.st]; }) };
+    B.results = { title: cap(set) + ' — "' + t + '"', cols: ['ID', 'Subject', 'Priority', 'Assignee', 'SLA', 'Status'], rows: rows.map(function (r) { return [r.id, r.sub, (typeof PRI === 'object' && PRI[r.pri]) || r.pri, r.who, r.sla, r.st]; }) };
     tab = 'results'; side();
     bot('Next?', [{ t: '1. Include closed ones', v: 'cmd:results' }, { t: '2. Build a dashboard of this', v: 'type:dashboard' }]);
   }

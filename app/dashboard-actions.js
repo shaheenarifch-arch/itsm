@@ -134,7 +134,7 @@
     lines.push('Metric,Value,Trend');
     qa('.kpi').forEach(function (k) { lines.push([txt(q('.l', k)), txt(q('.v', k)), txt(q('.d', k))].map(csvCell).join(',')); });
     lines.push('', 'ID,Subject,Priority,Assignee,SLA,Status,Caller,Service,Team,Category');
-    (SETS.incidents||INC).forEach(function (r) { lines.push([r.id, r.sub, (PRI[r.pri] || {}).l || r.pri, r.who, r.sla, r.st, r.caller, r.svc, r.team, r.cat].map(csvCell).join(',')); });
+    (SETS.incidents||INC).forEach(function (r) { lines.push([r.id, r.sub, PRI[r.pri] || r.pri, r.who, r.sla, r.st, r.caller, r.svc, r.team, r.cat].map(csvCell).join(',')); });
     var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -149,7 +149,7 @@
   function curRec() { return (SETS[recSet] || []).find(function (x) { return x.id === recId; }); }
   function setState(st, sc, msg) {
     var r = curRec(); if (!r) return say('Record not found');
-    r.st = st; r.sc = sc; if (/^resolved/i.test(st)) r.sla = 'Met';
+    r.st = st; r.sc = sc; if (/^resolved/i.test(st)) { r.sla = 'Met'; r.risk = 0; }
     render(); say(r.id + ' ' + msg);
   }
 
