@@ -238,8 +238,6 @@
     .f-rows{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-  #bellBtn{position:relative}
-  #bellBtn[data-count]:not([data-count=""])::after{content:attr(data-count);position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--crit,#e5484d);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -256,8 +254,9 @@
     <div class="top">
       <button class="ic-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
       <div class="srch">🔎<input id="globalSearch" placeholder="Search tickets, CIs, requests…  (or ask in plain English)"></div>
+      <span id="srcBadge" title="Data source" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:6px 11px;white-space:nowrap">● Sample data</span>
       <button class="btn teal" id="newTicket">＋ New Ticket</button>
-      <button class="ic-btn" id="bellBtn" title="Notifications" aria-label="Notifications">🔔</button>
+      <button class="ic-btn" title="Notifications">🔔</button>
       <button class="ic-btn" id="theme" title="Theme">◐</button>
     </div>
     <div class="canvas" id="canvas"></div>
@@ -270,18 +269,18 @@
 const NAV=[
   {g:"Operate"},
   {id:"dashboard",label:"Dashboard",live:true},
-  {id:"incidents",label:"Incidents",red:true},
-  {id:"requests",label:"User Requests"},
-  {id:"problems",label:"Problems"},
-  {id:"changes",label:"Changes"},
-  {id:"tasks",label:"Tasks"},
+  {id:"incidents",label:"Incidents",badge:"42",red:true},
+  {id:"requests",label:"User Requests",badge:"16"},
+  {id:"problems",label:"Problems",badge:"6"},
+  {id:"changes",label:"Changes",badge:"9"},
+  {id:"tasks",label:"Tasks",badge:"33"},
   {g:"Agile"},
   {id:"board",label:"Board (Kanban)"},
   {id:"epics",label:"Epics & Stories"},
   {g:"Build & Connect"},
   {id:"catalog",label:"Service Catalog"},
   {id:"cmdb",label:"CMDB"},
-  {id:"failure",label:"Failure Detection"},
+  {id:"failure",label:"Failure Detection",badge:"3"},
   {id:"flow",label:"Flow Designer"},
   {id:"integrations",label:"Integrations"},
   {id:"rest",label:"REST Explorer"},
@@ -296,7 +295,7 @@ const NAV=[
   {id:"users",label:"Users & Groups"},
   {id:"roles",label:"Roles & Access"},
   {g:"Automation"},
-  {id:"bhaddru",label:"Floppy AI",liveBadge:true},
+  {id:"bhaddru",label:"Bhaddru Agent",liveBadge:true},
   {g:"Coming soon"},
   {id:"assets",label:"Asset Management",tag:"Phase 2"},
   {id:"spm",label:"Portfolio (SPM)",tag:"Phase 3"},
@@ -340,7 +339,7 @@ const TASKS=[
   {id:"TSK0003307",sub:"Image & ship laptop",pri:3,who:"R. Mehta",wc:"#f08c3a",sla:"1d",risk:false,st:"New",sc:"new",caller:"—",org:"IT",svc:"Hardware",team:"Deskside",cat:"Request task · REQ0008812"},
   {id:"TSK0003301",sub:"Pre-deploy backup — payroll DB",pri:2,who:"T. Choudary",wc:"#3e7bfa",sla:"Scheduled",risk:false,st:"Pending",sc:"pending",caller:"—",org:"IT",svc:"Payroll App",team:"App Support",cat:"Change task · CHG0002231"},
 ];
-const SETS={incidents:[],requests:[],problems:[],changes:[],tasks:[],assets:[],cmdb:[]};
+const SETS={incidents:INC,requests:REQ,problems:PROB,changes:CHG,tasks:TASKS,assets:ASSETS,cmdb:CMDB};
 const META={
   incidents:{title:"Incidents",noun:"incident",cols:["ID","Subject","Priority","Assignee","SLA","Status"]},
   requests:{title:"Service Requests",noun:"request",cols:["ID","Subject","Priority","Requested by","SLA","Status"]},
@@ -372,6 +371,37 @@ function renderNav(){
 }
 
 /* ---------------- views ---------------- */
+function vDashboard(){
+  const kpis=[
+    {l:"Open Incidents",v:"42",d:"▼ 8% vs last week",c:"up"},
+    {l:"SLA At Risk",v:"7",d:"⚠ breach within 2h",c:"dn",alert:true},
+    {l:"Resolved Today",v:"18",d:"▲ on target",c:"up"},
+    {l:"Avg Resolution",v:"4.2h",d:"SLA target 6h",c:"neu"},
+  ];
+  return `
+  <div class="user-chip">${avatar('Shaheen Arif','#12a97e')}<div><div class="n">Shaheen Arif</div><div class="ro">Administrator</div></div></div>
+  <div class="page-h"><div><h1>Service Desk</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Live overview</p></div>
+    <div class="r"><button class="btn ghost">Last 7 days ▾</button><button class="btn ghost">Export</button></div></div>
+  <div class="kpis">${kpis.map(k=>`<div class="kpi ${k.alert?'alert':''}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="d ${k.c}">${k.d}</div></div>`).join("")}</div>
+  <div class="card"><div class="c-h"><h3>Recent Incidents</h3><a class="link" data-v="incidents">View all →</a></div>
+    ${listTable(INC.slice(0,5),META.incidents,"incidents")}</div>
+  <div class="rep-grid">
+    <div class="card"><div class="c-h"><h3>Incidents by priority · 14 days</h3></div><div style="padding:16px 18px">${sparkArea()}</div></div>
+    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3><span class="tag" style="margin-left:auto">live</span></div>
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
+        ${failRow("INC0010412","CHG0002231 · Payroll DB patch",82,"risk")}
+        ${failRow("INC0010415","CHG0002228 · Firewall rule push",47,"")}
+        <div class="help">Links a new incident to a recent completed change on the same CI, scored 0–100. <a href="#">How it works →</a></div>
+      </div></div>
+  </div>`;
+}
+function failRow(inc,chg,score,cls){
+  const c=cls==='risk'?'var(--crit)':'var(--muted)';
+  return `<div style="display:flex;align-items:center;gap:12px;padding:11px;border:1px solid var(--border);border-radius:11px">
+    <div style="width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:${c}">${score}</div>
+    <div style="min-width:0"><div style="font-weight:700;color:var(--teal)">${inc}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${chg}</div></div>
+    <span class="sla ${cls}" style="margin-left:auto">${cls==='risk'?'High match':'Low match'}</span></div>`;
+}
 function sparkArea(){
   const d=[8,11,9,14,12,18,15,21,17,13,19,24,20,24],w=560,h=150,mx=Math.max(...d);
   const pts=d.map((v,i)=>[i*(w/(d.length-1)),h-10-(v/mx)*(h-28)]);
@@ -393,6 +423,58 @@ function listTable(rows,m,setId){
       <td><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></td>
       <td><span class="stt ${r.sc}">${esc(r.st)}</span></td></tr>`).join("")}
   </tbody></table></div>`;
+}
+function vList(setId){
+  const m=META[setId], rows=SETS[setId];
+  return `
+  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">iTop · ${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
+    <div class="r"><button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button></div></div>
+  <div class="toolbar">
+    <div class="seg"><button class="on">All</button><button>Open</button><button>Mine</button><button>Unassigned</button></div>
+    <div class="filt">⚲ Filter</div><div class="filt">↕ Sort</div><div class="filt">⚙ Columns</div>
+    <div class="filt" style="margin-left:auto">Saved views ▾</div>
+  </div>
+  <div class="card" style="margin:0">${listTable(rows,m,setId)}</div>`;
+}
+
+function vRecord(){
+  const r=(SETS[recSet]||INC).find(x=>x.id===recId)||INC[0];
+  const m=META[recSet]||META.incidents;
+  const isAsset=recSet==="assets";
+  return `
+  <div class="banner" data-v="${recSet}">← Back to ${m.title}</div>
+  <div class="rec-top"><div class="meta">
+    <h1>${esc(r.sub)}</h1>
+    <p class="sub"><span class="idlink">${r.id}</span> · ${isAsset?esc(r.cat):'opened 2h ago · origin Portal'}</p></div>
+    <div class="r" style="margin-left:auto;display:flex;gap:9px;align-items:center">
+      <span class="pill p${r.pri}" style="align-self:center">${PRI[r.pri]}</span>
+      <span class="stt ${r.sc}" style="align-self:center">${r.st}</span>
+      <button class="btn ghost">⋯</button><button class="btn teal">${isAsset?'Edit':'Resolve'}</button></div></div>
+  <div class="rec-grid">
+    <div>
+      <div class="fieldset"><div class="fs-h">Details</div><div class="f-rows">
+        ${isAsset?assetFields(r):incFields(r)}
+      </div></div>
+      ${isAsset?'':`<div class="fieldset" style="margin-top:18px"><div class="fs-h">Activity</div><div class="activity">
+        <div class="act cust">${avatar(r.who,r.wc)}<div><div class="who">${esc(r.who)} <span class="tm">· 14 min ago · visible to caller</span></div><div>Identified a likely cause, working on it. Update within the hour.</div></div></div>
+        <div class="act">${avatar('Bhaddru','#12a97e')}<div><div class="who">Bhaddru <span class="tm">· 18 min ago · internal</span></div><div>Correlated with <b>CHG0002231</b> (same CI, completed 2h ago). Score 82/100.</div></div></div>
+        <div class="act">${avatar('—')}<div><div class="who">System <span class="tm">· 2h ago</span></div><div>Created from Portal and assigned to ${esc(r.team)}.</div></div></div>
+      </div></div>`}
+    </div>
+    <div>
+      <div class="fieldset"><div class="fs-h">${isAsset?'Asset':'Assignment'}</div><div class="f-rows" style="grid-template-columns:1fr">
+        ${isAsset?`
+        <div class="frow"><label>Owner</label><div class="fv">${avatar(r.who,r.wc)} ${esc(r.who)}</div></div>
+        <div class="frow"><label>State</label><div class="fv">${r.st}</div></div>
+        <div class="frow"><label>Linked service</label><div class="fv">${esc(r.svc)}</div></div>
+        `:`
+        <div class="frow"><label>Team</label><div class="fv">${esc(r.team)}</div></div>
+        <div class="frow"><label>Assignee</label><div class="fv">${avatar(r.who,r.wc)} ${esc(r.who)}</div></div>
+        <div class="frow"><label>TTR SLA</label><div class="fv"><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></div></div>`}
+      </div></div>
+      <div class="help" style="margin-top:14px">💡 Say to Bhaddru: <b>"reassign ${r.id} to ${isAsset?'procurement':'the network team'}"</b> — it drafts the change for your approval. <a href="#">Docs →</a></div>
+    </div>
+  </div>`;
 }
 function incFields(r){return `
   <div class="frow"><label>Caller</label><div class="fv">${esc(r.caller)}</div></div>
@@ -418,14 +500,12 @@ function vReports(){
   const segs=donut.map(([l,v,c])=>{const dash=(v/100)*circ;const s=`<circle cx="70" cy="70" r="52" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`;acc+=dash;return s;}).join("");
   return `
   <div class="page-h"><div><h1>Reports</h1><p class="sub">Ask in English, or open a saved report</p></div>
-    <div class="r"><button class="btn ghost" data-newreport title="Build a report and pick 'Email weekly' as delivery">Schedule ▾</button><button class="btn teal" data-newreport>＋ New report</button></div></div>
-  <div class="banner" data-newreport>✦ Try: "report P1 incidents by team this month" — Floppy AI builds and saves it.</div>
-  <div id="repHolder" style="margin-bottom:18px"></div>
-  <h3 style="margin:4px 0 12px">Sample charts <span class="tag">sample data</span></h3>
+    <div class="r"><button class="btn ghost">Schedule ▾</button><button class="btn teal">＋ New report</button></div></div>
+  <div class="banner">✦ Try: "report P1 incidents by team this month" — Bhaddru builds and saves it.</div>
   <div class="rep-grid">
-    <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link" data-sample-csv="team">Export</span></div>
+    <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link">Export</span></div>
       <div style="padding:18px"><div class="bars">${byTeam.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="track"><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><span class="num">${v}</span></div>`).join("")}</div></div></div>
-    <div class="card"><div class="c-h"><h3>Status mix</h3><span class="link" data-sample-csv="status">Export</span></div>
+    <div class="card"><div class="c-h"><h3>Status mix</h3><span class="link">Export</span></div>
       <div style="padding:18px"><div class="donut-wrap">
         <svg width="140" height="140" viewBox="0 0 140 140">${segs}<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">58%</text><text x="70" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">resolved</text></svg>
         <div class="legend">${donut.map(([l,v,c])=>`<div class="li"><span class="sw" style="background:${c}"></span>${l} · ${v}%</div>`).join("")}</div>
@@ -434,23 +514,34 @@ function vReports(){
   <div class="card"><div class="c-h"><h3>Resolution trend · 14 days</h3></div><div style="padding:16px 18px">${sparkArea()}</div></div>`;
 }
 
+function vPortal(){
+  const cats=[["🖥️","Hardware","Laptops, monitors, peripherals"],["🔑","Access","Apps, drives, permissions"],["✉️","Email & Collab","Mailboxes, groups, lists"],["🛠️","Software","Install or request a licence"],["🌐","Network","VPN, Wi-Fi, connectivity"],["❓","Something else","Report an issue or ask IT"]];
+  return `
+  <div class="portal-hero"><h2>How can we help, Shaheen?</h2><p>Report an issue or request something from IT — tracked end to end.</p>
+    <div class="portal-search">🔎<input placeholder="Describe your issue in plain English…"><button class="btn teal">Get help</button></div></div>
+  <div class="page-h"><div><h1 style="font-size:19px">Browse the catalog</h1></div></div>
+  <div class="cat-grid">${cats.map(([i,t,d])=>`<div class="cat" data-portal="${t}"><div class="ci">${i}</div><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <div class="card"><div class="c-h"><h3>My open tickets</h3><a class="link" data-v="requests">View all →</a></div>
+    ${listTable([INC[0],REQ[1],REQ[3]],{cols:["ID","Subject","Priority","Owner","SLA","Status"]},"requests")}</div>`;
+}
+
 function vStudio(){
   return `
   <div class="page-h"><div><h1>Builder Studio</h1><p class="sub">Build anything a ServiceNow developer builds — just by asking. A few questions, then approve. No code.</p></div>
-    <div class="r"><span class="tag" style="align-self:center">Floppy AI · LIVE</span></div></div>
+    <div class="r"><span class="tag" style="align-self:center">Bhaddru · LIVE</span></div></div>
   <div class="studio-wrap">
     <div class="chatbox"><div class="chat-body" id="chatBody"></div>
       <div class="chat-in"><input id="studioIn" placeholder="Describe what to build… e.g. 'a dashboard of P1 incidents'"><button class="btn teal" id="studioSend">Send</button></div></div>
     <div class="spec"><h4>Build spec <span class="tag" id="specTag">waiting</span></h4>
       <div id="specBody"><div class="sr" style="border:none;color:var(--muted)">Pick what to build and answer a few questions — the spec fills in here.</div></div>
-      <div class="approve-bar" id="approveBar" hidden><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost" id="studioEdit" title="Answer the questions again">Edit</button></div>
+      <div class="approve-bar" id="approveBar" hidden><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost">Edit</button></div>
       <div class="help" style="margin-top:12px">Nothing changes in your instance until you approve. Every build is versioned and reversible. <a href="#">Learn more →</a></div>
     </div>
   </div>`;
 }
 function vBhaddru(){
   return `
-  <div class="page-h"><div><h1>Floppy AI <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
+  <div class="page-h"><div><h1>Bhaddru Agent <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
   <div class="kpis">
     <div class="kpi"><div class="l">Actions suggested today</div><div class="v">37</div><div class="d up">29 approved</div></div>
     <div class="kpi"><div class="l">Auto-triaged</div><div class="v">22</div><div class="d up">incidents routed</div></div>
@@ -467,13 +558,8 @@ function vBhaddru(){
 function approveItem(ic,t,sub){return `<div style="display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)">
   <div style="width:36px;height:36px;border-radius:10px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:16px">${ic}</div>
   <div style="min-width:0"><div style="font-weight:700">${esc(t)}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${esc(sub)}</div></div>
-  <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost" data-dismiss>Dismiss</button></div></div>`;}
+  <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost">Dismiss</button></div></div>`;}
 
-/* Board stories added in this browser (Phase 3 board has no server store yet). */
-function lsGet(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-const noteMe=id=>lsGet("itsm.notifyme",[]).includes(id);
-function boardWithLocal(){const extra=lsGet("itsm.stories",[]);return BOARD.map((c,i)=>i===0?{...c,items:[...c.items,...extra]}:c);}
 const BTYPE={Epic:"#e5484d",Story:"#3e7bfa",Enhancement:"#8b5cf6",Bug:"#f43f5e"};
 const BOARD=[
   {n:"Backlog",c:"#94a3b8",items:[["ITSM-145","Bug","Wide table overflows side panel",2,"RM","#f08c3a"],["ITSM-150","Enhancement","OAuth connect by words",5,"SA","#12a97e"]]},
@@ -484,9 +570,8 @@ const BOARD=[
 ];
 function vBoard(){
   return `<div class="page-h"><div><h1>Sprint Board</h1><p class="sub">Jira-style Kanban · Epics → Stories → Enhancements → Bugs · Sprint 24</p></div>
-    <div class="r"><button class="btn ghost" data-soon="Only Sprint 24 exists so far. More sprints come with the Phase 3 agile module.">Sprint 24 ▾</button><button class="btn teal" data-newstory title="Adds a story to Backlog (kept in this browser)">＋ New story</button></div></div>
-  <div id="storyForm"></div>
-  <div class="board">${boardWithLocal().map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
+    <div class="r"><button class="btn ghost">Sprint 24 ▾</button><button class="btn teal">＋ New story</button></div></div>
+  <div class="board">${BOARD.map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
     ${col.items.map(([k,ty,t,pts,who,wc])=>`<div class="scard"><span class="s-type" style="color:${BTYPE[ty]}">${ty}</span><div class="s-title">${esc(t)}</div><div class="s-foot"><span class="s-key">${k}</span><span class="pts">${pts} pts</span>${avatar(who,wc)}</div></div>`).join("")}</div>`).join("")}</div>`;
 }
 const MODULES={
@@ -498,7 +583,7 @@ const MODULES={
   rest:["{ }","REST Explorer","Postman-style — method, URL, headers, auth, body, with a live response pane.",["Run calls & read responses","Saved requests & environments","Generate from an English description"]],
   dashboards:["◳","Dashboards","Type what you want to see; answer a few questions; get a full dashboard.",["Built by one sentence","Drag tiles to rearrange","Share or set as home"]],
   notifications:["✉","Notifications & Email","Notification rules and email templates, written and edited in plain language.",["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
-  users:["◐","Users & Groups","People, teams and assignment groups.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
+  users:["◐","Users & Groups","People, teams and assignment groups mapped to iTop persons and teams.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
   roles:["⚿","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
   spm:["◉","Portfolio (SPM)","Phase 3 — strategic portfolio management: demands, projects, roadmaps and capacity.",["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
 };
@@ -507,378 +592,34 @@ function vModule(id){
   const m=MODULES[id];if(!m)return `<div class="page-h"><div><h1>${esc(id)}</h1></div></div>`;
   const [ic,title,desc,feats]=m;const phase=id==='spm'?'Phase 3':null;
   return `<div class="page-h"><div><h1>${title} ${phase?`<span class="tag">${phase}</span>`:''}</h1></div>
-    <div class="r">${phase?`<button class="btn ghost" data-notifyme="${id}">${noteMe(id)?"✓ You'll be told":"Notify me"}</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
-  ${RULE_PAGE[id]?`<div id="ruleHolder"></div>`:""}
+    <div class="r">${phase?`<button class="btn ghost">Notify me</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
   <div class="mod-hero"><div class="mi">${ic}</div><div><div style="font-weight:800;font-size:16px">${title}</div><p class="sub" style="margin-top:4px">${esc(desc)}</p></div></div>
   <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
   <div class="banner" style="margin-top:16px" data-v="studio">✦ Try in Builder Studio: "${esc(sampleCmd(id))}" →</div>`;
 }
 
-/* ================= LIVE DATA (itsm-api) ================= */
-const STATUS={new:["New","new"],assigned:["Assigned","inprog"],pending:["Pending","pending"],escalated_tto:["Escalated","pending"],escalated_ttr:["Escalated","pending"],
-  waiting_for_approval:["Awaiting approval","pending"],approved:["Approved","inprog"],rejected:["Rejected","closed"],resolved:["Resolved","resolved"],closed:["Closed","closed"],
-  planned:["Planned","pending"],implemented:["Implemented","resolved"],production:["In production","resolved"],active:["Active","inprog"],implementation:["Implementation","inprog"],stock:["In stock","new"],obsolete:["Obsolete","closed"]};
-const DONE=new Set(["resolved","closed"]);
-const SLA_H={1:4,2:8,3:24,4:72};
-const COLORS=["#12a97e","#3e7bfa","#e8820c","#8b5cf6","#e5484d","#0ea574","#f08c3a"];
-const colorOf=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length];};
-const D={me:null,incidents:[],requests:[],changes:[],cis:[],teams:[],tasks:[],approvals:[],orders:[],catalog:[],loaded:false,loading:null,authNeeded:false,error:null};
-const isAdminMe=()=>!!(D.me&&(D.me.roles||[]).includes("Administrator"));
-const isAgentMe=()=>!!(D.me&&(D.me.roles||[]).some(r=>!/^portal/i.test(r)));
-const firstName=()=>D.me?String(D.me.name||D.me.login).split(" ")[0]:"there";
-function ago(iso){if(!iso)return"—";const m=Math.round((Date.now()-Date.parse(iso))/60000);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<48)return h+"h ago";return Math.round(h/24)+"d ago";}
-function slaOf(r){
-  if(DONE.has(r.status))return{t:"Met",risk:false};
-  const tgt=SLA_H[r.priority];if(!tgt||!r.createdAt)return{t:"—",risk:false};
-  const left=Date.parse(r.createdAt)+tgt*3600000-Date.now();
-  const esc_=/^escalated/.test(r.status);
-  if(left<=0)return{t:"Breached",risk:true};
-  const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
-  return{t:(h>=24?Math.floor(h/24)+"d "+String(h%24).padStart(2,"0")+":"+String(m).padStart(2,"0"):String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"))+" left",risk:esc_||left<=tgt*3600000*0.25};
-}
-function ticketRow(r){const s=STATUS[r.status]||[r.status||"—","new"];const sl=slaOf(r);const who=r.agent?.name||"Unassigned";
-  return{id:r.ref,apiId:r.id,sub:r.title,pri:r.priority||4,who,wc:r.agent?colorOf(who):"#8a96a6",sla:sl.t,risk:sl.risk,st:s[0],sc:s[1],raw:r,
-    caller:r.caller?.name||"—",team:r.team?.name||"—",svc:r.service?.name||"—",status:r.status,createdAt:r.createdAt};}
-function changeRow(r){const s=STATUS[r.status]||[r.status||"—","new"];const who=r.manager?.name||r.requestor?.name||"—";
-  return{id:r.ref,apiId:r.id,sub:r.title,pri:3,who,wc:colorOf(who),sla:r.startAt?new Date(r.startAt).toLocaleDateString():"—",risk:false,st:s[0],sc:s[1],raw:r,status:r.status};}
-function ciRow(r){const s=STATUS[r.status]||[r.status||"—","new"];const crit={high:1,medium:2,low:3}[r.criticality]||4;const who=r.organization?.name||"—";
-  return{id:"CI-"+r.id,apiId:r.id,sub:r.name,pri:crit,who,wc:colorOf(who),sla:r.type||"—",risk:false,st:s[0],sc:s[1],raw:r,status:r.status};}
-async function getAll(path){const out=[];for(let off=0;off<1000;off+=200){const j=await api("GET",path+(path.includes("?")?"&":"?")+"limit=200&offset="+off);out.push(...j.items);if(out.length>=j.total||j.items.length<200)break;}return out;}
-async function loadAll(force){
-  if(D.loading&&!force)return D.loading;
-  D.loading=(async()=>{
-    try{D.me=await api("GET","/api/me");D.authNeeded=false;}
-    catch(e){if(e.status===401){D.authNeeded=true;D.loaded=true;return;}D.error=e.message;D.loaded=true;return;}
-    const agent=isAgentMe();
-    const jobs={catalog:api("GET","/api/catalog"),orders:api("GET","/api/orders")};
-    if(agent)Object.assign(jobs,{incidents:getAll("/api/incidents"),requests:getAll("/api/requests"),changes:getAll("/api/changes"),cis:getAll("/api/cis"),teams:getAll("/api/teams"),
-      tasks:api("GET","/api/fulfillment-tasks?state=all"),approvals:api("GET","/api/approvals"),allOrders:api("GET","/api/orders?scope=all")});
-    const keys=Object.keys(jobs);const res=await Promise.allSettled(Object.values(jobs));
-    const errs=[];
-    res.forEach((r,i)=>{const k=keys[i];if(r.status==="rejected"){errs.push(k+": "+r.reason.message);return;}
-      const v=r.value;
-      if(k==="incidents"||k==="requests")D[k]=v.map(ticketRow).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-      else if(k==="changes")D.changes=v.map(changeRow);
-      else if(k==="cis")D.cis=v.map(ciRow);
-      else if(k==="teams")D.teams=v;
-      else if(k==="tasks")D.tasks=v.items;
-      else if(k==="approvals")D.approvals=v.items;
-      else if(k==="orders")D.orders=v.items;
-      else if(k==="allOrders")D.allOrders=v.items;
-      else if(k==="catalog")D.catalog=v.items;});
-    D.error=errs.length?errs.join(" · "):null;
-    SETS.incidents=D.incidents;SETS.requests=D.requests;SETS.changes=D.changes;SETS.cmdb=D.cis;
-    const open=a=>a.filter(r=>!DONE.has(r.status)).length;
-    const setB=(id,v)=>{const n=NAV.find(x=>x.id===id);if(n)n.badge=v?String(v):"";};
-    setB("incidents",open(D.incidents));setB("requests",open(D.requests));setB("changes",D.changes.filter(c=>!["closed","implemented","production"].includes(c.status)).length);
-    setB("tasks",D.tasks.filter(t=>["open","in_progress"].includes(t.state)).length);setB("catalog",D.approvals.length);
-    D.loaded=true;
-  })().finally(()=>{D.loading=null;});
-  return D.loading;
-}
-async function refresh(){await loadAll(true);render();}
-function needData(){
-  if(D.authNeeded){const c=$("#canvas");c.innerHTML=`<div class="page-h"><div><h1>Sign in</h1><p class="sub">Sign in to the ITSM service desk.</p></div></div>`;c.appendChild(signInBox(()=>refresh()));return true;}
-  if(!D.loaded){$("#canvas").innerHTML=`<div class="help" style="padding:20px">Loading live data…</div>`;loadAll().then(render);return true;}
-  return false;}
-const errBanner=()=>D.error?`<div class="banner" style="background:var(--p1-bg);color:var(--crit)">Some data couldn't load: ${esc(D.error)} <a class="link" data-refresh>Retry</a></div>`:"";
-const fmtDate=iso=>iso?new Date(iso).toLocaleString():"—";
-
-/* ---------- dashboard ---------- */
-function vDashboard(){
-  const inc=D.incidents,openInc=inc.filter(r=>!DONE.has(r.status));
-  const today=new Date().toDateString();
-  const resolvedToday=[...D.incidents,...D.requests].filter(r=>r.raw.resolvedAt&&new Date(r.raw.resolvedAt).toDateString()===today).length;
-  const atRisk=[...openInc,...D.requests.filter(r=>!DONE.has(r.status))].filter(r=>r.risk).length;
-  const openTasks=D.tasks.filter(t=>["open","in_progress"].includes(t.state)).length;
-  const kpis=[
-    {l:"Open Incidents",v:openInc.length,d:inc.length+" in total",c:"neu",go:"incidents"},
-    {l:"SLA At Risk",v:atRisk,d:"incidents + requests near or past target",c:atRisk?"dn":"up",alert:atRisk>0,go:"incidents"},
-    {l:"Resolved Today",v:resolvedToday,d:"incidents + requests",c:"up"},
-    isAdminMe()?{l:"Waiting for approval",v:D.approvals.length,d:"catalog orders",c:D.approvals.length?"dn":"neu",alert:D.approvals.length>0,go:"catalog"}
-              :{l:"Open fulfillment tasks",v:openTasks,d:"from catalog orders",c:"neu",go:"tasks"},
-  ];
-  const byPri=[1,2,3,4].map(p=>[PRI[p],openInc.filter(r=>r.pri===p).length]);const mx=Math.max(1,...byPri.map(x=>x[1]));
-  return `${errBanner()}
-  <div class="user-chip">${avatar(D.me.name||D.me.login,'#12a97e')}<div><div class="n">${esc(D.me.name||D.me.login)}</div><div class="ro">${esc((D.me.roles||[]).join(", ")||"User")}</div></div></div>
-  <div class="page-h"><div><h1>Service Desk</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Live overview</p></div>
-    <div class="r"><button class="btn ghost" data-refresh>↻ Refresh</button><button class="btn teal" data-v="portal">＋ Request something</button></div></div>
-  <div class="kpis">${kpis.map(k=>`<div class="kpi ${k.alert?'alert':''}" ${k.go?`data-v="${k.go}" style="cursor:pointer"`:""}><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="d ${k.c}">${esc(k.d)}</div></div>`).join("")}</div>
-  <div class="card"><div class="c-h"><h3>Recent Incidents</h3><a class="link" data-v="incidents">View all →</a></div>
-    ${inc.length?listTable(inc.slice(0,5),META.incidents,"incidents"):`<div class="help" style="padding:16px 18px">No incidents yet.</div>`}</div>
-  <div class="rep-grid">
-    <div class="card"><div class="c-h"><h3>Open incidents by priority</h3></div><div style="padding:18px"><div class="bars">${byPri.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="track"><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><span class="num">${v}</span></div>`).join("")}</div></div></div>
-    <div class="card"><div class="c-h"><h3>Latest catalog orders</h3><a class="link" data-v="catalog">Catalog →</a></div>
-      <div style="padding:6px 18px 14px">${((D.allOrders||D.orders)||[]).slice(0,5).map(o=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-        <div style="min-width:0"><div style="font-weight:700">${esc(o.itemName)} <span class="idlink" data-ticket="${o.ticketType}:${o.ticketId}">${esc(o.ticketRef)}</span></div><div class="help">${esc(o.requestedBy.name)} · ${ago(o.createdAt)}</div></div>
-        <span class="stt ${ORDER_ST[o.state][1]}" style="margin-left:auto">${ORDER_ST[o.state][0]}</span></div>`).join("")||`<div class="help">No orders yet. <a class="link" data-v="portal">Order something →</a></div>`}</div></div>
-  </div>
-  <div id="homeDash"></div>`;
-}
-const ORDER_ST={awaiting_approval:["Awaiting approval","pending"],in_fulfillment:["In fulfillment","inprog"],fulfilled:["Fulfilled","resolved"],rejected:["Rejected","closed"],cancelled:["Cancelled","closed"],logged:["Logged as incident","inprog"]};
-
-/* ---------- lists ---------- */
-let listMode="all",listQ="";
-function vList(setId){
-  if(setId==="problems")return vModuleNote("problems","Problems","Problem management isn't connected yet. Incidents, requests, changes and the CMDB are live.");
-  if(setId==="assets")return vModule("assets");
-  const m=META[setId];let rows=SETS[setId]||[];
-  const total=rows.length;
-  if(listMode==="open")rows=rows.filter(r=>!DONE.has(r.status));
-  if(listMode==="mine")rows=rows.filter(r=>r.raw&&r.raw.agent&&D.me&&r.raw.agent.name===D.me.name);
-  if(listMode==="unassigned")rows=rows.filter(r=>r.raw&&!r.raw.agent&&!DONE.has(r.status));
-  if(listQ)rows=rows.filter(r=>(r.id+" "+r.sub+" "+r.who).toLowerCase().includes(listQ.toLowerCase()));
-  const ticket=setId==="incidents"||setId==="requests";
-  return `${errBanner()}
-  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${rows.length} of ${total} ${m.noun}${total===1?'':'s'} · live</p></div>
-    <div class="r">${ticket?`<button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button>`:""}</div></div>
-  <div class="toolbar">
-    ${ticket?`<div class="seg">${[["all","All"],["open","Open"],["mine","Mine"],["unassigned","Unassigned"]].map(([k,l])=>`<button class="${listMode===k?'on':''}" data-mode="${k}">${l}</button>`).join("")}</div>`:""}
-    <input class="filt" id="listQ" value="${esc(listQ)}" placeholder="⚲ Filter by number, subject or person" style="min-width:260px">
-    <button class="filt" data-refresh style="margin-left:auto">↻ Refresh</button>
-  </div>
-  <div class="card" style="margin:0">${rows.length?listTable(rows,m,setId):`<div class="help" style="padding:16px 18px">Nothing here${listQ||listMode!=="all"?" for this filter":" yet"}.</div>`}</div>`;
-}
-function vModuleNote(id,title,msg){return `<div class="page-h"><div><h1>${title}</h1></div></div><div class="card" style="padding:18px"><p style="margin:0">${esc(msg)}</p></div>`;}
-
-/* ---------- record ---------- */
-function vRecord(){return `<div class="banner" data-v="${recSet}">← Back to ${META[recSet]?.title||"list"}</div><div id="recBody"><div class="help">Loading…</div></div>`;}
-async function loadRecord(){
-  const holder=$("#recBody");if(!holder)return;
-  const row=(SETS[recSet]||[]).find(x=>x.id===recId);
-  const apiId=row?row.apiId:recId;
-  const path={incidents:"/api/incidents/",requests:"/api/requests/",changes:"/api/changes/",cmdb:"/api/cis/"}[recSet];
-  if(!path){holder.innerHTML=`<div class="help">This record type isn't connected yet.</div>`;return;}
-  try{
-    const r=await api("GET",path+apiId);
-    let order=null;
-    if(recSet==="incidents"||recSet==="requests"){try{order=await api("GET",`/api/orders/by-ticket/${recSet}/${apiId}`);}catch(e){}}
-    holder.innerHTML=recSet==="cmdb"?ciRecord(r):recSet==="changes"?changeRecord(r):ticketRecord(r,order);
-    wireRecord(r,order);
-  }catch(e){holder.innerHTML=`<div class="help">Couldn't load: ${esc(e.message)}</div>`;}
-}
-function fr(l,v,full){return `<div class="frow ${full?'full':''}"><label>${l}</label><div class="fv">${v}</div></div>`;}
-function ticketRecord(r,o){
-  const s=STATUS[r.status]||[r.status,"new"];const sl=slaOf(r);const done=DONE.has(r.status);const agent=isAgentMe();
-  const teamOpts=D.teams.map(t=>`<option value="${t.id}" ${r.team&&r.team.id===t.id?"selected":""}>${esc(t.name)}</option>`).join("");
-  return `<div class="rec-top"><div class="meta"><h1>${esc(r.title)}</h1>
-      <p class="sub"><span class="idlink">${esc(r.ref)}</span> · opened ${ago(r.createdAt)} · origin ${esc(r.origin||"—")}</p></div>
-    <div class="r" style="margin-left:auto;display:flex;gap:9px;align-items:center">
-      ${r.priority?`<span class="pill p${r.priority}">${PRI[r.priority]}</span>`:""}<span class="stt ${s[1]}">${s[0]}</span></div></div>
-  <div class="rec-grid"><div>
-    <div class="fieldset"><div class="fs-h">Details</div><div class="f-rows">
-      ${fr("Caller",esc(r.caller?.name||"—"))}${fr("Service",esc(r.service?.name||"—"))}${fr("Impact / Urgency",`${r.impact??"—"} / ${r.urgency??"—"}`)}${fr("Status",s[0])}
-      ${fr("Description",`<div style="white-space:pre-line;font-weight:500">${esc(r.description||"—")}</div>`,true)}
-      ${r.solution?fr("Solution",`<div style="white-space:pre-line;font-weight:500">${esc(r.solution)}</div>`,true):""}</div></div>
-    ${o?orderPanel(o):""}
-    <div class="fieldset" style="margin-top:18px"><div class="fs-h">Activity</div><div class="activity">
-      ${(r.comments||[]).slice().reverse().map(c=>`<div class="act">${avatar(c.author||"—",colorOf(c.author))}<div><div class="who">${esc(c.author||"—")} <span class="tm">· ${ago(c.date)}</span></div><div style="white-space:pre-line">${esc(c.message)}</div></div></div>`).join("")||`<div class="help" style="padding:10px 0">No activity yet.</div>`}
-      <form id="cmtForm" style="display:flex;gap:8px;padding-top:12px"><input name="m" required placeholder="Add a comment (the caller sees it)" style="flex:1;padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)"><button class="btn teal" type="submit">Post</button></form>
-    </div></div>
-  </div><div>
-    <div class="fieldset"><div class="fs-h">Assignment</div><div class="f-rows" style="grid-template-columns:1fr">
-      ${fr("Team",esc(r.team?.name||"—"))}${fr("Assignee",`${avatar(r.agent?.name||"Unassigned")} ${esc(r.agent?.name||"Unassigned")}`)}
-      ${fr("SLA",`<span class="sla ${sl.risk?'risk':'ok'}">${esc(sl.t)}</span><div class="help">Target: P1 4h, P2 8h, P3 24h, P4 72h.</div>`)}</div></div>
-    ${agent&&!done?`<div class="fieldset" style="margin-top:14px"><div class="fs-h">Work it</div><div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
-      <label class="help">Assign to a team and to me</label>
-      <div style="display:flex;gap:8px"><select id="asTeam" style="flex:1;padding:8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">${teamOpts||'<option value="">No teams yet</option>'}</select><button class="btn ghost" id="btnAssign">Assign to me</button></div>
-      <label class="help">Resolve with a solution the caller will see</label>
-      <textarea id="solTxt" rows="3" placeholder="What fixed it?" style="padding:8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)"></textarea>
-      <button class="btn teal" id="btnResolve">Resolve</button>
-      <div class="help" id="recMsg"></div></div></div>`:""}
-    ${agent&&r.status==="resolved"?`<button class="btn ghost" id="btnClose" style="margin-top:12px;width:100%">Close ticket</button><div class="help" id="recMsg"></div>`:""}
-  </div></div>`;
-}
-function orderPanel(o){
-  const ap=o.approval;const st=ORDER_ST[o.state];
-  return `<div class="fieldset" style="margin-top:18px"><div class="fs-h">Catalog order ${esc(o.number)} · ${esc(o.itemName)} <span class="stt ${st[1]}" style="float:right">${st[0]}</span></div>
-  <div class="f-rows">${o.answers.map(a=>fr(esc(a.label),esc(a.value))).join("")}
-    ${fr("Approval",ap.required?`${esc(ap.state)}${ap.by?` by ${esc(ap.by.name)}`:""}${ap.note?` — ${esc(ap.note)}`:""}`:"Not needed")}
-    ${fr("Requested by",esc(o.requestedBy.name))}</div>
-  ${o.state==="awaiting_approval"&&isAdminMe()?approvalButtons(o):""}
-  ${o.tasks.length?`<div class="tbl-wrap"><table><thead><tr><th>Task</th><th>Title</th><th>Team</th><th>State</th><th>Assignee</th></tr></thead><tbody>
-    ${o.tasks.map(t=>`<tr><td><span class="idlink">${esc(t.number)}</span></td><td>${esc(t.title)}</td><td>${esc(t.team)}</td><td><span class="stt ${TASK_ST[t.state][1]}">${TASK_ST[t.state][0]}</span></td><td>${esc(t.assignee?.name||"—")}</td></tr>`).join("")}</tbody></table></div>`:""}
-  ${o.ticketSync&&o.ticketSync.ok===false?`<div class="banner" style="margin:12px 18px;background:var(--p2-bg);color:var(--p2)">${esc(o.ticketSync.error)}</div>`:""}
-  <details style="padding:10px 18px"><summary class="help" style="cursor:pointer">History (${o.history.length})</summary>${o.history.map(h=>`<div class="help">${fmtDate(h.at)} · ${esc(h.who)} · ${esc(h.what)}</div>`).join("")}</details></div>`;
-}
-const TASK_ST={open:["Open","new"],in_progress:["In progress","inprog"],closed:["Closed","resolved"],cancelled:["Cancelled","closed"]};
-function approvalButtons(o){return `<div style="padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" data-apr="${esc(o.id)}">
-  <input data-note placeholder="Note (required to reject)" style="flex:1;min-width:180px;padding:8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">
-  <button class="btn teal" data-decide="approve">Approve</button><button class="btn ghost" data-decide="reject">Reject</button>
-  ${o.requestedBy.login===D.me.login?`<span class="help">This is your own order.</span>`:""}</div>`;}
-function wireApprovals(root){
-  root.querySelectorAll("[data-apr]").forEach(box=>box.querySelectorAll("[data-decide]").forEach(b=>b.onclick=async()=>{
-    const note=box.querySelector("[data-note]").value.trim();
-    b.disabled=true;
-    try{await api("POST",`/api/orders/${encodeURIComponent(box.dataset.apr)}/approval`,{decision:b.dataset.decide,note});toast(b.dataset.decide==="approve"?"Approved — tasks created":"Rejected");await refresh();}
-    catch(e){toast(e.message);b.disabled=false;}}));}
-function wireRecord(r,o){
-  const h=$("#recBody");const msg=t=>{const m=$("#recMsg");if(m)m.textContent=t;};
-  wireApprovals(h);
-  const cf=$("#cmtForm");if(cf)cf.onsubmit=async e=>{e.preventDefault();const m=e.target.m.value.trim();if(!m)return;
-    try{await api("POST",`/api/${recSet}/${r.id}/comments`,{message:m});toast("Comment posted");loadRecord();}catch(err){toast(err.message);}};
-  const ba=$("#btnAssign");if(ba)ba.onclick=async()=>{const team=Number($("#asTeam").value);if(!team){msg("Pick a team first.");return;}
-    try{await api("PATCH",`/api/${recSet}/${r.id}`,{status:"assigned",team,agent:D.me.contactId||undefined});toast("Assigned");await loadAll(true);loadRecord();}catch(err){msg(err.message);}};
-  const br=$("#btnResolve");if(br)br.onclick=async()=>{const s=$("#solTxt").value.trim();if(!s){msg("Write the solution first.");return;}
-    try{await api("PATCH",`/api/${recSet}/${r.id}`,{status:"resolved",solution:s});toast("Resolved");await loadAll(true);loadRecord();}catch(err){msg(err.message);}};
-  const bc=$("#btnClose");if(bc)bc.onclick=async()=>{try{await api("PATCH",`/api/${recSet}/${r.id}`,{status:"closed"});toast("Closed");await loadAll(true);loadRecord();}catch(err){msg(err.message);}};
-}
-function ciRecord(r){const s=STATUS[r.status]||[r.status,"new"];
-  return `<div class="rec-top"><div class="meta"><h1>${esc(r.name)}</h1><p class="sub"><span class="idlink">CI-${r.id}</span> · ${esc(r.type||"")}</p></div></div>
-  <div class="fieldset"><div class="fs-h">Configuration item</div><div class="f-rows">
-  ${fr("Type",esc(r.type||"—"))}${fr("Status",s[0])}${fr("Criticality",esc(r.criticality||"—"))}${fr("Organization",esc(r.organization?.name||"—"))}${fr("In production since",esc(r.productionAt||"—"))}${fr("Description",esc(r.description||"—"),true)}</div></div>`;}
-function changeRecord(r){const s=STATUS[r.status]||[r.status,"new"];
-  return `<div class="rec-top"><div class="meta"><h1>${esc(r.title)}</h1><p class="sub"><span class="idlink">${esc(r.ref)}</span> · ${esc(r.type||"")}</p></div><div class="r" style="margin-left:auto"><span class="stt ${s[1]}">${s[0]}</span></div></div>
-  <div class="fieldset"><div class="fs-h">Change</div><div class="f-rows">
-  ${fr("Category",esc(r.category||"—"))}${fr("Requestor",esc(r.requestor?.name||"—"))}${fr("Manager",esc(r.manager?.name||"—"))}${fr("Status",s[0])}
-  ${fr("Planned start",fmtDate(r.startAt))}${fr("Planned end",fmtDate(r.endAt))}${fr("Description",`<div style="white-space:pre-line">${esc(r.description||"—")}</div>`,true)}</div></div>`;}
-
-/* ---------- portal: browse, order, track ---------- */
-const PCATS=[["🖥️","Hardware","Laptops, printers, peripherals","hardware"],["🔑","Access","Apps, drives, permissions","access"],["✉️","Email & Collab","Mailboxes, groups, lists","email"],["🛠️","Software","Install or request a licence","software"],["🌐","Network","VPN, Wi-Fi, connectivity","network"],["❓","Something else","Report an issue or ask IT","other"]];
-let portal={cat:null,item:null,q:"",done:null};
-function vPortal(){
-  if(portal.done)return portalDone();
-  if(portal.item)return portalForm(D.catalog.find(i=>i.id===portal.item));
-  const items=D.catalog.filter(i=>(!portal.cat||i.category===portal.cat)&&(!portal.q||(i.name+" "+i.description).toLowerCase().includes(portal.q.toLowerCase())));
-  const mine=D.orders.slice(0,8);
-  return `${errBanner()}
-  <div class="portal-hero"><h2>How can we help, ${esc(firstName())}?</h2><p>Report an issue or request something from IT — tracked end to end.</p>
-    <form class="portal-search" id="pSearch">🔎<input name="q" value="${esc(portal.q)}" placeholder="What do you need? e.g. laptop, VPN, printer…"><button class="btn teal" type="submit">Get help</button></form></div>
-  ${portal.cat||portal.q?`<div class="banner" data-pclear>← All categories ${portal.q?`· results for "${esc(portal.q)}"`:""}</div>`:`<div class="page-h"><div><h1 style="font-size:19px">Browse the catalog</h1></div></div>
-  <div class="cat-grid">${PCATS.map(([i,t,d,k])=>`<div class="cat" data-pcat="${k}"><div class="ci">${i}</div><b>${t}</b><span>${d}</span></div>`).join("")}</div>`}
-  ${portal.cat||portal.q?`<div class="cat-grid">${items.map(it=>`<div class="cat" data-pitem="${esc(it.id)}"><b>${esc(it.name)}</b><span>${esc(it.description)}</span>
-      <span class="help" style="margin-top:6px">${it.creates==="incident"?"Opens an incident":it.approval==="manager"?"Needs approval":"No approval needed"}</span></div>`).join("")||
-      `<div class="card" style="padding:18px">Nothing matches. <a class="link" data-pissue>Report an issue instead →</a></div>`}</div>`:""}
-  <div class="card"><div class="c-h"><h3>My requests</h3><span class="help" style="margin-left:auto">Click a number to follow it.</span></div>
-    ${mine.length?`<div class="tbl-wrap"><table><thead><tr><th>Ticket</th><th>Item</th><th>Ordered</th><th>Status</th></tr></thead><tbody>
-      ${mine.map(o=>`<tr data-ticket="${o.ticketType}:${o.ticketId}" style="cursor:pointer"><td><span class="idlink">${esc(o.ticketRef)}</span></td><td>${esc(o.itemName)}</td><td>${ago(o.createdAt)}</td><td><span class="stt ${ORDER_ST[o.state][1]}">${ORDER_ST[o.state][0]}</span></td></tr>`).join("")}</tbody></table></div>`
-      :`<div class="help" style="padding:16px 18px">You haven't ordered anything yet.</div>`}</div>`;
-}
-function portalForm(it){
-  if(!it)return `<div class="card" style="padding:18px">That item is no longer available. <a class="link" data-pclear>Back to the catalog</a></div>`;
-  const field=q=>{const base=`name="${esc(q.key)}" ${q.required?"required":""} style="width:100%;padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)"`;
-    const input=q.type==="choice"?`<select ${base}><option value="">Choose…</option>${q.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`
-      :q.type==="textarea"?`<textarea rows="4" ${base}></textarea>`:`<input ${base}>`;
-    return `<label style="display:flex;flex-direction:column;gap:5px"><b>${esc(q.label)}${q.required?' <span style="color:var(--crit)">*</span>':""}</b>${input}${q.help?`<span class="help">${esc(q.help)}</span>`:""}</label>`;};
-  return `<div class="banner" data-pback>← Back</div>
-  <div class="page-h"><div><h1>${esc(it.name)}</h1><p class="sub">${esc(it.description)}</p></div></div>
-  <div class="rec-grid"><form class="card" id="orderForm" style="padding:18px;display:flex;flex-direction:column;gap:14px">${it.questions.map(field).join("")}
-    <div style="display:flex;gap:10px;align-items:center"><button class="btn teal" type="submit">${it.creates==="incident"?"Report issue":"Submit request"}</button><span class="help" id="orderMsg"></span></div></form>
-  <div class="card" style="padding:18px"><b>What happens next</b><ol class="help" style="padding-left:18px;margin:8px 0">
-    <li>${it.creates==="incident"?"An incident is opened for the Service Desk.":"A request ticket is created for you."}</li>
-    ${it.creates==="incident"?"":`<li>${it.approval==="manager"?"An approver reviews it.":"No approval needed."}</li><li>${it.tasks.map(t=>esc(t.team)+": "+esc(t.title)).join("; ")}</li><li>When every task is done, your request is resolved and you see the result here.</li>`}</ol>
-    ${it.help?`<div class="help">${esc(it.help)}</div>`:""}</div></div>`;
-}
-function portalDone(){const {order:o,ticket:t}=portal.done;
-  return `<div class="card" style="padding:22px;max-width:640px"><h2 style="margin:0 0 6px">✓ ${o.state==="logged"?"Issue reported":"Request submitted"}</h2>
-  <p>Your ticket is <b class="idlink" data-ticket="${o.ticketType}:${o.ticketId}" style="cursor:pointer">${esc(t.ref)}</b> (order ${esc(o.number)}).</p>
-  <p class="help">${o.state==="awaiting_approval"?"It's waiting for approval. You'll see it move here when it's approved.":o.state==="in_fulfillment"?`Work has started: ${o.tasks.map(x=>esc(x.title)+" ("+esc(x.team)+")").join(", ")}.`:"The Service Desk will pick it up."}</p>
-  <div style="display:flex;gap:10px"><button class="btn teal" data-ticket="${o.ticketType}:${o.ticketId}">Open ticket</button><button class="btn ghost" data-pclear>Back to the portal</button></div></div>`;}
-function wirePortal(c){
-  c.querySelectorAll("[data-pcat]").forEach(x=>x.onclick=()=>{portal.cat=x.dataset.pcat;portal.q="";render();});
-  c.querySelectorAll("[data-pclear]").forEach(x=>x.onclick=()=>{portal={cat:null,item:null,q:"",done:null};render();});
-  c.querySelectorAll("[data-pback]").forEach(x=>x.onclick=()=>{portal.item=null;render();});
-  c.querySelectorAll("[data-pitem]").forEach(x=>x.onclick=()=>{portal.item=x.dataset.pitem;render();});
-  c.querySelectorAll("[data-pissue]").forEach(x=>x.onclick=()=>openIssueForm());
-  const ps=$("#pSearch");if(ps)ps.onsubmit=e=>{e.preventDefault();portal.q=e.target.q.value.trim();portal.cat=null;
-    if(portal.q&&!D.catalog.some(i=>(i.name+" "+i.description).toLowerCase().includes(portal.q.toLowerCase()))){openIssueForm(portal.q);return;}render();};
-  const of=$("#orderForm");if(of)of.onsubmit=async e=>{e.preventDefault();const it=D.catalog.find(i=>i.id===portal.item);
-    const answers={};for(const q of it.questions){const el=of.querySelector(`[name="${CSS.escape(q.key)}"]`);answers[q.key]=((el&&el.value)||"").trim();}
-    const btn=of.querySelector("button[type=submit]");btn.disabled=true;$("#orderMsg").textContent="Submitting…";
-    try{portal.done=await api("POST",`/api/catalog/${encodeURIComponent(it.id)}/order`,{answers});portal.item=null;await loadAll(true);render();}
-    catch(err){$("#orderMsg").textContent=err.message+(err.details?": "+err.details.map(d=>d.message).join(", "):"");btn.disabled=false;}};
-}
-function openIssueForm(summary){const it=D.catalog.find(i=>i.creates==="incident");if(!it){toast("No 'Report an issue' item in the catalog");return;}
-  portal={cat:null,item:it.id,q:"",done:null};go("portal");if(summary){const el=$("#orderForm [name=summary]");if(el)el.value=summary;}}
-
-/* ---------- catalog (agents/admins): approvals + items ---------- */
-function vCatalog(){
-  const admin=isAdminMe();
-  const items=admin?(D.catalogAll||D.catalog):D.catalog;
-  return `${errBanner()}<div class="page-h"><div><h1>Service Catalog</h1><p class="sub">${D.catalog.length} items people can order · each order creates a ticket, then approval and fulfillment tasks.</p></div>
-    <div class="r">${admin?`<button class="btn teal" data-newitem>✦ New item with Builder Studio</button>`:""}<button class="btn ghost" data-v="portal">Open the portal</button></div></div>
-  ${admin?`<div class="card"><div class="c-h"><h3>Waiting for your approval (${D.approvals.length})</h3></div>
-    ${D.approvals.length?D.approvals.map(o=>`<div style="padding:12px 18px;border-bottom:1px solid var(--border)"><div><b>${esc(o.itemName)}</b> · <span class="idlink" data-ticket="${o.ticketType}:${o.ticketId}" style="cursor:pointer">${esc(o.ticketRef)}</span> · ${esc(o.requestedBy.name)} · ${ago(o.createdAt)}</div>
-      <div class="help">${o.answers.map(a=>esc(a.label)+": "+esc(a.value)).join(" · ")}</div>${approvalButtons(o)}</div>`).join(""):`<div class="help" style="padding:14px 18px">Nothing waiting.</div>`}</div>`:""}
-  <div class="card" style="margin:0"><div class="c-h"><h3>Catalog items</h3></div><div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Creates</th><th>Approval</th><th>Fulfillment</th><th></th></tr></thead><tbody>
-    ${items.map(it=>`<tr><td><b>${esc(it.name)}</b>${it.active?"":' <span class="tag">inactive</span>'}<div class="help">${esc(it.description)}</div></td><td>${esc(it.category)}</td><td>${it.creates==="incident"?"Incident":"Request"}</td>
-      <td>${it.approval==="manager"?"Approver":"None"}</td><td class="help">${it.tasks.map(t=>esc(t.team)+": "+esc(t.title)).join("<br>")||"—"}</td>
-      <td style="white-space:nowrap">${it.active?`<button class="btn ghost" data-order="${esc(it.id)}">Order</button>`:""} ${admin?`<button class="btn ghost" data-toggle="${esc(it.id)}" data-active="${it.active?1:0}">${it.active?"Retire":"Restore"}</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>`;
-}
-async function loadCatalogAll(){if(!isAdminMe())return;try{D.catalogAll=(await api("GET","/api/catalog?all=1")).items;}catch(e){}}
-function wireCatalog(c){
-  wireApprovals(c);
-  c.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{portal={cat:null,item:b.dataset.order,q:"",done:null};go("portal");});
-  c.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{try{await api("PATCH","/api/catalog/"+encodeURIComponent(b.dataset.toggle),{active:b.dataset.active!=="1"});await loadCatalogAll();await refresh();}catch(e){toast(e.message);}});
-  c.querySelectorAll("[data-newitem]").forEach(b=>b.onclick=()=>{go("studio");setTimeout(()=>onChip("type:catalog item"),100);});
-}
-
-/* ---------- fulfillment tasks ---------- */
-let taskMode="open";
-function vTasks(){
-  if(!isAgentMe())return vModuleNote("tasks","Tasks","Fulfillment tasks are for agents.");
-  const rows=D.tasks.filter(t=>taskMode==="all"||["open","in_progress"].includes(t.state));
-  return `${errBanner()}<div class="page-h"><div><h1>Fulfillment tasks</h1><p class="sub">Work created by catalog orders. Close every task on an order and its request is resolved.</p></div>
-    <div class="r"><button class="btn ghost" data-refresh>↻ Refresh</button></div></div>
-  <div class="toolbar"><div class="seg"><button class="${taskMode==="open"?"on":""}" data-tmode="open">Open</button><button class="${taskMode==="all"?"on":""}" data-tmode="all">All</button></div></div>
-  <div class="card" style="margin:0">${rows.length?`<div class="tbl-wrap"><table><thead><tr><th>Task</th><th>What</th><th>Team</th><th>Ticket</th><th>State</th><th style="min-width:300px">Action</th></tr></thead><tbody>
-    ${rows.map(t=>`<tr><td><span class="idlink">${esc(t.number)}</span><div class="help">${ago(t.createdAt)}</div></td><td><b>${esc(t.title)}</b><div class="help">${esc(t.itemName)}</div></td><td>${esc(t.team)}</td>
-      <td><span class="idlink" data-tref="${esc(t.orderId)}" style="cursor:pointer">${esc(t.ticketRef)}</span></td><td><span class="stt ${TASK_ST[t.state][1]}">${TASK_ST[t.state][0]}</span><div class="help">${esc(t.assignee?.name||"")}</div></td>
-      <td>${["open","in_progress"].includes(t.state)?`<div style="display:flex;gap:6px;flex-wrap:wrap" data-task="${esc(t.id)}">
-        ${t.state==="open"?`<button class="btn ghost" data-act="start">Start</button>`:""}<input data-note placeholder="Note: what was done" style="flex:1;min-width:140px;padding:7px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">
-        <button class="btn teal" data-act="close">Close</button><button class="btn ghost" data-act="cancel">Cancel</button></div>`:`<span class="help">${esc(t.notes.at(-1)?.text||"")}</span>`}</td></tr>`).join("")}</tbody></table></div>`
-    :`<div class="help" style="padding:16px 18px">No ${taskMode==="open"?"open ":""}tasks. They appear when someone orders from the catalog.</div>`}</div>`;
-}
-function wireTasks(c){
-  c.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{taskMode=b.dataset.tmode;render();});
-  c.querySelectorAll("[data-tref]").forEach(x=>x.onclick=()=>{const o=(D.allOrders||[]).find(o=>o.id===x.dataset.tref);if(o)openTicket(o.ticketType,o.ticketId);});
-  c.querySelectorAll("[data-task]").forEach(box=>box.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
-    const note=box.querySelector("[data-note]").value.trim();b.disabled=true;
-    try{const r=await api("POST","/api/fulfillment-tasks/"+encodeURIComponent(box.dataset.task),{action:b.dataset.act,note});
-      toast(r.order.state==="fulfilled"?`All done — ${r.order.ticketRef} resolved`:b.dataset.act==="start"?"Started":b.dataset.act==="close"?"Task closed":"Task cancelled");await refresh();}
-    catch(e){toast(e.message);b.disabled=false;}}));
-}
-function openTicket(type,id){const set=type==="incidents"?"incidents":"requests";const row=(SETS[set]||[]).find(r=>String(r.apiId)===String(id));
-  recSet=set;recId=row?row.id:id;go("record");}
-
 /* ---------------- render / route ---------------- */
-const LIVE_VIEWS=new Set(["dashboard","incidents","requests","changes","cmdb","record","portal","catalog","tasks","problems"]);
 function render(){
   const c=$("#canvas");
-  if(LIVE_VIEWS.has(view)&&needData()){renderNav();return;}
   if(view==="dashboard")c.innerHTML=vDashboard();
-  else if(["incidents","requests","problems","changes","assets","cmdb"].includes(view))c.innerHTML=vList(view);
-  else if(view==="tasks")c.innerHTML=vTasks();
+  else if(["incidents","requests","problems","changes","tasks","assets","cmdb"].includes(view))c.innerHTML=vList(view);
   else if(view==="record")c.innerHTML=vRecord();
   else if(view==="reports")c.innerHTML=vReports();
   else if(view==="portal")c.innerHTML=vPortal();
-  else if(view==="catalog")c.innerHTML=vCatalog();
   else if(view==="studio")c.innerHTML=vStudio();
-  else if(view==="dashboards")c.innerHTML=vDashboards();
   else if(view==="bhaddru")c.innerHTML=vBhaddru();
   else if(view==="board")c.innerHTML=vBoard();
   else c.innerHTML=vModule(view);
   c.scrollTop=0;
   c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
   c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
-  c.querySelectorAll("[data-refresh]").forEach(el=>el.onclick=()=>refresh());
-  c.querySelectorAll("[data-ticket]").forEach(el=>el.onclick=e=>{e.stopPropagation();const [t,id]=el.dataset.ticket.split(":");openTicket(t,id);});
-  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{if(b.dataset.new==="incidents")openIssueForm();else{portal={cat:null,item:null,q:"",done:null};go("portal");}});
-  c.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{listMode=b.dataset.mode;render();});
-  const lq=$("#listQ");if(lq){lq.oninput=()=>{listQ=lq.value;const pos=lq.selectionStart;render();const n=$("#listQ");if(n){n.focus();n.setSelectionRange(pos,pos);}};}
-  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Floppy AI applied it");});
-  if(view==="portal")wirePortal(c);
-  if(view==="catalog")wireCatalog(c);
-  if(view==="tasks")wireTasks(c);
-  if(view==="record")loadRecord();
+  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Bhaddru drafts it for approval"));
+  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
+  c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>toast("Opening "+b.dataset.portal+" request form…"));
   if(view==="studio")wireStudio();
-  if(view==="dashboards")loadDashboards("team",$("#dashHolder"));
-  if(view==="dashboard")loadDashboards("home",$("#homeDash"));
-  if(view==="reports")loadReports($("#repHolder"));
-  if(RULE_PAGE[view])loadRules(RULE_PAGE[view],$("#ruleHolder"));
   renderNav();
 }
-function go(v){if(v!=="portal"&&view==="portal")portal={cat:null,item:null,q:"",done:null};if(v==="catalog"&&isAdminMe()&&!D.catalogAll){loadCatalogAll().then(()=>{if(view==="catalog")render();});}view=v;render();}
+function go(v){view=v;render();}
 
 const BUILD_FLOWS={
   dashboard:{noun:"dashboard",qs:[
@@ -925,241 +666,13 @@ function userMsg(t){const b=$("#chatBody");if(!b)return;const d=document.createE
   d.innerHTML=`<div class="mi">SA</div><div class="bub">${esc(t)}</div>`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function wireStudio(){
   S={flow:null,step:-1,ans:[]};const cb=$("#chatBody");if(cb)cb.innerHTML="";
-  botMsg("Hi "+esc(firstName())+" — I'm your ITSM builder. Tell me what to build and I'll do it. Pick one, or just type a request:",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
+  botMsg("Hi Shaheen — I'm your ITSM builder. Tell me what to build and I'll do it. Pick one, or just type a request:",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
   $("#studioSend").onclick=()=>{const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}};
   $("#studioIn").onkeydown=e=>{if(e.key==="Enter"){const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}}};
-  $("#studioApprove").onclick=approveBuild;
-  $("#studioEdit").onclick=()=>{if(!S.flow)return;userMsg("Edit");const ab=$("#approveBar");if(ab)ab.hidden=true;startFlow(S.flow);};
+  $("#studioApprove").onclick=()=>{toast("✓ Built & added — reversible");botMsg("Done ✓ Your "+(S.flow?BUILD_FLOWS[S.flow].noun:"item")+" is live in the workspace. Build something else?",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));const ab=$("#approveBar");if(ab)ab.hidden=true;};
 }
-/* ---------------- live API (itsm-api) ---------------- */
-const API="https://itsm-api.getservices.ai";
-const HELP_BUILDS="https://github.com/shaheenarifch-arch/itsm/blob/main/server/README.md#builds-and-dashboards-builder-studio";
-class ApiError extends Error{constructor(status,msg,details){super(msg);this.status=status;this.details=details;}}
-async function api(method,path,body){
-  let r;try{r=await fetch(API+path,{method,credentials:"include",headers:body!==undefined?{"Content-Type":"application/json"}:{},body:body!==undefined?JSON.stringify(body):undefined});}
-  catch(e){throw new ApiError(0,"The ITSM service can't be reached right now. Check your connection and try again.");}
-  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
-  if(!r.ok)throw new ApiError(r.status,(j&&j.error&&j.error.message)||("Request failed ("+r.status+")"),j&&j.error&&j.error.details);
-  return j;}
-/** Sign-in box shown wherever the API answers 401. Calls retry() after a successful login. */
-function signInBox(retry){const d=document.createElement("div");d.className="card";d.style.cssText="padding:16px 18px;margin:10px 0;max-width:420px";
-  d.innerHTML=`<b>Sign in to continue</b><div class="help" style="margin:4px 0 10px">Use your ITSM login. Builds and dashboards are saved under your name.</div>
-  <form style="display:flex;flex-direction:column;gap:8px"><input name="l" autocomplete="username" placeholder="Username" required style="padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">
-  <input name="p" type="password" autocomplete="current-password" placeholder="Password" required style="padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)">
-  <button class="btn teal" type="submit">Sign in</button><div class="help" data-err style="color:var(--crit)"></div></form>`;
-  d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target;
-    try{await api("POST","/api/auth/login",{login:f.l.value,password:f.p.value});d.remove();retry();}
-    catch(err){d.querySelector("[data-err]").textContent=err.message;}};
-  return d;}
-const DASH_SPEC={
-  "Open incidents & SLA risk":"open_incidents_sla","Team workload":"team_workload","Asset inventory":"asset_inventory","Change calendar":"change_calendar",
-  "Assignment team":"team","Priority":"priority","Service":"service","Status":"status",
-  "Today":"today","Last 7 days":"7d","Last 30 days":"30d","This quarter":"quarter",
-  "My home view":"home","Share with team":"team","Just preview":"preview"};
-function dashSpecFromAnswers(){const [a,b,c,d]=S.ans;return {shows:DASH_SPEC[a],groupBy:DASH_SPEC[b],period:DASH_SPEC[c],placement:DASH_SPEC[d]};}
-async function approveBuild(){
-  const ab=$("#approveBar"),btn=$("#studioApprove");
-  if(S.flow==="catalog item")return buildCatalogItem();
-  if(S.flow!=="dashboard")return buildRule();
-  const spec=dashSpecFromAnswers();
-  btn.disabled=true;btn.textContent="Building…";
-  try{
-    if(spec.placement==="preview"){
-      const r=await api("POST","/api/dashboards/preview",{spec});
-      botMsg("Here's the preview, from live tickets. Nothing was saved. To keep it, build it again and pick <b>My home view</b> or <b>Share with team</b>.");
-      const b=$("#chatBody");const holder=document.createElement("div");holder.style.margin="6px 0 12px 40px";holder.innerHTML=dashCard({name:"Preview",spec,version:0},r.data,false);b.appendChild(holder);b.scrollTop=b.scrollHeight;
-    }else{
-      const built=await api("POST","/api/builds",{kind:"dashboard",spec});
-      const page=spec.placement==="home"?"dashboard":"dashboards";
-      botMsg(`Done ✓ <b>${esc(built.name)}</b> is saved as version ${built.version} and is on your <a class="link" data-go="${page}">${page==="dashboard"?"Dashboard (home) page":"Dashboards page"} →</a> Changed your mind? <button class="chip" data-undo="${esc(built.id)}">Undo</button>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
-      wireChatLinks();toast("Built & saved as v"+built.version);
-    }
-    if(ab)ab.hidden=true;
-  }catch(e){
-    if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(approveBuild));}
-    else botMsg("Not built: "+esc(e.message));
-  }finally{btn.disabled=false;btn.textContent="Approve & build";}
-}
-
-/* Builder Studio → reports, notifications, flows and roles (saved with POST /api/builds, versioned, undoable). */
-const RULE_SPEC={
-  report:{keys:["on","groupBy","period","deliver"],map:{"SLA breaches":"sla_breaches","Incidents by team":"incidents_by_team","Change success rate":"change_success","Asset lifecycle":"asset_lifecycle",
-    "Team":"team","Service":"service","Priority":"priority","Month":"month","Last 7 days":"7d","Last 30 days":"30d","This quarter":"quarter","This year":"year","On screen":"screen","Email weekly":"email_weekly","Export CSV":"csv"}},
-  notification:{keys:["trigger","notify","channel"],map:{"P1 created":"p1_created","Incident resolved":"incident_resolved","SLA breach":"sla_breach","Change approved":"change_approved",
-    "The caller":"caller","Assignment team":"team","On-call":"oncall","A manager":"manager","Email":"email","Slack":"slack","SMS":"sms","In-app":"inapp"}},
-  flow:{keys:["trigger","action","then"],map:{"A P1 is created":"p1_created","A request is approved":"request_approved","A CI goes down":"ci_down",
-    "Notify on-call":"notify_oncall","Open a bridge":"open_bridge","Create a task":"create_task","Assign a team":"assign_team","Wait for ack":"wait_ack","Escalate in 15m":"escalate_15m","Post an update":"post_update"}},
-  role:{keys:["for","access","approve"],map:{"Service Desk":"service_desk","Fulfiller":"fulfiller","Approver":"approver","Read-only auditor":"auditor",
-    "Incidents":"incidents","Changes":"changes","CMDB & Assets":"cmdb","Everything":"everything","Yes":"yes","No":"no"}},
-};
-const RULE_DONE={
-  report:b=>`It's on the <a class="link" data-go="reports">Reports page →</a>${b.spec.deliver==="email_weekly"?"<br>Weekly email sending isn't connected yet — open it on the Reports page or export CSV.":""}`,
-  notification:b=>`It's live: it fires the next time that happens. You'll see it under the 🔔 bell.${b.spec.channel!=="inapp"?`<br>${b.spec.channel==="sms"?"SMS":b.spec.channel==="slack"?"Slack":"Email"} sending isn't connected yet, so for now each alert lands in the bell and says so.`:""} <a class="link" data-go="notifications">See all notification rules →</a>`,
-  flow:b=>`It's live: it runs the next time that happens and logs each step under the 🔔 bell.${b.spec.trigger==="ci_down"?"<br>CI-down events need a monitoring feed, which isn't connected yet, so this flow won't start until it is.":""} <a class="link" data-go="flow">See all flows →</a>`,
-  role:b=>`Saved as a role definition. <a class="link" data-go="roles">See roles →</a><br>Assigning it to people comes with the Roles &amp; Access module.`,
-};
-async function buildRule(){
-  const kind=S.flow,cfg=RULE_SPEC[kind];const spec={};cfg.keys.forEach((k,i)=>spec[k]=cfg.map[S.ans[i]]);
-  const btn=$("#studioApprove");btn.disabled=true;btn.textContent="Building…";
-  try{
-    const b=await api("POST","/api/builds",{kind,spec});
-    botMsg(`Done ✓ <b>${esc(b.name)}</b> is saved as version ${b.version}. ${RULE_DONE[kind](b)} Changed your mind? <button class="chip" data-undo="${esc(b.id)}">Undo</button>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
-    wireChatLinks();toast("Built & saved as v"+b.version);const ab=$("#approveBar");if(ab)ab.hidden=true;
-  }catch(e){
-    if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(buildRule));}
-    else botMsg("Not built: "+esc(e.message));
-  }finally{btn.disabled=false;btn.textContent="Approve & build";}
-}
-
-/* Saved reports on the Reports page. */
-async function loadReports(holder){
-  if(!holder)return;holder.innerHTML=`<div class="help">Loading saved reports…</div>`;
-  try{
-    const {items}=await api("GET","/api/reports");
-    if(!items.length){holder.innerHTML=`<div class="banner" data-newreport>No saved reports yet. ✦ Build one: answer 4 questions, approve, done →</div>`;return;}
-    const parts=await Promise.all(items.map(b=>api("GET","/api/reports/"+encodeURIComponent(b.id)+"/data").then(r=>reportCard(r.build,r.data)).catch(e=>`<div class="card" style="padding:14px 18px;margin-bottom:16px"><b>${esc(b.name)}</b><div class="help">Couldn't load: ${esc(e.message)}</div></div>`)));
-    holder.innerHTML=`<h3 style="margin:4px 0 12px">Saved reports</h3>`+parts.join("");
-    holder.querySelectorAll("[data-undo-dash]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undoDash,x).then(()=>loadReports(holder)));
-  }catch(e){
-    if(e.status===401){holder.innerHTML="";holder.appendChild(signInBox(()=>loadReports(holder)));}
-    else holder.innerHTML=`<div class="help">Couldn't load saved reports: ${esc(e.message)}</div>`;}
-}
-function reportCard(b,d){
-  return `<div class="card" style="margin-bottom:16px"><div class="c-h"><h3>${esc(b.name)}</h3><span class="tag" style="margin-left:auto">v${b.version}</span>
-    <button class="btn ghost" data-csv="${esc(b.id)}" data-csv-name="${esc(b.name)}" title="Download as a CSV file">Export CSV</button>
-    <button class="btn ghost" data-undo-dash="${esc(b.id)}" title="Go back one version, or remove it if this is the first version">Undo</button></div>
-    <div style="padding:14px 18px">${d.rows.length?`<div class="tbl-wrap"><table><thead><tr>${d.columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
-      ${d.rows.map(r=>`<tr>${d.columns.map(c=>`<td>${esc(r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<div class="help">Nothing in this period yet.</div>`}
-    <div class="help" style="margin-top:10px">${esc(d.notes)} Updated ${esc(new Date(d.generatedAt).toLocaleString())}. <a class="link" href="${HELP_BUILDS}" target="_blank" rel="noopener">How reports work →</a></div></div></div>`;}
-function downloadCsv(name,csv){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=(name||"report").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-
-/* Active rules on the Notifications, Flow Designer and Roles pages. */
-const RULE_PAGE={notifications:"notification",flow:"flow",roles:"role"};
-async function loadRules(kind,holder){
-  if(!holder)return;holder.innerHTML=`<div class="help">Loading…</div>`;
-  try{const {items}=await api("GET","/api/rules");const mine=items.filter(b=>b.kind===kind);
-    holder.innerHTML=`<div class="card" style="margin-top:16px"><div class="c-h"><h3>Live ${kind==="role"?"roles":kind+"s"} (${mine.length})</h3><button class="btn teal" style="margin-left:auto" data-startflow="${kind}">＋ New ${kind}</button></div>
-      ${mine.length?`<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Version</th><th>Built by</th><th>Updated</th><th></th></tr></thead><tbody>${mine.map(b=>`<tr><td>${esc(b.name)}</td><td>v${b.version}</td><td>${esc(b.ownerName||b.owner)}</td><td>${esc(new Date(b.updatedAt).toLocaleString())}</td><td><button class="btn ghost" data-undo-rule="${esc(b.id)}">Undo</button></td></tr>`).join("")}</tbody></table></div>`
-      :`<div class="help" style="padding:14px 18px">None yet. Build one in a few questions.</div>`}</div>`;
-    holder.querySelectorAll("[data-undo-rule]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undoRule,x).then(()=>loadRules(kind,holder)));
-  }catch(e){
-    if(e.status===401){holder.innerHTML="";holder.appendChild(signInBox(()=>loadRules(kind,holder)));}
-    else holder.innerHTML=`<div class="help" style="margin-top:12px">Couldn't load: ${esc(e.message)}</div>`;}
-}
-
-/* The bell: in-app feed from notification rules and flows. */
-async function refreshBell(){const b=$("#bellBtn");if(!b||D.authNeeded)return;
-  try{const f=await api("GET","/api/notifications");D.feed=f;b.dataset.count=f.unread?String(Math.min(f.unread,99)):"";}catch(e){}}
-async function openBell(){
-  let p=$("#bellPanel");if(p){p.remove();return;}
-  p=document.createElement("div");p.id="bellPanel";
-  p.style.cssText="position:fixed;top:64px;right:16px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border-2);border-radius:12px;box-shadow:var(--shadow-md);z-index:70";
-  p.innerHTML=`<div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center"><b>Notifications</b><a class="link" style="margin-left:auto" data-go-bell="notifications">Rules →</a></div><div id="bellList" style="padding:6px 0"><div class="help" style="padding:10px 16px">Loading…</div></div>`;
-  document.body.appendChild(p);p.querySelector("[data-go-bell]").onclick=()=>{p.remove();go("notifications");};
-  const list=p.querySelector("#bellList");
-  try{const f=await api("GET","/api/notifications");
-    list.innerHTML=f.items.length?f.items.map(x=>`<div style="padding:10px 16px;border-bottom:1px solid var(--border)">
-      <div style="font-weight:700;font-size:13px">${esc(x.text)}</div>
-      <div class="help">${esc(x.channel)} → ${esc(x.to)} · ${esc(new Date(x.at).toLocaleString())}</div>
-      ${x.steps?`<div class="help">${x.steps.map(esc).join(" · ")}</div>`:""}
-      ${x.note?`<div class="help" style="color:var(--warn,#e8820c)">${esc(x.note)}</div>`:""}
-      <div class="help">Rule: ${esc(x.buildName)}</div></div>`).join("")
-      :`<div class="help" style="padding:10px 16px">Nothing yet. Alerts from your notification rules and flows show up here. <a class="link" data-bell-new>Add a notification →</a></div>`;
-    const n=list.querySelector("[data-bell-new]");if(n)n.onclick=()=>{p.remove();go("studio");setTimeout(()=>{userMsg("Add a notification");startFlow("notification");},50);};
-    if(f.unread){await api("POST","/api/notifications/read",{});const b=$("#bellBtn");if(b)b.dataset.count="";}
-  }catch(e){
-    if(e.status===401){list.innerHTML="";list.appendChild(signInBox(()=>{p.remove();openBell();}));}
-    else list.innerHTML=`<div class="help" style="padding:10px 16px">Couldn't load: ${esc(e.message)}</div>`;}
-}
-
-/* Builder Studio → a real catalog item (saved with POST /api/catalog). */
-const ITEM_TEMPLATES={
-  "Report an outage":{category:"other",questions:[{key:"summary",label:"What is down?",type:"text",required:true},{key:"details",label:"Details",type:"textarea",required:true,help:"When it started, error messages, who is affected."},{key:"impact",label:"How many people are affected?",type:"choice",options:["Just me","My team","Many teams"],required:true}],tasks:[{title:"Investigate and restore",team:"Service Desk"}]},
-  "New hardware":{category:"hardware",questions:[{key:"hardware",label:"What do you need?",type:"choice",options:["Laptop","Monitor","Keyboard and mouse","Headset","Other"],required:true},{key:"for_whom",label:"Who is it for?",type:"text",required:true},{key:"notes",label:"Anything else?",type:"textarea",required:false}],tasks:[{title:"Order the hardware",team:"Service Desk"},{title:"Set up and hand over",team:"Service Desk"}]},
-  "Software install":{category:"software",questions:[{key:"software",label:"Software and version",type:"text",required:true},{key:"device",label:"Computer name",type:"text",required:false,help:"Leave blank if unsure."},{key:"reason",label:"What is it for?",type:"textarea",required:true}],tasks:[{title:"Install the software",team:"Service Desk"}]},
-  "Access request":{category:"access",questions:[{key:"system",label:"System or folder",type:"text",required:true},{key:"level",label:"Access level",type:"choice",options:["Read","Read and write","Admin"],required:true},{key:"reason",label:"Why do you need it?",type:"textarea",required:true}],tasks:[{title:"Grant the access",team:"Application Support"}]},
-};
-async function buildCatalogItem(){
-  const [kind,creates,approval,vis]=S.ans;const tpl=ITEM_TEMPLATES[kind];
-  if(creates==="Change"){botMsg("Catalog items that create a change aren't connected yet. Pick <b>Incident</b> or <b>User Request</b>.",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));return;}
-  const notes=[];
-  if(approval==="Team-lead approval")notes.push("Team-lead approval uses the same approvers as manager approval for now.");
-  if(vis==="Specific org")notes.push("Per-organization visibility isn't built yet, so everyone can see it.");
-  const item={name:kind,category:tpl.category,creates:creates==="Incident"?"incident":"request",approval:approval==="No approval"?"none":"manager",
-    visibility:vis==="Internal only"?"agents":"everyone",description:kind+" (built in Builder Studio).",help:"Built in Builder Studio from 4 answers.",questions:tpl.questions,
-    tasks:creates==="Incident"?[]:tpl.tasks,source:"builder"};
-  const btn=$("#studioApprove");btn.disabled=true;btn.textContent="Building…";
-  try{
-    let it;
-    try{it=await api("POST","/api/catalog",item);}
-    catch(e){if(e.status!==409)throw e;item.name=kind+" ("+new Date().toLocaleDateString()+")";it=await api("POST","/api/catalog",item);}
-    await loadAll(true);
-    botMsg(`Done ✓ Catalog item <b>${esc(it.name)}</b> is live (v${it.version}). ${it.questions.length} questions on the form, ${it.approval==="manager"?"approval first":"no approval"}, ${it.tasks.length} fulfillment task(s).${notes.length?"<br>"+notes.map(esc).join("<br>"):""}<br><a class="link" data-go="catalog">See it in the Service Catalog →</a> or <a class="link" data-order-it="${esc(it.id)}">try ordering it →</a>`,TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
-    wireChatLinks();const b=$("#chatBody");b.querySelectorAll("[data-order-it]").forEach(a=>a.onclick=()=>{portal={cat:null,item:a.dataset.orderIt,q:"",done:null};go("portal");});
-    toast("Catalog item saved");const ab=$("#approveBar");if(ab)ab.hidden=true;
-  }catch(e){
-    if(e.status===401){botMsg("You need to sign in first.");$("#chatBody").appendChild(signInBox(buildCatalogItem));}
-    else botMsg("Not built: "+esc(e.message));
-  }finally{btn.disabled=false;btn.textContent="Approve & build";}
-}
-function wireChatLinks(){const b=$("#chatBody");if(!b)return;
-  b.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));
-  b.querySelectorAll("[data-undo]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undo,x));}
-async function undoBuild(id,el){
-  try{const b=await api("POST","/api/builds/"+encodeURIComponent(id)+"/undo",{});
-    if(el){el.disabled=true;el.textContent=b.status==="removed"?"Undone":"Back to v"+b.versions.at(-1).restoredFrom;}
-    toast(b.status==="removed"?"Undone — removed":"Undone — back to the previous version");
-    if(view==="dashboards"||view==="dashboard")render();}
-  catch(e){toast(e.message);}}
-
-/* ---------------- dashboards built in Builder Studio ---------------- */
-function dashCard(b,d,canUndo){
-  const vk=(d.chart&&d.chart.value)||d.columns[1].key, hk=d.chart&&d.chart.highlight;
-  const max=Math.max(1,...d.rows.map(r=>r[vk]||0));
-  const when=new Date(d.generatedAt).toLocaleString();
-  return `<div class="card" style="margin-bottom:16px"><div class="c-h"><h3>${esc(b.name)}</h3>
-    ${b.version?`<span class="tag" style="margin-left:auto" title="Every change is a new version">v${b.version}</span>`:`<span class="tag" style="margin-left:auto">preview</span>`}
-    ${canUndo?`<button class="btn ghost" data-undo-dash="${esc(b.id)}" title="Go back one version, or remove it if this is the first version">Undo</button>`:""}</div>
-  <div style="padding:14px 18px">
-    <div class="kpis" style="margin-bottom:14px">${d.kpis.map(k=>`<div class="kpi ${k.tone==="critical"?"alert":""}"><div class="l">${esc(k.label)}</div><div class="v">${k.value}</div></div>`).join("")}</div>
-    ${d.rows.length?`<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px" role="img" aria-label="${esc(d.columns[0].label)} by ${esc(d.columns.find(c=>c.key===vk).label)}">
-      ${d.rows.slice(0,12).map(r=>`<div style="display:grid;grid-template-columns:160px 1fr 44px;gap:10px;align-items:center;font-size:13px">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.group)}">${esc(r.group)}</span>
-        <span style="background:var(--surface-2);border-radius:6px;height:14px;position:relative;overflow:hidden">
-          <span style="position:absolute;inset:0 auto 0 0;width:${(r[vk]||0)/max*100}%;background:var(--teal);opacity:.85"></span>
-          ${hk&&r[hk]?`<span style="position:absolute;inset:0 auto 0 0;width:${r[hk]/max*100}%;background:var(--crit)" title="${r[hk]} at SLA risk"></span>`:""}</span>
-        <b style="text-align:right">${r[vk]||0}</b></div>`).join("")}
-      ${hk?`<div class="help"><span style="display:inline-block;width:10px;height:10px;background:var(--teal);border-radius:2px"></span> ${esc(d.columns.find(c=>c.key===vk).label)} &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--crit);border-radius:2px"></span> of which at SLA risk</div>`:""}
-    </div>`:`<div class="help" style="margin-bottom:14px">Nothing to show for this period yet.</div>`}
-    ${d.rows.length?`<div class="tbl-wrap"><table><thead><tr>${d.columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
-      ${d.rows.map(r=>`<tr>${d.columns.map(c=>`<td>${esc(r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
-    ${d.items&&d.items.length?`<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Change</th><th>Title</th><th>Status</th><th>Starts</th></tr></thead><tbody>
-      ${d.items.map(i=>`<tr><td>${esc(i.ref)}</td><td>${esc(i.title)}</td><td>${esc(i.status)}</td><td>${esc(new Date(i.startAt).toLocaleDateString())}</td></tr>`).join("")}</tbody></table></div>`:""}
-    <div class="help" style="margin-top:10px">${d.notes.map(esc).join(" ")} Updated ${esc(when)}. ${b.ownerName?`Built by ${esc(b.ownerName)}.`:""} <a class="link" href="${HELP_BUILDS}" target="_blank" rel="noopener">How dashboards work →</a></div>
-  </div></div>`;}
-/** Fill a container with the dashboards for one placement (team = Dashboards page, home = Dashboard page). */
-async function loadDashboards(placement,holder){
-  if(!holder)return;holder.innerHTML=`<div class="help">Loading dashboards…</div>`;
-  try{
-    const {items}=await api("GET","/api/dashboards?placement="+placement);
-    if(!items.length){holder.innerHTML=placement==="team"
-      ?`<div class="banner" data-go="studio">No shared dashboards yet. ✦ Build one in Builder Studio: "a dashboard of open incidents by team" →</div>`
-      :"";holder.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));return;}
-    const parts=await Promise.all(items.map(b=>api("GET","/api/dashboards/"+encodeURIComponent(b.id)+"/data").then(r=>dashCard(r.build,r.data,true)).catch(e=>`<div class="card" style="padding:14px 18px;margin-bottom:16px"><b>${esc(b.name)}</b><div class="help">Couldn't load: ${esc(e.message)}</div></div>`)));
-    holder.innerHTML=(placement==="home"?`<h3 style="margin:22px 0 12px">My dashboards</h3>`:"")+parts.join("");
-    holder.querySelectorAll("[data-undo-dash]").forEach(x=>x.onclick=()=>undoBuild(x.dataset.undoDash,x));
-  }catch(e){
-    if(e.status===401){holder.innerHTML="";holder.appendChild(signInBox(()=>loadDashboards(placement,holder)));}
-    else holder.innerHTML=`<div class="help">Couldn't load dashboards: ${esc(e.message)}</div>`;}
-}
-function vDashboards(){
-  return `<div class="page-h"><div><h1>Dashboards</h1><p class="sub">Dashboards shared with the team. Build one in Builder Studio: answer 4 questions, approve, done.</p></div>
-    <div class="r"><button class="btn teal" data-v="studio">✦ Build a dashboard</button></div></div>
-  <div id="dashHolder"></div>`;}
 function onChip(v){if(v.indexOf("type:")===0){const f=v.slice(5);const found=TYPE_CHIPS.find(x=>x[1]===f);userMsg(found?found[0]:f);startFlow(f);}else answerStep(v);}
 function handleFree(t){const low=t.toLowerCase();userMsg(t);let f=null;
-  /* Spec is ready and the user typed an approval ("Approve & build", "yes", "go ahead") → build it, don't restart the questions. */
-  if(S.flow&&S.step>=BUILD_FLOWS[S.flow].qs.length&&/^\s*(approve|yes|yep|ok(ay)?|build( it)?|go( ahead)?|do it|confirm|ship it)\b/.test(low)){approveBuild();return;}
   for(const k of Object.keys(BUILD_FLOWS))if(low.indexOf(k)>=0||low.indexOf(BUILD_FLOWS[k].noun)>=0)f=k;
   if(!f){if(/report/.test(low))f="report";else if(/notif|email|alert/.test(low))f="notification";else if(/role|access|permission/.test(low))f="role";else if(/flow|workflow|orchestr/.test(low))f="flow";else if(/catalog|producer|request type/.test(low))f="catalog item";else f="dashboard";}
   startFlow(f);}
@@ -1168,16 +681,15 @@ function startFlow(f){S.flow=f;S.step=0;S.ans=[];renderSpec();const fl=BUILD_FLO
 function askStep(){const fl=BUILD_FLOWS[S.flow];const q=fl.qs[S.step];botMsg(`<b>${S.step+1}.</b> ${q.q}`,q.o.map(o=>({t:o,v:o})));}
 function answerStep(v){userMsg(v);S.ans[S.step]=v;S.step++;renderSpec();const fl=BUILD_FLOWS[S.flow];
   if(S.step<fl.qs.length)setTimeout(askStep,150);
-  else{botMsg("Building the spec…");setTimeout(()=>{botMsg("Here's the spec on the right — review it and hit <b>Approve &amp; build</b>. No AI cost (built from your answers), fully reversible.");finishSpec();},450);}}
+  else{botMsg("Building the spec…");setTimeout(()=>{botMsg("Here's the spec on the right — review it and hit <b>Approve &amp; build</b>. Est. cost $0.012, fully reversible.");finishSpec();},450);}}
 function renderSpec(){const body=$("#specBody"),tag=$("#specTag");if(!body)return;
   if(!S.flow){body.innerHTML=`<div class="sr" style="border:none;color:var(--muted)">Pick what to build…</div>`;if(tag)tag.textContent="waiting";return;}
   const fl=BUILD_FLOWS[S.flow];if(tag)tag.textContent=S.step>=fl.qs.length?"ready":"draft";
   let rows=`<div class="sr"><b>Type</b><span>${fl.noun.charAt(0).toUpperCase()+fl.noun.slice(1)}</span></div>`;
   fl.qs.forEach((q,i)=>{rows+=`<div class="sr"><b>${q.k}</b><span>${S.ans[i]?esc(S.ans[i]):"…"}</span></div>`;});
-  if(S.flow==="dashboard")rows+=`<div class="sr"><b>Data</b><span>Live tickets</span></div>`;
-  if(S.flow==="catalog item")rows+=`<div class="sr"><b>Lands in</b><span>Service Catalog</span></div>`;body.innerHTML=rows;}
+  rows+=`<div class="sr"><b>Source</b><span>iTop</span></div>`;body.innerHTML=rows;}
 function finishSpec(){const ab=$("#approveBar");if(ab)ab.hidden=false;const tag=$("#specTag");if(tag)tag.textContent="ready";
-  const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0 · no AI used</span></div>`;}
+  const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0.012</span></div>`;}
 
 /* ---------------- misc ---------------- */
 let tt;function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";
@@ -1187,33 +699,27 @@ function closeSide(){$("#side").classList.remove("open");$("#scrim").classList.r
 
 $("#menuBtn").onclick=()=>{$("#side").classList.toggle("open");$("#scrim").classList.toggle("on");};
 $("#scrim").onclick=closeSide;
-$("#newTicket").onclick=()=>{portal={cat:null,item:null,q:"",done:null};go("portal");};
+$("#newTicket").onclick=()=>{go("studio");toast("Tell Bhaddru what the ticket is — or fill the form");};
 $("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",cur==="dark"?"light":"dark");};
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").value.toLowerCase();
-  const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["catalog","catalog"],["order","portal"],["task","tasks"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["floppy","bhaddru"],["agent","bhaddru"]];
+  const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
   for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
   go("studio");$("#globalSearch").value="";}};
 
-$("#bellBtn").onclick=openBell;
-setInterval(refreshBell,60000);setTimeout(refreshBell,1500);
-/* Buttons rendered inside views: delegated so they work after every re-render. */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-soon],[data-newreport],[data-dismiss],[data-csv],[data-sample-csv],[data-startflow],[data-newstory],[data-notifyme]");if(!b)return;
-  if(b.dataset.csv){api("GET","/api/reports/"+encodeURIComponent(b.dataset.csv)+"/data?format=csv").then(r=>{downloadCsv(b.dataset.csvName,r.csv);toast("CSV downloaded");}).catch(err=>toast(err.message));return;}
-  if(b.dataset.sampleCsv){const card=b.closest(".card");const rows=[...card.querySelectorAll(".bars .row, .legend .li")].map(r=>r.textContent.trim().replace(/\s*·\s*|\s{2,}/g,",").replace(/(\D)(\d+)$/,"$1,$2"));downloadCsv("sample-"+b.dataset.sampleCsv,"Group,Value\n"+rows.join("\n"));toast("Sample CSV downloaded");return;}
-  if(b.dataset.startflow){const f=b.dataset.startflow;go("studio");setTimeout(()=>{userMsg("New "+f);startFlow(f);},50);return;}
-  if(b.dataset.notifyme){const l=lsGet("itsm.notifyme",[]);if(!l.includes(b.dataset.notifyme))l.push(b.dataset.notifyme);lsSet("itsm.notifyme",l);b.textContent="✓ You'll be told";toast("Noted — this page will show when it's ready");return;}
-  if(b.dataset.newstory!==undefined){const h=$("#storyForm");if(!h)return;
-    h.innerHTML=`<form class="card" style="display:flex;gap:8px;padding:12px;margin-bottom:14px;flex-wrap:wrap"><select name="t" style="padding:8px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);color:var(--fg)"><option>Story</option><option>Bug</option><option>Enhancement</option><option>Epic</option></select>
-      <input name="n" required maxlength="120" placeholder="Story title" style="flex:1;min-width:180px;padding:8px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);color:var(--fg)">
-      <input name="p" type="number" min="1" max="40" value="3" title="Story points" style="width:70px;padding:8px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);color:var(--fg)">
-      <button class="btn teal" type="submit">Add to Backlog</button><button class="btn ghost" type="button" data-cancel>Cancel</button></form>`;
-    const f=h.querySelector("form");f.n.focus();h.querySelector("[data-cancel]").onclick=()=>{h.innerHTML="";};
-    f.onsubmit=ev=>{ev.preventDefault();const l=lsGet("itsm.stories",[]);l.push(["ITSM-"+(200+l.length),f.t.value,f.n.value.trim(),+f.p.value||3,"SA","#12a97e"]);lsSet("itsm.stories",l);render();toast("Added to Backlog");};
-    return;}
-  if(b.dataset.soon!==undefined)toast(b.dataset.soon);
-  else if(b.dataset.newreport!==undefined){go("studio");setTimeout(()=>{userMsg("Make a report");startFlow("report");},50);}
-  else if(b.dataset.dismiss!==undefined){const card=b.closest("div[style]");if(card)card.remove();toast("Dismissed");}});
-renderNav();render();
+/* ---- live iTop data (auto-upgrades from sample once the API is deployed) ---- */
+const ITSM_API="https://itsm-api.getservices.ai";
+async function loadLive(){
+  const map={incidents:"incidents",requests:"userrequests",problems:"problems",changes:"changes",assets:"assets",cmdb:"cmdb"};
+  let ok=false;
+  await Promise.all(Object.entries(map).map(async([k,r])=>{
+    try{ const res=await fetch(ITSM_API+"/?r="+r,{mode:"cors"}); if(!res.ok)return; const j=await res.json();
+      if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){ SETS[k]=j.rows; ok=true; } }catch(e){}
+  }));
+  const b=document.getElementById("srcBadge");
+  if(ok){ if(b){b.innerHTML="● Live · iTop"; b.style.color="var(--teal)"; b.style.borderColor="var(--teal)";} render(); }
+}
+
+renderNav();render();loadLive();
 </script>
 </body>
 </html>
