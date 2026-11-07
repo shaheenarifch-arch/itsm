@@ -250,6 +250,27 @@
   .preset{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border-2);border-radius:8px;padding:6px 11px;font-weight:600;font-size:12.5px;cursor:pointer;color:var(--fg-dim)}
   .preset:hover{border-color:var(--teal);color:var(--teal-d)}
   .method{font-family:ui-monospace,monospace;font-weight:800;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px}
+  .flowcanvas{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+  .fnode{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 16px;box-shadow:var(--shadow);width:100%;max-width:460px}
+  .fnode .fic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:17px;flex-shrink:0}
+  .fnode .ftype{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .fnode .flabel{font-weight:600;margin-top:2px}
+  .fconn{width:2px;height:20px;background:var(--border-2)}
+  .toggle{width:42px;height:24px;border-radius:20px;background:var(--border-2);position:relative;transition:.2s;flex-shrink:0}
+  .toggle span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:var(--teal)}.toggle.on span{left:21px}
+  .acc{font-weight:700;font-size:11.5px;border-radius:6px;padding:3px 9px}
+  .acc.w{background:var(--teal-soft);color:var(--teal-d)}.acc.r{background:var(--p3-bg);color:var(--p3)}.acc.n{color:var(--muted)}
+  .mfield{display:block;margin-bottom:13px}
+  .mfield>span{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .mfield input,.mfield select,.mfield textarea{width:100%;margin-top:5px;border:1px solid var(--border-2);border-radius:8px;padding:9px 11px;background:var(--surface-2);color:var(--fg);outline:none;font-size:13.5px}
+  .mfield textarea{min-height:88px}
+  .mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--teal)}
+  .modal-wrap{position:fixed;inset:0;background:rgba(8,15,25,.5);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-wrap.open{display:flex}
+  .modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow-md,0 14px 44px rgba(0,0,0,.25));width:100%;max-width:520px;max-height:90vh;overflow:auto}
+  .modal-h{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border);font-size:16px}
+  .modal-b{padding:18px}.modal-f{display:flex;justify-content:flex-end;gap:9px;padding:14px 18px;border-top:1px solid var(--border)}
   .menu-btn{display:none}
   .scrim{display:none;position:fixed;inset:0;background:rgba(8,15,25,.45);z-index:40}
   @media (max-width:1050px){ .rec-grid,.rep-grid,.studio-wrap{grid-template-columns:1fr} }
@@ -694,6 +715,135 @@ function wireIntegrations(){
     if(hit>=0){toast("Connecting to "+CONNECTORS[hit][1]+" via OAuth…");setTimeout(()=>connectAt(hit),700);}else toast("Bhaddru will set up that connection and walk the OAuth");$("#connWords").value="";};
 }
 
+/* ---------------- Flow Designer ---------------- */
+let FLOW=[
+  {t:"Trigger",ic:"⚡",c:"#e5484d",label:"When a P1 incident is created"},
+  {t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the on-call team"},
+  {t:"Action",ic:"🌉",c:"#8b5cf6",label:"Open an incident bridge"},
+  {t:"Wait",ic:"⏳",c:"#e8820c",label:"Wait for acknowledgement (15 min)"},
+  {t:"Action",ic:"📣",c:"#12a97e",label:"Post a status update to Slack"},
+];
+function flowNodes(){return FLOW.map((n,i)=>`<div class="fnode"><div class="fic" style="background:${n.c}">${n.ic}</div><div><div class="ftype">${n.t}</div><div class="flabel">${esc(n.label)}</div></div></div>${i<FLOW.length-1?'<div class="fconn"></div>':''}`).join("");}
+function vFlow(){
+  return `<div class="page-h"><div><h1>Flow Designer</h1><p class="sub">Describe the flow in plain English — Bhaddru builds the steps. Approve before it runs. No script includes.</p></div>
+    <div class="r"><button class="btn ghost">Draft</button><button class="btn teal" id="flowDeploy">Approve &amp; activate</button></div></div>
+  <div class="conn-words" style="max-width:700px">✦<input id="flowIn" placeholder="Describe a flow… e.g. 'when a P1 is created, notify on-call and open a bridge'"><button class="btn teal" id="flowBuild">Build</button></div>
+  <div class="flowcanvas" id="flowCanvas">${flowNodes()}</div>`;
+}
+function wireFlow(){
+  const build=()=>{const t=($("#flowIn").value||"").toLowerCase();if(!t)return;
+    const steps=[{t:"Trigger",ic:"⚡",c:"#e5484d",label:"When "+(/p1|critical/.test(t)?"a P1 incident is created":/change/.test(t)?"a change is approved":/request/.test(t)?"a request is submitted":"a ticket is created")}];
+    if(/on-?call|notify|team|alert/.test(t))steps.push({t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the on-call team"});
+    if(/bridge|call|conference/.test(t))steps.push({t:"Action",ic:"🌉",c:"#8b5cf6",label:"Open an incident bridge"});
+    if(/task|assign/.test(t))steps.push({t:"Action",ic:"✓",c:"#0ea574",label:"Create and assign a task"});
+    if(/wait|ack|hold/.test(t))steps.push({t:"Wait",ic:"⏳",c:"#e8820c",label:"Wait for acknowledgement (15 min)"});
+    if(/slack|post|update|message/.test(t))steps.push({t:"Action",ic:"📣",c:"#12a97e",label:"Post a status update"});
+    if(steps.length<2)steps.push({t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the assignment team"});
+    FLOW=steps;$("#flowCanvas").innerHTML=flowNodes();toast("✦ Flow drafted — review and activate");$("#flowIn").value="";};
+  const b=$("#flowBuild");if(b)b.onclick=build;const i=$("#flowIn");if(i)i.onkeydown=e=>{if(e.key==="Enter")build();};
+  const d=$("#flowDeploy");if(d)d.onclick=()=>toast("✓ Flow activated — runs on the next matching event");
+}
+
+/* ---------------- Service Catalog + Record Producer Builder ---------------- */
+const CATALOG=[["🖥️","New Laptop","Standard build, manager approval"],["🔑","Access Request","Apps, drives, permissions"],["✉️","New Mailbox","Shared or individual"],["🛠️","Software Install","From the approved catalog"],["⚠️","Report Outage","Raise a P1/P2 incident"],["🔁","Password Reset","Self-service reset"]];
+function vCatalog(){
+  return `<div class="page-h"><div><h1>Service Catalog</h1><p class="sub">Browse items, or build a new one in plain English with the Record Producer Builder.</p></div></div>
+  <div class="cat-grid">${CATALOG.map(c=>`<div class="cat" data-cat="${esc(c[1])}"><div class="ci">${c[0]}</div><b>${c[1]}</b><span>${c[2]}</span></div>`).join("")}</div>
+  <div class="card" style="margin-top:4px"><div class="c-h"><h3>✦ Record Producer Builder</h3><span class="tag" style="margin-left:auto">no code</span></div>
+    <div style="padding:16px 18px">
+      <div class="conn-words" style="max-width:100%;margin-bottom:14px">✦<input id="rpIn" placeholder="Describe a catalog item… e.g. 'Report Outage that creates a P1 incident, no approval'"><button class="btn teal" id="rpBuild">Generate</button></div>
+      <div id="rpSpec" class="feat"></div>
+    </div></div>`;
+}
+function wireCatalog(){
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>openTicket(b.dataset.cat));
+  const build=()=>{const t=($("#rpIn").value||"").trim();if(!t)return;
+    const name=t.split(/\bthat\b|\bwhich\b|,/)[0].trim().replace(/^(a|an|the)\s+/i,'')||"New item";
+    const table=/incident|outage/i.test(t)?"Incident":/change/i.test(t)?"Change":"User Request";
+    const appr=/no approval|without approval/i.test(t)?"None":/manager/i.test(t)?"Manager":"Team-lead";
+    $("#rpSpec").innerHTML=[["Item name",name],["Target table",table],["Approval",appr],["Fields","Caller, Service, Description, Urgency"],["Visibility","Everyone"],["Est. cost","$0.008"]].map(([k,v])=>`<div class="ft"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")+`<div class="ft" style="grid-column:1/-1;border-color:var(--teal)"><button class="btn teal" id="rpApprove" style="width:100%">Approve &amp; publish</button></div>`;
+    const ap=$("#rpApprove");if(ap)ap.onclick=()=>toast("✓ Catalog item published");toast("Producer spec drafted — review & publish");};
+  const b=$("#rpBuild");if(b)b.onclick=build;const i=$("#rpIn");if(i)i.onkeydown=e=>{if(e.key==="Enter")build();};
+}
+
+/* ---------------- Notifications & Email ---------------- */
+let NOTIF=[["P1 incident created","On-call team + manager","Email + Slack",1],["Incident resolved","The caller","Email",1],["SLA breach imminent","Assignment team","Slack",1],["Change approved","Change owner","Email",0],["New request submitted","Fulfillment team","In-app",1]];
+function vNotifications(){
+  return `<div class="page-h"><div><h1>Notifications & Email</h1><p class="sub">Rules and templates, written and edited in plain language.</p></div>
+    <div class="r"><button class="btn teal" data-v="studio">✦ New rule by words</button></div></div>
+  <div class="rest-grid" style="grid-template-columns:1.25fr 1fr">
+    <div class="card" style="margin:0"><div class="c-h"><h3>Notification rules</h3></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Event</th><th>Recipients</th><th>Channel</th><th>On</th></tr></thead>
+      <tbody>${NOTIF.map((n,i)=>`<tr><td style="font-weight:600">${esc(n[0])}</td><td>${esc(n[1])}</td><td>${esc(n[2])}</td><td><button class="toggle ${n[3]?'on':''}" data-notif="${i}"><span></span></button></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card" style="margin:0"><div class="c-h"><h3>Email template</h3><span class="tag" style="margin-left:auto">Incident resolved</span></div>
+      <div style="padding:16px 18px">
+        <label class="mfield"><span>Subject</span><input id="tplSubj" value="Your incident {{ref}} is resolved"></label>
+        <label class="mfield"><span>Body</span><textarea id="tplBody" style="min-height:140px">Hi {{caller}},
+
+Good news — your incident {{ref}} ("{{title}}") has been resolved by {{agent}}.
+
+If it isn't fully fixed, just reply to reopen it.
+
+— GetServices.ai Service Desk</textarea></label>
+        <div style="display:flex;gap:9px"><button class="btn teal" id="tplSave">Save template</button><button class="btn ghost" id="tplTest">Send test</button></div>
+        <div class="help" style="margin-top:12px">Merge fields: <b>{{ref}} {{caller}} {{title}} {{agent}} {{service}}</b></div>
+      </div></div>
+  </div>`;
+}
+function wireNotifications(){
+  document.querySelectorAll("[data-notif]").forEach(b=>b.onclick=()=>{const i=+b.dataset.notif;NOTIF[i][3]=NOTIF[i][3]?0:1;b.classList.toggle("on");toast(NOTIF[i][3]?"Rule enabled":"Rule disabled");});
+  const s=$("#tplSave");if(s)s.onclick=()=>toast("✓ Template saved");const t=$("#tplTest");if(t)t.onclick=()=>toast("Test email sent to you");
+}
+
+/* ---------------- Users & Groups / Roles & Access ---------------- */
+const USERS=[["Shaheen Arif","shaheen@getservices.ai","Service Desk","Administrator",1],["Talha Choudary","talha@getservices.ai","App Support","Fulfiller",3],["S. Malik","smalik@getservices.ai","Network","Fulfiller",3],["R. Mehta","rmehta@getservices.ai","Deskside","Fulfiller",3],["Aisha Khan","aisha@getservices.ai","Finance","End user",4],["Marcus Lee","marcus@getservices.ai","Sales","End user",4]];
+function vUsers(){
+  return `<div class="page-h"><div><h1>Users & Groups</h1><p class="sub">People, teams and assignment groups — mapped to iTop persons and teams.</p></div>
+    <div class="r"><button class="btn ghost">＋ Team</button><button class="btn teal">＋ User</button></div></div>
+  <div class="card" style="margin:0"><div class="tbl-wrap"><table>
+    <thead><tr><th>Name</th><th>Email</th><th>Team</th><th>Role</th><th>Status</th></tr></thead>
+    <tbody>${USERS.map(u=>`<tr><td>${avatar(u[0],'#12a97e')} <span style="font-weight:600">${esc(u[0])}</span></td><td>${esc(u[1])}</td><td>${esc(u[2])}</td><td><span class="pill p${u[4]}">${esc(u[3])}</span></td><td><span class="stt resolved">Active</span></td></tr>`).join("")}</tbody>
+  </table></div></div>`;
+}
+const ROLES=["End user","Service Desk","Fulfiller","Approver","Administrator"];
+const RMODS=["Incidents","Requests","Changes","CMDB & Assets","Admin"];
+const ACCESS={"End user":[1,2,0,0,0],"Service Desk":[2,2,1,1,0],"Fulfiller":[2,2,2,2,0],"Approver":[1,1,2,1,0],"Administrator":[2,2,2,2,2]};
+function lvl(n){return n===2?'<span class="acc w">Write</span>':n===1?'<span class="acc r">Read</span>':'<span class="acc n">—</span>';}
+function vRoles(){
+  return `<div class="page-h"><div><h1>Roles & Access</h1><p class="sub">Role tiers and contained-role bundles — with the Access Analyzer showing who can see what.</p></div>
+    <div class="r"><button class="btn teal" data-v="studio">✦ New role by words</button></div></div>
+  <div class="card" style="margin:0"><div class="c-h"><h3>Access Analyzer</h3><span class="tag" style="margin-left:auto">live</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Role</th>${RMODS.map(m=>`<th>${m}</th>`).join("")}</tr></thead>
+    <tbody>${ROLES.map(r=>`<tr><td style="font-weight:700">${r}</td>${ACCESS[r].map(n=>`<td>${lvl(n)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+  <div class="help" style="margin-top:14px;max-width:700px">💡 Change access in words: <b>"give Service Desk write access to Changes"</b> — Bhaddru updates the role and shows the diff for your approval. <a href="#">Docs →</a></div>`;
+}
+function wireRoles(){}
+
+/* ---------------- New Ticket / Self-Service create ---------------- */
+function openTicket(cat){
+  let m=document.getElementById("ticketModal");
+  if(!m){m=document.createElement("div");m.id="ticketModal";m.className="modal-wrap";document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal"><div class="modal-h"><b>New ${cat?esc(cat):'Ticket'}</b><button class="ic-btn" id="tkClose" style="border:none">✕</button></div>
+    <div class="modal-b">
+      <label class="mfield"><span>Short description</span><input id="tkTitle" placeholder="What's the issue or request?" value="${cat?esc(cat)+' — ':''}"></label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <label class="mfield" style="flex:1;min-width:140px"><span>Caller</span><input id="tkCaller" value="Shaheen Arif"></label>
+        <label class="mfield" style="flex:1;min-width:140px"><span>Priority</span><select id="tkPri"><option value="3">P3 Moderate</option><option value="2">P2 High</option><option value="1">P1 Critical</option><option value="4">P4 Low</option></select></label>
+      </div>
+      <label class="mfield"><span>Description</span><textarea id="tkDesc" placeholder="Add any detail…"></textarea></label>
+      <div class="help">✦ Or just describe it to Bhaddru and it fills this in. <a href="#" id="tkAI">Use Bhaddru →</a></div>
+    </div>
+    <div class="modal-f"><button class="btn ghost" id="tkCancel">Cancel</button><button class="btn teal" id="tkSubmit">Submit ticket</button></div></div>`;
+  m.classList.add("open");
+  const close=()=>m.classList.remove("open");
+  $("#tkClose").onclick=close;$("#tkCancel").onclick=close;m.onclick=e=>{if(e.target===m)close();};
+  $("#tkAI").onclick=e=>{e.preventDefault();close();go("studio");};
+  $("#tkSubmit").onclick=()=>{const title=($("#tkTitle").value||"").trim()||"New ticket";const pri=+$("#tkPri").value||3;
+    const id="INC"+String(10426+Math.floor(Math.random()*500)).padStart(7,"0");
+    SETS.incidents.unshift({id,sub:title,pri,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:($("#tkCaller").value||"—"),org:"IT",svc:cat||"General",team:"Service Desk",cat:(cat||"General")});
+    close();go("incidents");toast("✓ "+id+" created");};
+}
+
 /* ---------------- render / route ---------------- */
 function render(){
   const c=$("#canvas");
@@ -707,16 +857,25 @@ function render(){
   else if(view==="board")c.innerHTML=vBoard();
   else if(view==="rest")c.innerHTML=vRest();
   else if(view==="integrations")c.innerHTML=vIntegrations();
+  else if(view==="flow")c.innerHTML=vFlow();
+  else if(view==="catalog")c.innerHTML=vCatalog();
+  else if(view==="notifications")c.innerHTML=vNotifications();
+  else if(view==="users")c.innerHTML=vUsers();
+  else if(view==="roles")c.innerHTML=vRoles();
   else c.innerHTML=vModule(view);
   c.scrollTop=0;
   c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
   c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
   c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Bhaddru drafts it for approval"));
   c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
-  c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>toast("Opening "+b.dataset.portal+" request form…"));
+  c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>openTicket(b.dataset.portal));
   if(view==="studio")wireStudio();
   if(view==="rest")wireRest();
   if(view==="integrations")wireIntegrations();
+  if(view==="flow")wireFlow();
+  if(view==="catalog")wireCatalog();
+  if(view==="notifications")wireNotifications();
+  if(view==="roles")wireRoles();
   renderNav();
 }
 function go(v){view=v;render();}
@@ -799,7 +958,7 @@ function closeSide(){$("#side").classList.remove("open");$("#scrim").classList.r
 
 $("#menuBtn").onclick=()=>{$("#side").classList.toggle("open");$("#scrim").classList.toggle("on");};
 $("#scrim").onclick=closeSide;
-$("#newTicket").onclick=()=>{go("studio");toast("Tell Bhaddru what the ticket is — or fill the form");};
+$("#newTicket").onclick=()=>openTicket();
 $("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",cur==="dark"?"light":"dark");};
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").value.toLowerCase();
   const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
