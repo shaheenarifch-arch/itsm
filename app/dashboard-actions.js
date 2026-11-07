@@ -38,7 +38,7 @@
     '.kpi,.card.drill,.fx-row{cursor:pointer}' +
     '.kpi:hover,.card.drill:hover{box-shadow:0 0 0 2px var(--teal,#10a37f) inset}' +
     '.fx-row:hover{background:rgba(16,163,127,.08);border-radius:8px}' +
-    '.fx-menu{position:fixed;z-index:9999;background:var(--card,#fff);border:1px solid var(--line,#dde3ea);' +
+    '.fx-menu{position:fixed;z-index:9999;background:var(--surface);color:var(--fg);border:1px solid var(--border);' +
     'border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:180px;font-size:14px}' +
     '.fx-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;' +
     'border-radius:6px;cursor:pointer;color:inherit;font:inherit}' +
