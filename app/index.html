@@ -226,6 +226,30 @@
   .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
   .feat .ft{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
   .feat .ft b{display:block;margin-bottom:5px}.feat .ft span{color:var(--muted);font-size:13px}
+  .conn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px}
+  .conn{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .conn .cl{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex-shrink:0;text-align:center;line-height:1.1}
+  .conn .cn{font-weight:700}.conn .cc{color:var(--muted);font-size:12.5px;font-weight:600}
+  .conn .cbtn{margin-left:auto}
+  .conn-words{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border-2);border-radius:11px;padding:7px 7px 7px 15px;max-width:640px;margin-bottom:18px}
+  .conn-words input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--fg)}
+  .rest-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .rest-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .rest-h{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--border);font-weight:800;font-size:13.5px}
+  .urlrow{display:flex;gap:8px;padding:12px 15px;border-bottom:1px solid var(--border)}
+  .urlrow select,.urlrow input{border:1px solid var(--border-2);border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-size:12px;background:var(--surface-2);color:var(--fg);outline:none}
+  .urlrow select{font-weight:700}.urlrow input{flex:1;min-width:0}
+  .rtabs{display:flex;gap:2px;padding:0 15px;border-bottom:1px solid var(--border)}
+  .rtabs button{padding:9px 12px;font-weight:700;font-size:12.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .rtabs button.on{color:var(--teal-d);border-color:var(--teal)}
+  .rbody{padding:13px 15px}
+  .kvrow{display:flex;gap:8px;font-family:ui-monospace,monospace;font-size:12px;padding:6px 0;color:var(--muted)}
+  .kvrow b{color:var(--fg-dim);font-weight:600;min-width:118px}
+  .codebox{margin:0;padding:14px 15px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;white-space:pre;overflow:auto;color:var(--fg-dim);max-height:430px}
+  .statusline{font-family:ui-monospace,monospace;font-weight:800;font-size:12px;margin-left:auto}
+  .preset{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border-2);border-radius:8px;padding:6px 11px;font-weight:600;font-size:12.5px;cursor:pointer;color:var(--fg-dim)}
+  .preset:hover{border-color:var(--teal);color:var(--teal-d)}
+  .method{font-family:ui-monospace,monospace;font-weight:800;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px}
   .menu-btn{display:none}
   .scrim{display:none;position:fixed;inset:0;background:rgba(8,15,25,.45);z-index:40}
   @media (max-width:1050px){ .rec-grid,.rep-grid,.studio-wrap{grid-template-columns:1fr} }
@@ -598,6 +622,78 @@ function vModule(id){
   <div class="banner" style="margin-top:16px" data-v="studio">✦ Try in Builder Studio: "${esc(sampleCmd(id))}" →</div>`;
 }
 
+/* ---------------- REST Explorer ---------------- */
+const REST_PRESETS=[
+  {n:"List incidents",m:"GET",u:"https://itsm-api.getservices.ai/?r=incidents"},
+  {n:"List assets",m:"GET",u:"https://itsm-api.getservices.ai/?r=assets"},
+  {n:"Create incident",m:"POST",u:"https://itsm-api.getservices.ai/?r=incidents",b:'{\n  "title": "Printer offline — 3rd floor",\n  "caller": "Aisha Khan",\n  "priority": 2\n}'},
+];
+let REST_TAB="Headers";
+function restTab(t){
+  if(t==="Headers")return `<div class="kvrow"><b>Authorization</b> Bearer ••••••••••  (set by words)</div><div class="kvrow"><b>Accept</b> application/json</div><div class="kvrow"><b>X-Env</b> production</div>`;
+  if(t==="Auth")return `<div class="kvrow"><b>Type</b> OAuth 2.0</div><div class="kvrow"><b>Status</b> <span style="color:var(--teal)">Connected</span></div><div class="kvrow"><b>Token</b> ••••••••••••</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Say "reconnect" to re-run the OAuth flow.</div>`;
+  if(t==="Body")return `<textarea id="rBody" style="width:100%;min-height:148px;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--border-2);border-radius:8px;padding:10px;background:var(--surface-2);color:var(--fg);outline:none" placeholder="{ }"></textarea>`;
+  return `<div class="kvrow"><b>r</b> incidents</div><div class="kvrow"><b>limit</b> 200</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Query params are parsed from the URL.</div>`;
+}
+function vRest(){
+  return `<div class="page-h"><div><h1>REST API Explorer</h1><p class="sub">Postman-style — connect any URL, run calls, read responses. Or say "connect to Jira" and Bhaddru runs the OAuth.</p></div>
+    <div class="r"><button class="btn ghost" data-v="integrations">Integrations</button><button class="btn ghost">Env: Production ▾</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${REST_PRESETS.map((p,i)=>`<button class="preset" data-preset="${i}"><span class="method" style="background:${p.m==='GET'?'var(--ok)':'var(--p3)'}">${p.m}</span>${p.n}</button>`).join("")}</div>
+  <div class="rest-grid">
+    <div class="rest-panel"><div class="rest-h">Request <span class="chip" style="margin-left:auto;background:var(--teal-soft);color:var(--teal-d)">OAuth 2.0 · connected</span></div>
+      <div class="urlrow"><select id="rMethod"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select>
+        <input id="rUrl" value="https://itsm-api.getservices.ai/?r=incidents"></div>
+      <div class="rtabs">${["Params","Headers","Auth","Body"].map(t=>`<button data-rtab="${t}" class="${t===REST_TAB?'on':''}">${t}</button>`).join("")}</div>
+      <div class="rbody" id="rTabBody">${restTab(REST_TAB)}</div>
+      <div style="padding:12px 15px;border-top:1px solid var(--border)"><button class="btn teal" id="rSend">▶ Send</button> <button class="btn ghost" id="rSave">Save</button></div>
+    </div>
+    <div class="rest-panel"><div class="rest-h">Response <span class="statusline" id="rStatus" style="color:var(--muted)">— send a request —</span></div>
+      <pre class="codebox" id="rResp">// Pick a preset above, or edit the request and hit Send.</pre></div>
+  </div>`;
+}
+function sendRest(){
+  const m=$("#rMethod").value,u=$("#rUrl").value,status=$("#rStatus"),resp=$("#rResp");const lu=u.toLowerCase();let out,code;
+  if(m==="POST"){code="201 Created · 96 ms";out={ok:true,created:true,id:"R-"+Math.floor(1000+Math.random()*9000),message:"Object created in iTop"};}
+  else if(lu.indexOf("r=incidents")>=0){code="200 OK · 142 ms";out={ok:true,resource:"incidents",count:SETS.incidents.length,rows:SETS.incidents.slice(0,3)};}
+  else if(lu.indexOf("r=assets")>=0){code="200 OK · 118 ms";out={ok:true,resource:"assets",count:SETS.assets.length,rows:SETS.assets.slice(0,3)};}
+  else if(lu.indexOf("r=")>=0){const r=(u.split("r=")[1]||"").split("&")[0];const rows=(SETS[r==="userrequests"?"requests":r]||[]).slice(0,3);code="200 OK · 120 ms";out={ok:true,resource:r,count:rows.length,rows};}
+  else{code="200 OK · 88 ms";out={ok:true,note:"Connected. Returns whatever the endpoint sends."};}
+  if(status){status.textContent=code;status.style.color="var(--ok)";}
+  if(resp)resp.textContent=JSON.stringify(out,null,2);toast("▶ "+code.split(" · ")[0]);
+}
+function wireRest(){
+  document.querySelectorAll("[data-rtab]").forEach(b=>b.onclick=()=>{REST_TAB=b.dataset.rtab;$("#rTabBody").innerHTML=restTab(REST_TAB);document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab===REST_TAB));});
+  document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{const p=REST_PRESETS[+b.dataset.preset];$("#rMethod").value=p.m;$("#rUrl").value=p.u;
+    if(p.b){REST_TAB="Body";$("#rTabBody").innerHTML=restTab("Body");document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab==="Body"));const ta=$("#rBody");if(ta)ta.value=p.b;}sendRest();});
+  const s=$("#rSend");if(s)s.onclick=sendRest;const sv=$("#rSave");if(sv)sv.onclick=()=>toast("Request saved to this environment");
+}
+
+/* ---------------- Integrations ---------------- */
+const CONNECTORS=[
+  ["JIRA","Jira","Project management","#2684ff",1],["SLACK","Slack","Messaging & alerts","#611f69",1],
+  ["M365","Microsoft 365","Email & identity","#d83b01",0],["SNOW","ServiceNow","Migration source","#1b7340",0],
+  ["DT","Dynatrace","Monitoring","#1496ff",0],["DD","Datadog","Monitoring","#632ca6",0],
+  ["OKTA","Okta","SSO / LDAP","#007dc1",0],["HOOK","Webhook","Any endpoint","#12a97e",0],
+];
+let CONN_STATE=null;
+function connHtml(i){return CONN_STATE[i]?`<span class="chip" style="background:var(--teal-soft);color:var(--teal-d)">● Connected</span>`:`<button class="btn ghost" data-conn="${i}">Connect</button>`;}
+function vIntegrations(){
+  if(!CONN_STATE)CONN_STATE=CONNECTORS.map(c=>c[4]);
+  return `<div class="page-h"><div><h1>Integrations</h1><p class="sub">Connect anything the easy way — describe it in English, confirm, done. No client IDs or redirect URLs to paste.</p></div>
+    <div class="r"><button class="btn ghost" data-v="rest">Open REST Explorer</button></div></div>
+  <div class="conn-words">🔗<input id="connWords" placeholder="Describe a connection… e.g. 'connect to Jira and sync our bugs'"><button class="btn teal" id="connGo">Connect</button></div>
+  <div class="conn-grid">${CONNECTORS.map((c,i)=>`<div class="conn"><div class="cl" style="background:${c[3]}">${c[0]}</div>
+    <div style="min-width:0"><div class="cn">${c[1]}</div><div class="cc">${c[2]}</div></div>
+    <div class="cbtn" id="cbtn-${i}">${connHtml(i)}</div></div>`).join("")}</div>
+  <div class="help" style="margin-top:16px;max-width:640px">💡 "Connect by words" runs the OAuth for you. For a raw endpoint, use the <b>REST Explorer</b> — method, URL, headers, auth, body, live response. <a href="#">Docs →</a></div>`;
+}
+function connectAt(i){CONN_STATE[i]=1;const el=$("#cbtn-"+i);if(el)el.innerHTML=connHtml(i);}
+function wireIntegrations(){
+  document.querySelectorAll("[data-conn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.conn;b.textContent="Authorizing…";setTimeout(()=>{connectAt(i);toast("✓ Connected "+CONNECTORS[i][1]+" via OAuth");},600);});
+  const g=$("#connGo");if(g)g.onclick=()=>{const t=($("#connWords").value||"").toLowerCase();let hit=-1;CONNECTORS.forEach((c,i)=>{if(t.indexOf(c[1].toLowerCase())>=0)hit=i;});
+    if(hit>=0){toast("Connecting to "+CONNECTORS[hit][1]+" via OAuth…");setTimeout(()=>connectAt(hit),700);}else toast("Bhaddru will set up that connection and walk the OAuth");$("#connWords").value="";};
+}
+
 /* ---------------- render / route ---------------- */
 function render(){
   const c=$("#canvas");
@@ -609,6 +705,8 @@ function render(){
   else if(view==="studio")c.innerHTML=vStudio();
   else if(view==="bhaddru")c.innerHTML=vBhaddru();
   else if(view==="board")c.innerHTML=vBoard();
+  else if(view==="rest")c.innerHTML=vRest();
+  else if(view==="integrations")c.innerHTML=vIntegrations();
   else c.innerHTML=vModule(view);
   c.scrollTop=0;
   c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
@@ -617,6 +715,8 @@ function render(){
   c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Bhaddru applied it");});
   c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>toast("Opening "+b.dataset.portal+" request form…"));
   if(view==="studio")wireStudio();
+  if(view==="rest")wireRest();
+  if(view==="integrations")wireIntegrations();
   renderNav();
 }
 function go(v){view=v;render();}
