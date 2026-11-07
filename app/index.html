@@ -971,7 +971,7 @@ async function loadLive(){
   const map={incidents:"incidents",requests:"userrequests",problems:"problems",changes:"changes",assets:"assets",cmdb:"cmdb"};
   let ok=false;
   await Promise.all(Object.entries(map).map(async([k,r])=>{
-    try{ const res=await fetch(ITSM_API+"/?r="+r,{mode:"cors"}); if(!res.ok)return; const j=await res.json();
+    try{ const res=await fetch(ITSM_API+"/?r="+r+"&_="+Date.now(),{mode:"cors",cache:"no-store"}); if(!res.ok)return; const j=await res.json();
       if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){ SETS[k]=j.rows; ok=true; } }catch(e){}
   }));
   const b=document.getElementById("srcBadge");
