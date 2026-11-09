@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /app/
+Allow: /
+Sitemap: https://itsm.getservices.ai/sitemap.xml
