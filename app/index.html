@@ -566,8 +566,51 @@ function vPortal(){
     <div class="portal-search">🔎<input placeholder="Describe your issue in plain English…"><button class="btn teal">Get help</button></div></div>
   <div class="page-h"><div><h1 style="font-size:19px">Browse the catalog</h1></div></div>
   <div class="cat-grid">${cats.map(([i,t,d])=>`<div class="cat" data-portal="${t}"><div class="ci">${i}</div><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <div class="card"><div class="c-h"><h3>My devices &amp; assets</h3><span class="tag">CMDB</span></div>
+    <div style="padding:8px 18px 16px">
+      <div class="help">Enter your email to see the devices and assets registered to you in the CMDB/AMDB.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <input id="myDevEmail" placeholder="you@company.com" style="flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--border-2);border-radius:9px;background:var(--surface-2);color:var(--fg);outline:none">
+        <button class="btn teal" id="myDevBtn">Find my devices</button>
+      </div>
+      <div id="myDevOut"></div>
+    </div></div>
   <div class="card"><div class="c-h"><h3>My open tickets</h3><a class="link" data-v="requests">View all →</a></div>
     ${listTable([INC[0],REQ[1],REQ[3]],{cols:["ID","Subject","Priority","Owner","SLA","Status"]},"requests")}</div>`;
+}
+function wirePortal(){
+  const btn=document.getElementById("myDevBtn");if(!btn)return;
+  const out=()=>document.getElementById("myDevOut");
+  // "Get help" search → opens a new ticket pre-filled with the typed text
+  const gh=document.querySelector(".portal-search button"),gi=document.querySelector(".portal-search input");
+  if(gh)gh.onclick=()=>openTicket((gi&&gi.value.trim())||"");
+  btn.onclick=async ()=>{
+    const email=(document.getElementById("myDevEmail").value||"").trim();
+    if(!email){out().innerHTML=`<div class="help">Enter your email first.</div>`;return;}
+    const tok=iopToken();
+    if(!tok){out().innerHTML=`<div class="help">🔒 Device lookup needs access. <a href="#" id="setTok">Set access token →</a></div>`;
+      document.getElementById("setTok").onclick=e=>{e.preventDefault();const t=prompt("Paste the IOP access token");if(t){try{localStorage.setItem("iop_token",t.trim());}catch(_){} btn.onclick();}};return;}
+    out().innerHTML=`<div class="help">Looking up your devices…</div>`;
+    try{
+      const r=await fetch(IOP_BASE+"/lookup",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
+        body:JSON.stringify({resource:"assets",email})});
+      const j=await r.json();
+      if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){
+        out().innerHTML=`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr>${["Device","Type","Serial","Status","Location"].map(h=>`<th style="text-align:left;padding:8px 10px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700">${h}</th>`).join("")}</tr></thead>
+          <tbody>${j.rows.map(d=>`<tr>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border);font-weight:700">${esc(d.name||d.friendlyname||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border)">${esc(d.finalclass||d.model_name||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">${esc(d.serialnumber||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border)">${esc(d.status||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">${esc(d.location_name||"—")}</td>
+          </tr>`).join("")}</tbody></table></div>
+          <div class="help" style="margin-top:8px">${j.rows.length} item${j.rows.length>1?"s":""} found. Something wrong with one of these? <a href="#" data-portal="Hardware">Report it →</a></div>`;
+        out().querySelectorAll("[data-portal]").forEach(b=>b.onclick=e=>{e.preventDefault();openTicket(b.dataset.portal);});
+      } else out().innerHTML=`<div class="help">No devices found for ${esc(email)}. If that's unexpected, <a href="#" data-portal="Hardware" id="noDev">open a ticket →</a></div>`;
+      const nd=document.getElementById("noDev");if(nd)nd.onclick=e=>{e.preventDefault();openTicket("Hardware");};
+    }catch(e){ out().innerHTML=`<div class="help">Couldn't reach the lookup service. If this persists, the IOP endpoint may not be published yet.</div>`; }
+  };
 }
 
 function vStudio(){
@@ -865,10 +908,20 @@ function openTicket(cat){
   const close=()=>m.classList.remove("open");
   $("#tkClose").onclick=close;$("#tkCancel").onclick=close;m.onclick=e=>{if(e.target===m)close();};
   $("#tkAI").onclick=e=>{e.preventDefault();close();go("studio");};
-  $("#tkSubmit").onclick=()=>{const title=($("#tkTitle").value||"").trim()||"New ticket";const pri=+$("#tkPri").value||3;
-    const id="INC"+String(10426+Math.floor(Math.random()*500)).padStart(7,"0");
-    SETS.incidents.unshift({id,sub:title,pri,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:($("#tkCaller").value||"—"),org:"IT",svc:cat||"General",team:"Service Desk",cat:(cat||"General")});
-    close();go("incidents");toast("✓ "+id+" created");};
+  $("#tkSubmit").onclick=async ()=>{
+    const title=($("#tkTitle").value||"").trim()||"New ticket";const pri=+$("#tkPri").value||3;
+    const caller=($("#tkCaller").value||"").trim();const desc=($("#tkDesc").value||"").trim();
+    const btn=$("#tkSubmit");btn.disabled=true;btn.textContent="Submitting…";
+    let ref=null,live=false;
+    try{
+      const r=await fetch(IOP_BASE+"/intake",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({type:"incident",title,description:desc,caller,urgency:pri})});
+      const j=await r.json();
+      if(j&&j.ok&&j.ticket&&j.ticket.ref){ref=j.ticket.ref;live=true;}
+    }catch(e){}
+    const id=ref||("INC"+String(10426+Math.floor(Math.random()*500)).padStart(7,"0"));
+    SETS.incidents.unshift({id,sub:title,pri,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:(caller||"—"),org:"IT",svc:cat||"General",team:"Service Desk",cat:(cat||"General")});
+    close();go("incidents");toast(live?("✓ "+id+" created in iTop"):("✓ "+id+" created"));};
 }
 
 /* ---------------- render / route ---------------- */
@@ -896,6 +949,7 @@ function render(){
   c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Floppy drafts it for approval"));
   c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Floppy applied it");});
   c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>openTicket(b.dataset.portal));
+  if(view==="portal")wirePortal();
   if(view==="studio")wireStudio();
   if(view==="rest")wireRest();
   if(view==="integrations")wireIntegrations();
@@ -991,6 +1045,10 @@ $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").
   const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
   for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
   go("studio");$("#globalSearch").value="";}};
+
+/* ---- IOP (Integration & Orchestration Platform) — intake + CMDB lookup ---- */
+const IOP_BASE="https://iop.getservices.ai";
+function iopToken(){ try{ return localStorage.getItem("iop_token")||""; }catch(e){ return ""; } }
 
 /* ---- live iTop data (auto-upgrades from sample once the API is deployed) ---- */
 const ITSM_API="https://itsm-api.getservices.ai";
