@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   var W = 380, KEY = 'itsm.floppy.open';
+  var ICON = function (sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true" style="flex-shrink:0;display:block"><rect width="40" height="40" rx="10" fill="#12a97e"/><circle cx="13.5" cy="11.5" r="2.6" fill="#fff"/><path d="M13.5 17.5v12" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/><path d="M20 22.5l4.2 4.2L32 16" fill="none" stroke="#0f1d2e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
   var COLS = ['Backlog', 'To Do', 'In Progress', 'In Review', 'Done'];
   var TEAMS = ['Service Desk', 'Network', 'Messaging', 'Deskside', 'App Support', 'Procurement', 'Security'];
   var HELP_LINK = '<a href="#" data-fl-go="bhaddru">Open the full Floppy page →</a>';
@@ -14,8 +15,8 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#flFab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px 11px 12px;border-radius:30px;' +
-    'background:var(--teal);color:#fff;font-weight:700;box-shadow:var(--shadow-md)}#flFab:hover{background:var(--teal-d)}#flFab .dot{width:8px;height:8px;border-radius:50%;background:#bff5e2;box-shadow:0 0 0 3px rgba(255,255,255,.25)}' +
+    '#flFab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:30px;' +
+    'background:var(--navy);color:#fff;font-weight:700;box-shadow:var(--shadow-md)}#flFab:hover{background:var(--navy-3)}#flFab .dot{width:8px;height:8px;border-radius:50%;background:#bff5e2;box-shadow:0 0 0 3px rgba(255,255,255,.25)}' +
     'body.fl-open #flFab{display:none}' +
     '#flPanel{position:fixed;top:0;right:0;bottom:0;width:' + W + 'px;max-width:100vw;z-index:55;background:var(--surface);border-left:1px solid var(--border);' +
     'display:flex;flex-direction:column;box-shadow:var(--shadow-md);transform:translateX(100%);transition:transform .2s ease}' +
@@ -35,11 +36,11 @@
 
   var fab = document.createElement('button');
   fab.id = 'flFab'; fab.type = 'button'; fab.title = 'Open Floppy, your ITSM assistant';
-  fab.innerHTML = '<span class="dot"></span>Floppy';
+  fab.innerHTML = ICON(26) + 'Floppy<span class="dot"></span>';
   var panel = document.createElement('aside');
   panel.id = 'flPanel'; panel.setAttribute('aria-label', 'Floppy assistant');
   panel.innerHTML =
-    '<div class="fl-h"><span class="logo-mini" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:var(--teal);display:grid;place-items:center;color:#fff;font-weight:800">F</span>' +
+    '<div class="fl-h">' + ICON(30) +
     '<b>Floppy</b><span class="tag">LIVE</span><button class="x" id="flX" type="button" aria-label="Hide Floppy" title="Hide Floppy (the corner button brings it back)">✕</button></div>' +
     '<div class="fl-help">Ask in plain words. Anything that changes data waits for your Approve. Sample data only. ' + HELP_LINK + '</div>' +
     '<div id="flLog" aria-live="polite"></div>' +
