@@ -59,12 +59,57 @@
     var d = document.createElement('div'); d.className = 'fl-card';
     d.innerHTML = '<div>' + text + '</div><div class="row"><button class="btn teal" type="button">Approve</button><button class="btn ghost" type="button">Reject</button></div>';
     var b = d.querySelectorAll('button');
-    b[0].onclick = function () { d.classList.add('fl-done'); d.querySelector('.row').innerHTML = '<b>✓ Approved</b>'; var r = apply(); if (r) say(r); };
-    b[1].onclick = function () { d.classList.add('fl-done'); d.querySelector('.row').innerHTML = '<b>✕ Rejected</b>'; say('OK, nothing changed. Tell me what to do differently.'); };
-    log.appendChild(d); scroll();
+    b[0].onclick = function () { d.classList.add('fl-done'); d.querySelector('.row').innerHTML = '<b>✓ Approved</b>'; var r = apply(); if (r) say(r); runCheck(); };
+    b[1].onclick = function () { d.classList.add('fl-done'); d.querySelector('.row').innerHTML = '<b>✕ Rejected</b>'; say('OK, nothing changed. Tell me what to do differently.'); runCheck(); };
+    log.appendChild(d); scroll(); runCheck();
   }
 
-  function setOpen(on) { document.body.classList.toggle('fl-open', on); store(on ? '1' : '0'); if (on) setTimeout(function () { input.focus(); }, 210); }
+  /* ---------- runner: when Floppy is waiting on you (an unanswered Approve / Reject) and the panel
+     is closed, its icon runs laps around the screen edge with a neon trail. Click it to open.
+     Stops when answered, when the panel opens, when the tab is hidden, or with reduced motion. ---------- */
+  var RUN_SPEED = 160, RUN_TRAIL = 14, RUN_M = 17, RUN_GAP = 7;
+  var rcss = document.createElement('style');
+  rcss.textContent = '#flRun{position:fixed;inset:0;z-index:58;pointer-events:none}#flRun .tr{position:absolute;left:0;top:0;border-radius:50%;background:#2dffc0;will-change:transform}' +
+    '#flRun button{position:absolute;left:0;top:0;width:34px;height:34px;padding:0;pointer-events:auto;cursor:pointer;will-change:transform;filter:drop-shadow(0 0 6px #2dffc0) drop-shadow(0 0 14px #12a97e)}';
+  document.head.appendChild(rcss);
+  var run = document.createElement('div'); run.id = 'flRun'; run.hidden = true;
+  var dots = [];
+  for (var di = 0; di < RUN_TRAIL; di++) { var dd = document.createElement('div'); dd.className = 'tr'; run.appendChild(dd); dots.push(dd); }
+  var runBtn = document.createElement('button'); runBtn.type = 'button';
+  runBtn.setAttribute('aria-label', 'Floppy is waiting for your approval. Open Floppy'); runBtn.title = 'Floppy needs your answer. Click to open';
+  runBtn.innerHTML = ICON(34); run.appendChild(runBtn); document.body.appendChild(run);
+  runBtn.onclick = function () { setOpen(true); };
+  var rs = 0, rLast = 0, rOn = false;
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function rPos(t, w, h) {
+    var Wd = w - 2 * RUN_M, Hd = h - 2 * RUN_M, P = 2 * (Wd + Hd); t = ((t % P) + P) % P;
+    if (t < Wd) return [RUN_M + t, RUN_M]; t -= Wd; if (t < Hd) return [RUN_M + Wd, RUN_M + t]; t -= Hd;
+    if (t < Wd) return [RUN_M + Wd - t, RUN_M + Hd]; t -= Wd; return [RUN_M, RUN_M + Hd - t];
+  }
+  function rFrame(ts) {
+    if (!rOn) return;
+    var dt = rLast ? Math.min((ts - rLast) / 1000, 0.1) : 0; rLast = ts; rs += dt * RUN_SPEED;
+    var w = window.innerWidth, h = window.innerHeight, p = rPos(rs, w, h);
+    runBtn.style.transform = 'translate(' + (p[0] - 17) + 'px,' + (p[1] - 17) + 'px)';
+    for (var i = 0; i < RUN_TRAIL; i++) {
+      var q = rPos(rs - (i + 1) * RUN_GAP, w, h), k = 1 - i / RUN_TRAIL, sz = Math.max(2, 8 * k), d = dots[i];
+      d.style.width = d.style.height = sz + 'px'; d.style.opacity = (0.9 * k).toFixed(2);
+      d.style.boxShadow = '0 0 ' + Math.round(10 * k) + 'px #2dffc0';
+      d.style.transform = 'translate(' + (q[0] - sz / 2) + 'px,' + (q[1] - sz / 2) + 'px)';
+    }
+    requestAnimationFrame(rFrame);
+  }
+  function runCheck() {
+    var waiting = log.querySelectorAll('.fl-card:not(.fl-done)').length > 0;
+    var go = waiting && !document.body.classList.contains('fl-open') && !document.hidden && !reduce.matches;
+    if (go === rOn) return;
+    rOn = go; run.hidden = !go; rLast = 0;
+    if (go) requestAnimationFrame(rFrame);
+  }
+  document.addEventListener('visibilitychange', runCheck);
+  window.ITSM_FLOPPY = { ask: function (text, apply) { confirmCard(text, apply); } };
+
+  function setOpen(on) { document.body.classList.toggle('fl-open', on); store(on ? '1' : '0'); if (on) setTimeout(function () { input.focus(); }, 210); runCheck(); }
   fab.onclick = function () { setOpen(true); };
   panel.querySelector('#flX').onclick = function () { setOpen(false); };
   wire(panel.querySelector('.fl-help'));
