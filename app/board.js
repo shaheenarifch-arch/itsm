@@ -15,6 +15,7 @@
   var cur = 'Sprint 24', seq = 170;
   function board() { return SPRINTS[cur].board; }
   function find(key) { var b = board(); for (var i = 0; i < b.length; i++) for (var j = 0; j < b[i].items.length; j++) if (b[i].items[j][0] === key) return { col: i, idx: j, item: b[i].items[j] }; return null; }
+  window.ITSM_BOARD = { find: function (k) { return find(k); }, move: function (k, t) { move(k, t); }, sprint: function () { return cur; } };
   function move(key, to) { var f = find(key); if (!f || f.col === to) return; board()[f.col].items.splice(f.idx, 1); board()[to].items.push(f.item); render(); toast(key + ' → ' + COLS[to].n); }
 
   var css = document.createElement('style');
