@@ -93,6 +93,7 @@ All JSON; lists are `{items,total,limit,offset}` with `?limit` (1-200, default 5
 | GET, PATCH | `/api/requests/:id` | |
 | GET | `/api/changes`, `/api/changes/:id` | read-only |
 | GET | `/api/cis`, `/api/cis/:id` | functional CIs, read-only |
+| GET | `/api/assets`, `/api/assets/:id` | physical devices (iTop `PhysicalDevice`): name, status, serialNumber, model, location, organization, type; read-only |
 | GET | `/api/users`, `/api/teams` (+ `/:id`) | iTop Person and Team |
 | GET | `/api/stats/summary` | counts by status/priority for incidents and requests, by status for changes (cached 30 s) |
 | GET | `/healthz` | no auth |

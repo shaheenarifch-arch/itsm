@@ -1,0 +1,59 @@
+[
+  {
+    "id": 1,
+    "name": "core-sw-01",
+    "status": "production",
+    "serialNumber": "SN-CSW-0001",
+    "model": {
+      "id": 1,
+      "name": "Cisco Catalyst 9300"
+    },
+    "location": {
+      "id": 1,
+      "name": "HQ Data Centre"
+    },
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "type": "NetworkDevice"
+  },
+  {
+    "id": 2,
+    "name": "app-srv-01",
+    "status": "production",
+    "serialNumber": "SN-SRV-0042",
+    "model": {
+      "id": 2,
+      "name": "Dell PowerEdge R650"
+    },
+    "location": {
+      "id": 1,
+      "name": "HQ Data Centre"
+    },
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "type": "Server"
+  },
+  {
+    "id": 3,
+    "name": "laptop-0117",
+    "status": "stock",
+    "serialNumber": "SN-LT-0117",
+    "model": {
+      "id": 3,
+      "name": "Lenovo ThinkPad X1"
+    },
+    "location": {
+      "id": 2,
+      "name": "Head Office"
+    },
+    "organization": {
+      "id": 1,
+      "name": "Demo Company"
+    },
+    "type": "PC"
+  }
+]

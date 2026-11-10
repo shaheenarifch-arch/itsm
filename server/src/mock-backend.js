@@ -14,6 +14,7 @@ export function createMockBackend(config) {
     requests: load('requests.json'),
     changes: load('changes.json'),
     cis: load('cis.json'),
+    assets: load('assets.json'),
     users: load('users.json'),
     teams: load('teams.json'),
   };

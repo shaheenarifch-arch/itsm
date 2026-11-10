@@ -30,8 +30,8 @@
   function fields(r) {
     var e = r.extra || {}, isCi = recSet === 'assets' || recSet === 'cmdb';
     var list = isCi ? [
-      ['Class', r.cat], ['Owner', r.who, 'who'], ['Model', e.model], ['State', r.st],
-      ['Serial / Key', e.serial], ['Linked service', r.svc], ['Warranty / Renewal', e.warranty], ['Location', e.loc]
+      ['Name', r.sub], ['Status', r.st], ['Class (finalclass)', r.cat], ['Organization', r.org],
+      ['Serial number', e.serial], ['Model', e.model], ['Location', e.loc], ['Owner', r.who, 'who']
     ] : [
       ['Number', r.id], ['Status', r.st], ['Caller', r.caller], ['Priority', pri(r.pri)],
       ['Organization', r.org], ['Assignment group', r.team], ['Service', r.svc], ['Assigned to', r.who, 'who'],
