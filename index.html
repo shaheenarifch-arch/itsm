@@ -2,139 +2,1075 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI-Native ITSM | GetServices.ai</title>
-<meta name="description" content="An AI-native ITSM platform for small businesses and regulated teams. Describe what you need in plain words; the AI builder clarifies, plans, asks for approval, builds and reports. Early access open.">
+<meta name="description" content="itsmPRO: AI-native IT service management run by plain words. Incidents, requests, changes, CMDB and an AI builder, by GetServices.ai.">
 <link rel="canonical" href="https://itsm.getservices.ai/">
-<meta property="og:title" content="AI-Native ITSM | GetServices.ai">
-<meta property="og:description" content="Run IT service management by words. The AI builder plans, gets your approval, builds and reports.">
-<meta property="og:url" content="https://itsm.getservices.ai/">
-<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>itsmPRO · Service Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GetServices.ai ITSM","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://itsm.getservices.ai/","description":"AI-native IT service management operated by plain language and voice.","publisher":{"@type":"Organization","name":"GetServices.ai","url":"https://getservices.ai","email":"agents@getservices.ai","telephone":"+1-313-729-1534"}}
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#0e1116;--panel:#161b22;--line:#262d36;--text:#e8ecf1;--muted:#9aa4b2;--accent:#4fd1a5;--accent2:#7aa7ff;--warn:#f5b84a}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif}
-a{color:var(--accent2)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
-.brand{font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--text)}
-.brand span{color:var(--accent)}
-nav a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:14px}
-nav a:hover{color:var(--text)}
-.hero{padding:64px 0 48px}
-.tag{display:inline-block;font:500 12px/1 "JetBrains Mono",monospace;color:var(--accent);border:1px solid var(--line);padding:6px 10px;border-radius:999px;margin-bottom:20px}
-h1{font-size:clamp(32px,5vw,54px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;max-width:820px}
-.lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:680px;margin:0 0 30px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none}
-.btn.primary{background:var(--accent);color:#06281d}
-.btn.ghost{border:1px solid var(--line);color:var(--text)}
-.help{font-size:13px;color:var(--muted);margin-top:10px}
-section{padding:56px 0;border-top:1px solid var(--line)}
-h2{font-size:28px;letter-spacing:-.01em;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 32px;max-width:680px}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;counter-increment:s}
-.step::before{content:"0" counter(s);font:500 12px "JetBrains Mono",monospace;color:var(--accent)}
-.step h3{margin:8px 0 6px;font-size:17px}
-.step p{margin:0;color:var(--muted);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h3{margin:0 0 6px;font-size:16px}
-.card p{margin:0;color:var(--muted);font-size:14px}
-.pill{font:500 11px "JetBrains Mono",monospace;color:var(--warn);text-transform:uppercase;letter-spacing:.06em}
-details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:600}
-details p{color:var(--muted);margin:10px 0 0}
-footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:14px}
-footer a{color:var(--muted)}
-@media (max-width:600px){nav a:not(.keep){display:none}.hero{padding:40px 0 32px}}
+  /* Teal + dark-navy Service Desk. Dark sidebar, light work canvas, white cards.
+     Views: Dashboard, list views, form view, Reports, Self-Service portal, Builder Studio. */
+  :root{
+    --teal:#12a97e; --teal-d:#0e8f6b; --teal-soft:#e4f6f0;
+    --navy:#0f1d2e; --navy-2:#16273b; --navy-3:#1e3350; --navy-line:#24354d;
+    --bg:#eef2f7; --surface:#ffffff; --surface-2:#f5f8fb; --border:#e4e9f0; --border-2:#d6dde8;
+    --fg:#132032; --muted:#6a788c; --fg-dim:#3c4a5e;
+    --p1:#e5484d; --p1-bg:#fdecec; --p2:#f08c3a; --p2-bg:#fdf1e6; --p3:#3e7bfa; --p3-bg:#eaf1fe; --p4:#8a96a6; --p4-bg:#f0f2f5;
+    --ok:#12a97e; --warn:#e8820c; --crit:#e5484d; --info:#3e7bfa;
+    --sidebar-w:252px;
+    --ui:'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --shadow:0 1px 2px rgba(18,32,50,.04), 0 2px 10px rgba(18,32,50,.05);
+    --shadow-md:0 6px 24px rgba(18,32,50,.10);
+    --r:12px; --r-sm:9px;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --bg:#0b1522; --surface:#101c2c; --surface-2:#16263a; --border:#223044; --border-2:#2b3d55;
+    --fg:#e8eef6; --muted:#93a1b5; --fg-dim:#c3ccda;
+    --teal-soft:#0f2e28; --p1-bg:#2a1518; --p2-bg:#2a1f12; --p3-bg:#111f38; --p4-bg:#1a2434;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.4); --shadow-md:0 10px 34px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0b1522; --surface:#101c2c; --surface-2:#16263a; --border:#223044; --border-2:#2b3d55;
+    --fg:#e8eef6; --muted:#93a1b5; --fg-dim:#c3ccda; --teal-soft:#0f2e28;
+    --p1-bg:#2a1518; --p2-bg:#2a1f12; --p3-bg:#111f38; --p4-bg:#1a2434;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.4); --shadow-md:0 10px 34px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  input,select,textarea{font:inherit}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:20px;border:2px solid transparent;background-clip:content-box}
+
+  .app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);height:100%}
+
+  /* ---------- sidebar ---------- */
+  .side{background:var(--navy);color:#cdd8e6;display:flex;flex-direction:column;min-height:0;
+    padding-top:env(safe-area-inset-top,0px)}
+  .side .brand{display:flex;align-items:center;gap:11px;padding:18px 18px 16px;border-bottom:1px solid #1d2d42}
+  .side .logo{width:40px;height:40px;flex-shrink:0;display:block}
+  .side .brand b{color:#fff;font-weight:800;font-size:21px;display:block;letter-spacing:-.035em;line-height:1.05}
+  .side .brand b em{font-style:normal;margin-left:2px;font-size:.72em;letter-spacing:.06em;vertical-align:.18em;
+    padding:1px 6px 2px;border-radius:6px;color:#0f1d2e;background:var(--teal)}
+  .side nav{overflow-y:auto;padding:12px 12px 30px;flex:1;min-height:0}
+  .side .grp{font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#637890;padding:16px 12px 7px}
+  .side a.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:#b4c2d4;
+    font-weight:600;font-size:14px;cursor:pointer;position:relative;text-decoration:none}
+  .side a.item:hover{background:#17283d;color:#fff}
+  .side a.item.on{background:#17283d;color:#fff}
+  .side a.item.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--teal)}
+  .side a.item .dotb{width:7px;height:7px;border-radius:50%;background:#3b4f68;flex-shrink:0;margin:0 3px}
+  .side a.item.on .dotb{background:var(--teal)}
+  .side a.item .lbl{flex:1;min-width:0}
+  .badge{font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;background:#26384f;color:#b7c5d8}
+  .badge.red{background:var(--p1);color:#fff}
+  .badge.live{background:rgba(18,169,126,.18);color:#4fd9af;font-size:10px;letter-spacing:.05em}
+
+  /* ---------- top bar ---------- */
+  .main{min-width:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .top{background:var(--surface);border-bottom:1px solid var(--border);padding:12px max(18px,env(safe-area-inset-right,0px)) 12px 20px;
+    display:flex;align-items:center;gap:14px;flex-shrink:0}
+  .srch{flex:1;min-width:0;max-width:560px;display:flex;align-items:center;gap:10px;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--muted)}
+  .srch:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .srch input{flex:1;min-width:0;border:none;background:none;outline:none;color:var(--fg)}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:9px;font-weight:700;font-size:13.5px;white-space:nowrap}
+  .btn.teal{background:var(--teal);color:#fff}
+  .btn.teal:hover{background:var(--teal-d)}
+  .btn.ghost{background:var(--surface);border:1px solid var(--border-2);color:var(--fg-dim)}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .ic-btn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--border);background:var(--surface);position:relative}
+  .ic-btn:hover{background:var(--surface-2)}
+  .av{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+
+  .canvas{overflow-y:auto;padding:22px max(20px,env(safe-area-inset-right,0px)) 60px max(20px,env(safe-area-inset-left,0px));flex:1;min-height:0}
+
+  /* ---------- shared ---------- */
+  .page-h{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .page-h h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}
+  .page-h .sub{color:var(--muted);margin:4px 0 0;font-weight:500}
+  .page-h .r{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+  .user-chip{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+  .user-chip .n{font-weight:700}.user-chip .ro{color:var(--muted);font-size:12.5px;font-weight:500}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+  .kpi.alert{border-color:#f0b37a;box-shadow:0 0 0 1px #f3c08f inset, var(--shadow)}
+  .kpi .l{color:var(--muted);font-weight:600;font-size:13px}
+  .kpi .v{font-size:38px;font-weight:800;letter-spacing:-.03em;margin:8px 0 6px;line-height:1}
+  .kpi .d{font-size:12.5px;font-weight:600}
+  .up{color:var(--ok)}.dn{color:var(--crit)}.neu{color:var(--warn)}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:18px}
+  .card .c-h{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--border)}
+  .card .c-h h3{margin:0;font-size:15px;font-weight:800}
+  .card .c-h .link{margin-left:auto;color:var(--teal);font-weight:700;font-size:13px}
+
+  .toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .seg button{padding:8px 13px;font-weight:600;font-size:13px;color:var(--muted);border-right:1px solid var(--border)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--teal-soft);color:var(--teal-d)}
+  .filt{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border-2);border-radius:9px;padding:8px 12px;color:var(--fg-dim);font-weight:600;font-size:13px}
+
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+    padding:13px 16px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface-2)}
+  td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--surface-2)}
+  .idlink{color:var(--teal);font-weight:700}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;border-radius:7px;padding:4px 9px;white-space:nowrap}
+  .pill.p1{background:var(--p1-bg);color:var(--p1)}.pill.p2{background:var(--p2-bg);color:var(--p2)}
+  .pill.p3{background:var(--p3-bg);color:var(--p3)}.pill.p4{background:var(--p4-bg);color:var(--p4)}
+  .pill::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
+  .stt{font-weight:700;font-size:12.5px}
+  .stt.inprog{color:var(--info)}.stt.new{color:var(--muted)}.stt.pending{color:var(--warn)}.stt.resolved{color:var(--ok)}.stt.closed{color:var(--muted)}
+  .sla{font-weight:700;font-size:12.5px}.sla.risk{color:var(--crit)}.sla.ok{color:var(--fg-dim)}
+  .avs{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+
+  /* form view */
+  .rec-top{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .rec-top .meta{min-width:0}
+  .rec-top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .rec-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+  .fieldset{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .fieldset .fs-h{padding:13px 18px;border-bottom:1px solid var(--border);font-weight:800;font-size:14px}
+  .f-rows{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+  .frow{background:var(--surface);padding:13px 18px}
+  .frow label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .frow .fv{margin-top:5px;font-weight:600}
+  .frow.full{grid-column:1/-1}
+  .activity{padding:6px 18px 14px}
+  .act{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+  .act:last-child{border-bottom:none}
+  .act .who{font-weight:700}.act .tm{color:var(--muted);font-weight:600;font-size:12px}
+  .act.cust{background:var(--teal-soft);border-radius:9px;padding:12px;margin:6px 0;border-bottom:none}
+
+  /* reports */
+  .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .bars{display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+  .bars .row{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:12px}
+  .bars .track{height:12px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+  .bars .track i{display:block;height:100%;border-radius:7px;background:var(--teal)}
+  .bars .lab{font-weight:600;font-size:13px;color:var(--fg-dim)}
+  .bars .num{font-weight:700;text-align:right}
+  .donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:8px}
+  .legend{display:flex;flex-direction:column;gap:8px}
+  .legend .li{display:flex;align-items:center;gap:9px;font-weight:600;font-size:13px}
+  .legend .sw{width:12px;height:12px;border-radius:4px}
+
+  /* portal */
+  .portal-hero{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:16px;padding:30px;margin-bottom:20px}
+  .portal-hero h2{margin:0 0 6px;font-size:24px;font-weight:800}
+  .portal-hero p{margin:0;color:#aebccd}
+  .portal-search{margin-top:18px;display:flex;gap:10px;background:#fff;border-radius:11px;padding:6px 6px 6px 16px;max-width:560px}
+  .portal-search input{flex:1;border:none;outline:none;color:#132032;background:none}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+  .cat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);cursor:pointer}
+  .cat:hover{border-color:var(--teal);transform:translateY(-2px);transition:.15s}
+  .cat .ci{width:44px;height:44px;border-radius:12px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+  .cat b{display:block;margin-bottom:4px}.cat span{color:var(--muted);font-size:13px}
+
+  /* studio */
+  .studio-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
+  .chatbox{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:460px}
+  .chat-body{flex:1;padding:18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+  .msg{display:flex;gap:11px;max-width:92%}
+  .msg .mi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;flex-shrink:0;font-size:13px}
+  .msg.b .mi{background:var(--teal)}.msg.u{margin-left:auto;flex-direction:row-reverse}.msg.u .mi{background:var(--navy-2)}
+  .bub{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:13.5px}
+  .msg.u .bub{background:var(--teal-soft);border-color:#bfe8dc}
+  .chat-in{display:flex;gap:9px;padding:13px;border-top:1px solid var(--border)}
+  .chat-in input{flex:1;border:1px solid var(--border-2);border-radius:9px;padding:10px 13px;outline:none;background:var(--surface-2);color:var(--fg)}
+  .chat-in input:focus{border-color:var(--teal)}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{background:var(--surface);border:1px solid var(--border-2);border-radius:20px;padding:6px 12px;font-weight:600;font-size:12.5px;color:var(--fg-dim);cursor:pointer}
+  .chip:hover{border-color:var(--teal);color:var(--teal-d)}
+  .spec{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+  .spec h4{margin:0 0 12px;font-size:14px;font-weight:800}
+  .spec .sr{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+  .spec .sr b{color:var(--muted);font-weight:600}
+  .approve-bar{display:flex;gap:9px;margin-top:14px}
+
+  .help{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--muted);background:var(--surface-2);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-top:4px;font-weight:500}
+  .help a{color:var(--teal);font-weight:700;text-decoration:none}
+  .tag{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--teal-d);
+    background:var(--teal-soft);border-radius:20px;padding:2px 8px}
+  .banner{display:flex;align-items:center;gap:10px;background:var(--p3-bg);color:var(--p3);border-radius:10px;padding:10px 14px;
+    font-weight:600;font-size:13px;margin-bottom:16px}
+
+  .board{display:flex;gap:13px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+  .col{flex:0 0 248px;background:var(--surface-2);border-radius:var(--r);padding:10px}
+  .col-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;padding:4px 6px 10px}
+  .col-h .n{margin-left:auto;font-size:11px;color:var(--muted);background:var(--surface);border-radius:20px;padding:1px 8px;font-weight:700}
+  .col-h .dotc{width:9px;height:9px;border-radius:50%}
+  .scard{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:9px;box-shadow:var(--shadow);cursor:grab}
+  .scard:hover{border-color:var(--teal)}
+  .s-type{font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+  .s-title{font-weight:600;margin:7px 0 9px;font-size:13.5px}
+  .s-foot{display:flex;align-items:center;gap:8px}
+  .s-key{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);font-weight:600}
+  .pts{margin-left:auto;font-size:11px;font-weight:800;background:var(--surface-2);border-radius:20px;padding:2px 8px;color:var(--fg-dim)}
+  .mod-hero{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .mod-hero .mi{width:54px;height:54px;border-radius:14px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+  .feat .ft{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .feat .ft b{display:block;margin-bottom:5px}.feat .ft span{color:var(--muted);font-size:13px}
+  .conn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px}
+  .conn{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .conn .cl{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex-shrink:0;text-align:center;line-height:1.1}
+  .conn .cn{font-weight:700}.conn .cc{color:var(--muted);font-size:12.5px;font-weight:600}
+  .conn .cbtn{margin-left:auto}
+  .conn-words{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border-2);border-radius:11px;padding:7px 7px 7px 15px;max-width:640px;margin-bottom:18px}
+  .conn-words input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--fg)}
+  .rest-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .rest-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .rest-h{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--border);font-weight:800;font-size:13.5px}
+  .urlrow{display:flex;gap:8px;padding:12px 15px;border-bottom:1px solid var(--border)}
+  .urlrow select,.urlrow input{border:1px solid var(--border-2);border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-size:12px;background:var(--surface-2);color:var(--fg);outline:none}
+  .urlrow select{font-weight:700}.urlrow input{flex:1;min-width:0}
+  .rtabs{display:flex;gap:2px;padding:0 15px;border-bottom:1px solid var(--border)}
+  .rtabs button{padding:9px 12px;font-weight:700;font-size:12.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .rtabs button.on{color:var(--teal-d);border-color:var(--teal)}
+  .rbody{padding:13px 15px}
+  .kvrow{display:flex;gap:8px;font-family:ui-monospace,monospace;font-size:12px;padding:6px 0;color:var(--muted)}
+  .kvrow b{color:var(--fg-dim);font-weight:600;min-width:118px}
+  .codebox{margin:0;padding:14px 15px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;white-space:pre;overflow:auto;color:var(--fg-dim);max-height:430px}
+  .statusline{font-family:ui-monospace,monospace;font-weight:800;font-size:12px;margin-left:auto}
+  .preset{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border-2);border-radius:8px;padding:6px 11px;font-weight:600;font-size:12.5px;cursor:pointer;color:var(--fg-dim)}
+  .preset:hover{border-color:var(--teal);color:var(--teal-d)}
+  .method{font-family:ui-monospace,monospace;font-weight:800;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px}
+  .flowcanvas{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+  .fnode{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 16px;box-shadow:var(--shadow);width:100%;max-width:460px}
+  .fnode .fic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:17px;flex-shrink:0}
+  .fnode .ftype{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .fnode .flabel{font-weight:600;margin-top:2px}
+  .fconn{width:2px;height:20px;background:var(--border-2)}
+  .toggle{width:42px;height:24px;border-radius:20px;background:var(--border-2);position:relative;transition:.2s;flex-shrink:0}
+  .toggle span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:var(--teal)}.toggle.on span{left:21px}
+  .acc{font-weight:700;font-size:11.5px;border-radius:6px;padding:3px 9px}
+  .acc.w{background:var(--teal-soft);color:var(--teal-d)}.acc.r{background:var(--p3-bg);color:var(--p3)}.acc.n{color:var(--muted)}
+  .mfield{display:block;margin-bottom:13px}
+  .mfield>span{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .mfield input,.mfield select,.mfield textarea{width:100%;margin-top:5px;border:1px solid var(--border-2);border-radius:8px;padding:9px 11px;background:var(--surface-2);color:var(--fg);outline:none;font-size:13.5px}
+  .mfield textarea{min-height:88px}
+  .mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--teal)}
+  .modal-wrap{position:fixed;inset:0;background:rgba(8,15,25,.5);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-wrap.open{display:flex}
+  .modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow-md,0 14px 44px rgba(0,0,0,.25));width:100%;max-width:520px;max-height:90vh;overflow:auto}
+  .modal-h{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border);font-size:16px}
+  .modal-b{padding:18px}.modal-f{display:flex;justify-content:flex-end;gap:9px;padding:14px 18px;border-top:1px solid var(--border)}
+  .menu-btn{display:none}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(8,15,25,.45);z-index:40}
+  @media (max-width:1050px){ .rec-grid,.rep-grid,.studio-wrap{grid-template-columns:1fr} }
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);z-index:50;transform:translateX(-100%);transition:transform .25s}
+    .side.open{transform:none}
+    .menu-btn{display:grid}
+    .scrim.on{display:block}
+    .f-rows{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <a class="brand" href="/">GetServices<span>.ai</span> ITSM</a>
-  <nav>
-    <a href="#how">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#faq">FAQ</a>
-    <a class="keep" href="#access">Early access</a>
-    <a class="keep" href="/app/">Sign in</a>
-  </nav>
-</header>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#12a97e"/><circle cx="13.5" cy="11.5" r="2.6" fill="#fff"/><path d="M13.5 17.5v12" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/><path d="M20 22.5l4.2 4.2L32 16" fill="none" stroke="#0f1d2e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="wm" title="itsmPRO"><b>itsm<em>PRO</em></b></div>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
 
-<main>
-<div class="hero">
-  <div class="tag">EARLY ACCESS · 2026</div>
-  <h1>IT service management you run by words.</h1>
-  <p class="lead">Tell the AI builder what you need, by typing or speaking. It asks a few questions, shows you a plan, waits for your approval, then builds, tests and reports back. No scripts, no workflow designers, no consultants.</p>
-  <div class="cta">
-    <a class="btn primary" href="#access">Request early access</a>
-    <a class="btn ghost" href="#how">See how it works</a>
+  <div class="main">
+    <div class="top">
+      <button class="ic-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <div class="srch">🔎<input id="globalSearch" placeholder="Search tickets, CIs, requests…  (or ask in plain English)"></div>
+      <span id="srcBadge" title="Data source" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:6px 11px;white-space:nowrap">● Sample data</span>
+      <button class="btn teal" id="newTicket">＋ New Ticket</button>
+      <button class="ic-btn" title="Notifications">🔔</button>
+      <button class="ic-btn" id="theme" title="Theme">◐</button>
+    </div>
+    <div class="canvas" id="canvas"></div>
   </div>
-  <p class="help">Built for small businesses and regulated teams that larger ITSM suites price out. <a href="#faq">Questions? Read the FAQ.</a></p>
 </div>
+<div class="scrim" id="scrim"></div>
 
-<section id="how">
-  <h2>How the AI builder works</h2>
-  <p class="sub">Every change follows the same six steps, so you always know what is happening and can undo anything.</p>
-  <div class="flow">
-    <div class="step"><h3>Describe it</h3><p>Say what you need in plain words: "Tell me when an outage follows a recent change."</p></div>
-    <div class="step"><h3>Clarify</h3><p>Up to four quick questions: where it lives, what kind, which data, what should happen.</p></div>
-    <div class="step"><h3>Approve the plan</h3><p>A flow diagram and numbered steps. Nothing is built until you approve or suggest changes.</p></div>
-    <div class="step"><h3>Watch it build</h3><p>Each action shows as a live, ticked step you can open to see exactly what was done.</p></div>
-    <div class="step"><h3>Review or restore</h3><p>Checkpoints after every step. See what changed, or roll back with one click.</p></div>
-    <div class="step"><h3>Get the report</h3><p>What was built, how it works, a test that proves it, and help text on every new item.</p></div>
+<script>
+/* ---------------- data ---------------- */
+const NAV=[
+  {g:"Operate"},
+  {id:"dashboard",label:"Dashboard",live:true},
+  {id:"incidents",label:"Incidents",badge:"42",red:true},
+  {id:"requests",label:"User Requests",badge:"16"},
+  {id:"problems",label:"Problems",badge:"6"},
+  {id:"changes",label:"Changes",badge:"9"},
+  {id:"tasks",label:"Tasks",badge:"33"},
+  {g:"Agile"},
+  {id:"board",label:"Board (Kanban)"},
+  {id:"epics",label:"Epics & Stories"},
+  {g:"Build & Connect"},
+  {id:"catalog",label:"Service Catalog"},
+  {id:"cmdb",label:"CMDB"},
+  {id:"failure",label:"Failure Detection",badge:"3"},
+  {id:"flow",label:"Flow Designer"},
+  {id:"integrations",label:"Integrations"},
+  {id:"rest",label:"REST Explorer"},
+  {id:"studio",label:"Builder Studio"},
+  {g:"Insight"},
+  {id:"reports",label:"Reports"},
+  {id:"dashboards",label:"Dashboards"},
+  {id:"notifications",label:"Notifications & Email"},
+  {g:"Experience"},
+  {id:"portal",label:"Self-Service Portal"},
+  {g:"Admin"},
+  {id:"users",label:"Users & Groups"},
+  {id:"roles",label:"Roles & Access"},
+  {g:"Automation"},
+  {id:"bhaddru",label:"Floppy AI Assistant",liveBadge:true},
+  {g:"Coming soon"},
+  {id:"assets",label:"Asset Management",tag:"Phase 2"},
+  {id:"spm",label:"Portfolio (SPM)",tag:"Phase 3"},
+];
+
+const INC=[
+  {id:"INC0010421",sub:"Email delivery delayed for Finance",pri:1,who:"A. Khan",wc:"#e5484d",sla:"01:12 left",risk:true,st:"In Progress",sc:"inprog",caller:"Aisha Khan",org:"Finance",svc:"Email",team:"Messaging",cat:"Email > Delivery delay"},
+  {id:"INC0010418",sub:"VPN drops on remote clients",pri:2,who:"S. Malik",wc:"#0ea574",sla:"03:40 left",risk:false,st:"In Progress",sc:"inprog",caller:"Marcus Lee",org:"Sales",svc:"Network Access",team:"Network",cat:"Network > VPN"},
+  {id:"INC0010415",sub:"Printer offline — 3rd floor",pri:3,who:"Unassigned",wc:"#8a96a6",sla:"1d 02:00",risk:false,st:"New",sc:"new",caller:"Dana Ruiz",org:"Facilities",svc:"Printing",team:"Deskside",cat:"Printing > Device offline"},
+  {id:"INC0010412",sub:"CRM 500 error on save",pri:1,who:"T. Choudary",wc:"#3e7bfa",sla:"00:48 left",risk:true,st:"In Progress",sc:"inprog",caller:"Rhea Patel",org:"Sales",svc:"CRM",team:"App Support",cat:"CRM > App error"},
+  {id:"INC0010409",sub:"Password reset for new starter",pri:4,who:"S. Arif",wc:"#12a97e",sla:"Met",risk:false,st:"Resolved",sc:"resolved",caller:"Omar Said",org:"HR",svc:"Identity",team:"Service Desk",cat:"Identity > Reset"},
+  {id:"INC0010405",sub:"Laptop won't boot after update",pri:3,who:"R. Mehta",wc:"#f08c3a",sla:"05:10 left",risk:false,st:"Pending",sc:"pending",caller:"Jordan Doe",org:"HR",svc:"Endpoint",team:"Deskside",cat:"Endpoint > Boot"},
+];
+const REQ=[
+  {id:"REQ0008812",sub:"New laptop — standard build",pri:3,who:"S. Arif",wc:"#12a97e",sla:"2d",risk:false,st:"In Progress",sc:"inprog",caller:"Nadia Rao",org:"Marketing",svc:"Hardware",team:"Procurement",cat:"Hardware > Laptop"},
+  {id:"REQ0008809",sub:"Access to Finance shared drive",pri:2,who:"Unassigned",wc:"#8a96a6",sla:"06:00 left",risk:false,st:"New",sc:"new",caller:"Will Tan",org:"Finance",svc:"Access",team:"Service Desk",cat:"Access > File share"},
+  {id:"REQ0008804",sub:"Install Adobe Acrobat Pro",pri:4,who:"R. Mehta",wc:"#f08c3a",sla:"Met",risk:false,st:"Resolved",sc:"resolved",caller:"Lin Zhou",org:"Legal",svc:"Software",team:"Deskside",cat:"Software > Install"},
+  {id:"REQ0008801",sub:"New shared mailbox",pri:4,who:"S. Arif",wc:"#12a97e",sla:"1d 04:00",risk:false,st:"New",sc:"new",caller:"Talha Ch",org:"IT",svc:"Email",team:"Messaging",cat:"Email > Mailbox"},
+];
+const PROB=[
+  {id:"PRB0004410",sub:"Recurring VPN disconnects (root cause)",pri:2,who:"S. Malik",wc:"#0ea574",sla:"—",risk:false,st:"In Progress",sc:"inprog",caller:"—",org:"IT",svc:"Network Access",team:"Network",cat:"Known error"},
+  {id:"PRB0004406",sub:"CRM save errors after v4.2 deploy",pri:1,who:"T. Choudary",wc:"#3e7bfa",sla:"—",risk:false,st:"New",sc:"new",caller:"—",org:"IT",svc:"CRM",team:"App Support",cat:"Under investigation"},
+];
+const CHG=[
+  {id:"CHG0002231",sub:"Payroll DB patch (standard)",pri:2,who:"T. Choudary",wc:"#3e7bfa",sla:"CAB ✓",risk:false,st:"Scheduled",sc:"pending",caller:"—",org:"IT",svc:"Payroll App",team:"App Support",cat:"Standard change"},
+  {id:"CHG0002228",sub:"Firewall rule update — branch VPN",pri:2,who:"S. Malik",wc:"#0ea574",sla:"Await CAB",risk:false,st:"New",sc:"new",caller:"—",org:"IT",svc:"Network",team:"Network",cat:"Normal change"},
+];
+const ASSETS=[
+  {id:"AST-PC-1042",sub:"ThinkPad X1 — SA3867",pri:4,who:"Shaheen Arif",wc:"#12a97e",sla:"In use",risk:false,st:"In Stock",sc:"resolved",caller:"Shaheen Arif",org:"IT",svc:"Laptop",team:"—",cat:"Hardware · Laptop",extra:{model:"Lenovo X1 Carbon",serial:"PF-3A21C9",warranty:"2027-04",loc:"Boston HQ"}},
+  {id:"AST-SRV-204",sub:"APP-PROD-02 (CRM app server)",pri:2,who:"App Support",wc:"#0ea574",sla:"Operational",risk:false,st:"Active",sc:"inprog",caller:"—",org:"IT",svc:"Server",team:"App Support",cat:"Hardware · Server",extra:{model:"Dell R650",serial:"SRV-204-X",warranty:"2028-01",loc:"us-east-1"}},
+  {id:"AST-NET-051",sub:"EDGE-FW-01 (branch firewall)",pri:2,who:"Network",wc:"#3e7bfa",sla:"Operational",risk:false,st:"Active",sc:"inprog",caller:"—",org:"IT",svc:"Network device",team:"Network",cat:"Hardware · Network",extra:{model:"Fortinet 100F",serial:"FG-100F-77",warranty:"2027-09",loc:"Branch-NY"}},
+  {id:"AST-SW-310",sub:"Adobe Acrobat Pro — 50 seats",pri:4,who:"Procurement",wc:"#f08c3a",sla:"38/50 used",risk:false,st:"Active",sc:"resolved",caller:"—",org:"IT",svc:"Software license",team:"Procurement",cat:"Software · License",extra:{model:"Acrobat Pro DC",serial:"LIC-ADBE-50",warranty:"renew 2027-02",loc:"—"}},
+];
+const CMDB=[
+  {id:"CI-EMAIL-01",sub:"Email Service (M365)",pri:2,who:"Messaging",wc:"#0ea574",sla:"Operational",risk:false,st:"Active",sc:"inprog",caller:"—",org:"IT",svc:"Business service",team:"Messaging",cat:"Service"},
+  {id:"CI-CRM-01",sub:"CRM Platform",pri:1,who:"App Support",wc:"#3e7bfa",sla:"Degraded",risk:true,st:"Degraded",sc:"pending",caller:"—",org:"IT",svc:"Application",team:"App Support",cat:"Application"},
+  {id:"CI-NET-CORE",sub:"Core Network",pri:2,who:"Network",wc:"#12a97e",sla:"Operational",risk:false,st:"Active",sc:"inprog",caller:"—",org:"IT",svc:"Infrastructure",team:"Network",cat:"Infrastructure"},
+];
+const TASKS=[
+  {id:"TSK0003310",sub:"Rebuild mail queue — Finance",pri:2,who:"S. Malik",wc:"#0ea574",sla:"02:00 left",risk:false,st:"In Progress",sc:"inprog",caller:"—",org:"IT",svc:"Email",team:"Messaging",cat:"Incident task · INC0010421"},
+  {id:"TSK0003307",sub:"Image & ship laptop",pri:3,who:"R. Mehta",wc:"#f08c3a",sla:"1d",risk:false,st:"New",sc:"new",caller:"—",org:"IT",svc:"Hardware",team:"Deskside",cat:"Request task · REQ0008812"},
+  {id:"TSK0003301",sub:"Pre-deploy backup — payroll DB",pri:2,who:"T. Choudary",wc:"#3e7bfa",sla:"Scheduled",risk:false,st:"Pending",sc:"pending",caller:"—",org:"IT",svc:"Payroll App",team:"App Support",cat:"Change task · CHG0002231"},
+];
+const SETS={incidents:INC,requests:REQ,problems:PROB,changes:CHG,tasks:TASKS,assets:ASSETS,cmdb:CMDB};
+const META={
+  incidents:{title:"Incidents",noun:"incident",cols:["ID","Subject","Priority","Assignee","SLA","Status"]},
+  requests:{title:"Service Requests",noun:"request",cols:["ID","Subject","Priority","Requested by","SLA","Status"]},
+  problems:{title:"Problems",noun:"problem",cols:["ID","Subject","Priority","Owner","State","Status"]},
+  changes:{title:"Changes",noun:"change",cols:["ID","Subject","Priority","Owner","CAB","Status"]},
+  tasks:{title:"Tasks",noun:"task",cols:["ID","Subject","Priority","Owner","SLA","Status"]},
+  assets:{title:"Asset Management",noun:"asset",cols:["Asset ID","Name","Class","Owner","State","Status"]},
+  cmdb:{title:"CMDB",noun:"CI",cols:["CI ID","Name","Class","Owned by","Health","Status"]},
+};
+const PRI={1:"P1 Critical",2:"P2 High",3:"P3 Moderate",4:"P4 Low"};
+
+/* ---------------- state ---------------- */
+let view="dashboard", recSet=null, recId=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function avatar(name,c){const i=name==='Unassigned'||name==='—'?'·':name.split(' ').map(x=>x[0]).slice(0,2).join('');return `<span class="avs" style="background:${c||'#8a96a6'}">${i}</span>`;}
+
+/* ---------------- nav ---------------- */
+function renderNav(){
+  let h="";
+  for(const n of NAV){
+    if(n.g){h+=`<div class="grp">${n.g}</div>`;continue;}
+    const on=n.id===view||(view==="record"&&recSet===n.id);
+    h+=`<a class="item ${on?'on':''}" data-v="${n.id}"><span class="dotb"></span><span class="lbl">${n.label}</span>`+
+      (n.badge?`<span class="badge ${n.red?'red':''}">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:n.tag?`<span class="tag">${n.tag}</span>`:'')+`</a>`;
+  }
+  $("#nav").innerHTML=h;
+  $("#nav").querySelectorAll("[data-v]").forEach(a=>a.onclick=()=>{go(a.dataset.v);closeSide();});
+}
+
+/* ---------------- views ---------------- */
+function vDashboard(){
+  const kpis=[
+    {l:"Open Incidents",v:"42",d:"▼ 8% vs last week",c:"up"},
+    {l:"SLA At Risk",v:"7",d:"⚠ breach within 2h",c:"dn",alert:true},
+    {l:"Resolved Today",v:"18",d:"▲ on target",c:"up"},
+    {l:"Avg Resolution",v:"4.2h",d:"SLA target 6h",c:"neu"},
+  ];
+  return `
+  <div class="user-chip">${avatar('Shaheen Arif','#12a97e')}<div><div class="n">Shaheen Arif</div><div class="ro">Administrator</div></div></div>
+  <div class="page-h"><div><h1>Service Desk</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Live overview</p></div>
+    <div class="r"><button class="btn ghost">Last 7 days ▾</button><button class="btn ghost">Export</button></div></div>
+  <div class="kpis">${kpis.map(k=>`<div class="kpi ${k.alert?'alert':''}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="d ${k.c}">${k.d}</div></div>`).join("")}</div>
+  <div class="card"><div class="c-h"><h3>Recent Incidents</h3><a class="link" data-v="incidents">View all →</a></div>
+    ${listTable(INC.slice(0,5),META.incidents,"incidents")}</div>
+  <div class="rep-grid">
+    <div class="card"><div class="c-h"><h3>Incidents by priority · 14 days</h3></div><div style="padding:16px 18px">${sparkArea()}</div></div>
+    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3><span class="tag" style="margin-left:auto">live</span></div>
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
+        ${failRow("INC0010412","CHG0002231 · Payroll DB patch",82,"risk")}
+        ${failRow("INC0010415","CHG0002228 · Firewall rule push",47,"")}
+        <div class="help">Links a new incident to a recent completed change on the same CI, scored 0–100. <a href="#">How it works →</a></div>
+      </div></div>
+  </div>`;
+}
+function failRow(inc,chg,score,cls){
+  const c=cls==='risk'?'var(--crit)':'var(--muted)';
+  return `<div style="display:flex;align-items:center;gap:12px;padding:11px;border:1px solid var(--border);border-radius:11px">
+    <div style="width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:${c}">${score}</div>
+    <div style="min-width:0"><div style="font-weight:700;color:var(--teal)">${inc}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${chg}</div></div>
+    <span class="sla ${cls}" style="margin-left:auto">${cls==='risk'?'High match':'Low match'}</span></div>`;
+}
+function sparkArea(){
+  const d=[8,11,9,14,12,18,15,21,17,13,19,24,20,24],w=560,h=150,mx=Math.max(...d);
+  const pts=d.map((v,i)=>[i*(w/(d.length-1)),h-10-(v/mx)*(h-28)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" preserveAspectRatio="none">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".25"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0"/></linearGradient></defs>
+    ${[.25,.5,.75].map(f=>`<line x1="0" y1="${(h*f).toFixed(0)}" x2="${w}" y2="${(h*f).toFixed(0)}" stroke="var(--border)"/>`).join("")}
+    <path d="${line} L${w} ${h} L0 ${h} Z" fill="url(#g)"/><path d="${line}" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="4.5" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+}
+
+function listTable(rows,m,setId){
+  return `<div class="tbl-wrap"><table><thead><tr>${m.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(r=>`<tr data-set="${setId}" data-id="${r.id}">
+      <td><span class="idlink">${r.id}</span></td>
+      <td style="font-weight:600;min-width:200px">${esc(r.sub)}</td>
+      <td><span class="pill p${r.pri}">${PRI[r.pri].split(' ')[0]} ${PRI[r.pri].split(' ')[1]||''}</span></td>
+      <td>${avatar(r.who,r.wc)} <span style="font-weight:600">${esc(r.who)}</span></td>
+      <td><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></td>
+      <td><span class="stt ${r.sc}">${esc(r.st)}</span></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function vList(setId){
+  const m=META[setId], rows=SETS[setId];
+  return `
+  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
+    <div class="r"><button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button></div></div>
+  <div class="toolbar">
+    <div class="seg"><button class="on">All</button><button>Open</button><button>Mine</button><button>Unassigned</button></div>
+    <div class="filt">⚲ Filter</div><div class="filt">↕ Sort</div><div class="filt">⚙ Columns</div>
+    <div class="filt" style="margin-left:auto">Saved views ▾</div>
   </div>
-</section>
+  <div class="card" style="margin:0">${listTable(rows,m,setId)}</div>`;
+}
 
-<section id="features">
-  <h2>What you can build by chat</h2>
-  <p class="sub">The work a platform developer or admin does, done by the AI builder with guardrails.</p>
-  <div class="grid">
-    <div class="card"><h3>Incidents, changes, requests</h3><p>Core ITSM records, forms and queues set up for your team.</p></div>
-    <div class="card"><h3>Roles and access</h3><p>Create roles, assign or remove them, and watch logins and failed sign-ins.</p></div>
-    <div class="card"><h3>API endpoints</h3><p>Define inputs, outputs and who may call them, in one sentence.</p></div>
-    <div class="card"><h3>Server and form logic</h3><p>Rules, scheduled jobs, field validation and auto-fill, generated and checked.</p></div>
-    <div class="card"><h3>Dashboards and reports</h3><p>Type "dashboard", answer a few questions, get the full dashboard.</p></div>
-    <div class="card"><h3>Change-failure detection</h3><p>Links new incidents to recent changes on the same or related services and alerts the owner.</p></div>
-    <div class="card"><h3>Cost you can see</h3><p>Each build shows its AI cost, so there are no surprise bills.</p></div>
-    <div class="card"><span class="pill">Coming later</span><h3>Asset management</h3><p>A dedicated module for hardware and software assets.</p></div>
+function vRecord(){
+  const r=(SETS[recSet]||INC).find(x=>x.id===recId)||INC[0];
+  const m=META[recSet]||META.incidents;
+  const isAsset=recSet==="assets";
+  return `
+  <div class="banner" data-v="${recSet}">← Back to ${m.title}</div>
+  <div class="rec-top"><div class="meta">
+    <h1>${esc(r.sub)}</h1>
+    <p class="sub"><span class="idlink">${r.id}</span> · ${isAsset?esc(r.cat):'opened 2h ago · origin Portal'}</p></div>
+    <div class="r" style="margin-left:auto;display:flex;gap:9px;align-items:center">
+      <span class="pill p${r.pri}" style="align-self:center">${PRI[r.pri]}</span>
+      <span class="stt ${r.sc}" style="align-self:center">${r.st}</span>
+      <button class="btn ghost">⋯</button><button class="btn teal">${isAsset?'Edit':'Resolve'}</button></div></div>
+  <div class="rec-grid">
+    <div>
+      <div class="fieldset"><div class="fs-h">Details</div><div class="f-rows">
+        ${isAsset?assetFields(r):incFields(r)}
+      </div></div>
+      ${isAsset?'':`<div class="fieldset" style="margin-top:18px"><div class="fs-h">Activity</div><div class="activity">
+        <div class="act cust">${avatar(r.who,r.wc)}<div><div class="who">${esc(r.who)} <span class="tm">· 14 min ago · visible to caller</span></div><div>Identified a likely cause, working on it. Update within the hour.</div></div></div>
+        <div class="act">${avatar('Floppy','#12a97e')}<div><div class="who">Floppy <span class="tm">· 18 min ago · internal</span></div><div>Correlated with <b>CHG0002231</b> (same CI, completed 2h ago). Score 82/100.</div></div></div>
+        <div class="act">${avatar('—')}<div><div class="who">System <span class="tm">· 2h ago</span></div><div>Created from Portal and assigned to ${esc(r.team)}.</div></div></div>
+      </div></div>`}
+    </div>
+    <div>
+      <div class="fieldset"><div class="fs-h">${isAsset?'Asset':'Assignment'}</div><div class="f-rows" style="grid-template-columns:1fr">
+        ${isAsset?`
+        <div class="frow"><label>Owner</label><div class="fv">${avatar(r.who,r.wc)} ${esc(r.who)}</div></div>
+        <div class="frow"><label>State</label><div class="fv">${r.st}</div></div>
+        <div class="frow"><label>Linked service</label><div class="fv">${esc(r.svc)}</div></div>
+        `:`
+        <div class="frow"><label>Team</label><div class="fv">${esc(r.team)}</div></div>
+        <div class="frow"><label>Assignee</label><div class="fv">${avatar(r.who,r.wc)} ${esc(r.who)}</div></div>
+        <div class="frow"><label>TTR SLA</label><div class="fv"><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></div></div>`}
+      </div></div>
+      <div class="help" style="margin-top:14px">💡 Say to Floppy: <b>"reassign ${r.id} to ${isAsset?'procurement':'the network team'}"</b> — it drafts the change for your approval. <a href="#">Docs →</a></div>
+    </div>
+  </div>`;
+}
+function incFields(r){return `
+  <div class="frow"><label>Caller</label><div class="fv">${esc(r.caller)}</div></div>
+  <div class="frow"><label>Organization</label><div class="fv">${esc(r.org)}</div></div>
+  <div class="frow"><label>Service</label><div class="fv">${esc(r.svc)}</div></div>
+  <div class="frow"><label>Category</label><div class="fv">${esc(r.cat)}</div></div>
+  <div class="frow"><label>Priority</label><div class="fv">${PRI[r.pri]}</div></div>
+  <div class="frow"><label>Status</label><div class="fv">${r.st}</div></div>
+  <div class="frow full"><label>Description</label><div class="fv" style="font-weight:500">${esc(r.sub)}. Reported via the self-service portal; impact on ${esc(r.org)}.</div></div>`;}
+function assetFields(r){const e=r.extra||{};return `
+  <div class="frow"><label>Class</label><div class="fv">${esc(r.cat)}</div></div>
+  <div class="frow"><label>Model</label><div class="fv">${esc(e.model||'—')}</div></div>
+  <div class="frow"><label>Serial / Key</label><div class="fv">${esc(e.serial||'—')}</div></div>
+  <div class="frow"><label>Warranty / Renewal</label><div class="fv">${esc(e.warranty||'—')}</div></div>
+  <div class="frow"><label>Location</label><div class="fv">${esc(e.loc||'—')}</div></div>
+  <div class="frow"><label>Status</label><div class="fv">${r.st}</div></div>`;}
+
+function vReports(){
+  const byTeam=[["Service Desk",28],["Network",19],["App Support",15],["Deskside",12],["Messaging",9]];
+  const mx=Math.max(...byTeam.map(x=>x[1]));
+  const donut=[["Resolved",58,"#12a97e"],["In Progress",24,"#3e7bfa"],["Pending",11,"#e8820c"],["New",7,"#8a96a6"]];
+  let acc=0;const circ=2*Math.PI*52;
+  const segs=donut.map(([l,v,c])=>{const dash=(v/100)*circ;const s=`<circle cx="70" cy="70" r="52" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`;acc+=dash;return s;}).join("");
+  return `
+  <div class="page-h"><div><h1>Reports</h1><p class="sub">Ask in English, or open a saved report</p></div>
+    <div class="r"><button class="btn ghost">Schedule ▾</button><button class="btn teal">＋ New report</button></div></div>
+  <div class="banner">✦ Try: "report P1 incidents by team this month" — Floppy builds and saves it.</div>
+  <div class="rep-grid">
+    <div class="card"><div class="c-h"><h3>Open incidents by team</h3><span class="link">Export</span></div>
+      <div style="padding:18px"><div class="bars">${byTeam.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="track"><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><span class="num">${v}</span></div>`).join("")}</div></div></div>
+    <div class="card"><div class="c-h"><h3>Status mix</h3><span class="link">Export</span></div>
+      <div style="padding:18px"><div class="donut-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">${segs}<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">58%</text><text x="70" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">resolved</text></svg>
+        <div class="legend">${donut.map(([l,v,c])=>`<div class="li"><span class="sw" style="background:${c}"></span>${l} · ${v}%</div>`).join("")}</div>
+      </div></div></div>
   </div>
-</section>
+  <div class="card"><div class="c-h"><h3>Resolution trend · 14 days</h3></div><div style="padding:16px 18px">${sparkArea()}</div></div>`;
+}
 
-<section id="faq">
-  <h2>FAQ</h2>
-  <p class="sub">Short answers to common questions. Need more? <a href="mailto:agents@getservices.ai">Email us</a>.</p>
-  <details><summary>Is it available now?</summary><p>It is in early access. Request access below and we will contact you when your workspace is ready.</p></details>
-  <details><summary>Do I need developers to run it?</summary><p>No. You describe what you need and approve the plan. The AI builder does the configuration, and every change can be reviewed and undone.</p></details>
-  <details><summary>Can the AI change things without asking?</summary><p>No. Nothing is built before you approve the plan, and if the builder wants to go beyond what you approved, it stops and asks first.</p></details>
-  <details><summary>Who is it for?</summary><p>Small and mid-sized businesses and regulated teams, such as healthcare and biotech, that need proper ITSM without enterprise pricing.</p></details>
-  <details><summary>How is it priced?</summary><p>Pricing will be shared with early-access customers. Contact us for details.</p></details>
-</section>
+function vPortal(){
+  const cats=[["🖥️","Hardware","Laptops, monitors, peripherals"],["🔑","Access","Apps, drives, permissions"],["✉️","Email & Collab","Mailboxes, groups, lists"],["🛠️","Software","Install or request a licence"],["🌐","Network","VPN, Wi-Fi, connectivity"],["❓","Something else","Report an issue or ask IT"]];
+  return `
+  <div class="portal-hero"><h2>How can we help, Shaheen?</h2><p>Report an issue or request something from IT — tracked end to end.</p>
+    <div class="portal-search">🔎<input placeholder="Describe your issue in plain English…"><button class="btn teal">Get help</button></div></div>
+  <div class="page-h"><div><h1 style="font-size:19px">Browse the catalog</h1></div></div>
+  <div class="cat-grid">${cats.map(([i,t,d])=>`<div class="cat" data-portal="${t}"><div class="ci">${i}</div><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <div class="card"><div class="c-h"><h3>My devices &amp; assets</h3><span class="tag">CMDB</span></div>
+    <div style="padding:8px 18px 16px">
+      <div class="help">Enter your email to see the devices and assets registered to you in the CMDB/AMDB.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <input id="myDevEmail" placeholder="you@company.com" style="flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--border-2);border-radius:9px;background:var(--surface-2);color:var(--fg);outline:none">
+        <button class="btn teal" id="myDevBtn">Find my devices</button>
+      </div>
+      <div id="myDevOut"></div>
+    </div></div>
+  <div class="card"><div class="c-h"><h3>My open tickets</h3><a class="link" data-v="requests">View all →</a></div>
+    ${listTable([INC[0],REQ[1],REQ[3]],{cols:["ID","Subject","Priority","Owner","SLA","Status"]},"requests")}</div>`;
+}
+function wirePortal(){
+  const btn=document.getElementById("myDevBtn");if(!btn)return;
+  const out=()=>document.getElementById("myDevOut");
+  // "Get help" search → opens a new ticket pre-filled with the typed text
+  const gh=document.querySelector(".portal-search button"),gi=document.querySelector(".portal-search input");
+  if(gh)gh.onclick=()=>openTicket((gi&&gi.value.trim())||"");
+  btn.onclick=async ()=>{
+    const email=(document.getElementById("myDevEmail").value||"").trim();
+    if(!email){out().innerHTML=`<div class="help">Enter your email first.</div>`;return;}
+    const tok=iopToken();
+    if(!tok){out().innerHTML=`<div class="help">🔒 Device lookup needs access. <a href="#" id="setTok">Set access token →</a></div>`;
+      document.getElementById("setTok").onclick=e=>{e.preventDefault();const t=prompt("Paste the IOP access token");if(t){try{localStorage.setItem("iop_token",t.trim());}catch(_){} btn.onclick();}};return;}
+    out().innerHTML=`<div class="help">Looking up your devices…</div>`;
+    try{
+      const r=await fetch(IOP_BASE+"/lookup",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
+        body:JSON.stringify({resource:"assets",email})});
+      const j=await r.json();
+      if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){
+        out().innerHTML=`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr>${["Device","Type","Serial","Status","Location"].map(h=>`<th style="text-align:left;padding:8px 10px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700">${h}</th>`).join("")}</tr></thead>
+          <tbody>${j.rows.map(d=>`<tr>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border);font-weight:700">${esc(d.name||d.friendlyname||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border)">${esc(d.finalclass||d.model_name||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">${esc(d.serialnumber||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border)">${esc(d.status||"—")}</td>
+            <td style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">${esc(d.location_name||"—")}</td>
+          </tr>`).join("")}</tbody></table></div>
+          <div class="help" style="margin-top:8px">${j.rows.length} item${j.rows.length>1?"s":""} found. Something wrong with one of these? <a href="#" data-portal="Hardware">Report it →</a></div>`;
+        out().querySelectorAll("[data-portal]").forEach(b=>b.onclick=e=>{e.preventDefault();openTicket(b.dataset.portal);});
+      } else out().innerHTML=`<div class="help">No devices found for ${esc(email)}. If that's unexpected, <a href="#" data-portal="Hardware" id="noDev">open a ticket →</a></div>`;
+      const nd=document.getElementById("noDev");if(nd)nd.onclick=e=>{e.preventDefault();openTicket("Hardware");};
+    }catch(e){ out().innerHTML=`<div class="help">Couldn't reach the lookup service. If this persists, the IOP endpoint may not be published yet.</div>`; }
+  };
+}
 
-<section id="access">
-  <h2>Request early access</h2>
-  <p class="sub">Email us with your company name, team size and what you want to manage first. We reply within one business day.</p>
-  <div class="cta">
-    <a class="btn primary" href="mailto:agents@getservices.ai?subject=ITSM%20early%20access">Email agents@getservices.ai</a>
-    <a class="btn ghost" href="tel:+13137291534">Call 313-729-1534</a>
+function vStudio(){
+  return `
+  <div class="page-h"><div><h1>Builder Studio</h1><p class="sub">Build anything a ServiceNow developer builds — just by asking. A few questions, then approve. No code.</p></div>
+    <div class="r"><span class="tag" style="align-self:center">Floppy · LIVE</span></div></div>
+  <div class="studio-wrap">
+    <div class="chatbox"><div class="chat-body" id="chatBody"></div>
+      <div class="chat-in"><input id="studioIn" placeholder="Describe what to build… e.g. 'a dashboard of P1 incidents'"><button class="btn teal" id="studioSend">Send</button></div></div>
+    <div class="spec"><h4>Build spec <span class="tag" id="specTag">waiting</span></h4>
+      <div id="specBody"><div class="sr" style="border:none;color:var(--muted)">Pick what to build and answer a few questions — the spec fills in here.</div></div>
+      <div class="approve-bar" id="approveBar" hidden><button class="btn teal" id="studioApprove" style="flex:1">Approve &amp; build</button><button class="btn ghost">Edit</button></div>
+      <div class="help" style="margin-top:12px">Nothing changes in your instance until you approve. Every build is versioned and reversible. <a href="#">Learn more →</a></div>
+    </div>
+  </div>`;
+}
+function vBhaddru(){
+  return `
+  <div class="page-h"><div><h1>Floppy AI Assistant <span class="tag">LIVE</span></h1><p class="sub">Your always-on ITSM operator — triage, correlate, suggest, and act on approval.</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Actions suggested today</div><div class="v">37</div><div class="d up">29 approved</div></div>
+    <div class="kpi"><div class="l">Auto-triaged</div><div class="v">22</div><div class="d up">incidents routed</div></div>
+    <div class="kpi alert"><div class="l">Needs your approval</div><div class="v">3</div><div class="d dn">change links + 1 role</div></div>
+    <div class="kpi"><div class="l">Cost today</div><div class="v">$0.41</div><div class="d neu">budget $20/mo</div></div>
   </div>
-  <p class="help">Prefer to learn more first? Visit <a href="https://getservices.ai">GetServices.ai</a>.</p>
-</section>
-</main>
+  <div class="card"><div class="c-h"><h3>Awaiting approval</h3></div>
+    <div style="padding:6px 18px 14px">
+      ${approveItem("⚡","Link INC0010412 ↔ CHG0002231 and notify owner","Change-failure score 82/100")}
+      ${approveItem("◆","Assign INC0010415 to Deskside, set P3","Printer offline, matches Deskside queue")}
+      ${approveItem("⚿","Grant Service Desk read access to Changes","Role bundle: fulfiller + change-read")}
+    </div></div>`;
+}
+function approveItem(ic,t,sub){return `<div style="display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)">
+  <div style="width:36px;height:36px;border-radius:10px;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:16px">${ic}</div>
+  <div style="min-width:0"><div style="font-weight:700">${esc(t)}</div><div style="color:var(--muted);font-size:12.5px;font-weight:600">${esc(sub)}</div></div>
+  <div style="margin-left:auto;display:flex;gap:8px"><button class="btn teal" data-appr>Approve</button><button class="btn ghost">Dismiss</button></div></div>`;}
 
-<footer>
-  © 2026 GetServices.ai · Boston, MA · <a href="https://getservices.ai">getservices.ai</a> · <a href="mailto:agents@getservices.ai">agents@getservices.ai</a>
-</footer>
-</div>
+const BTYPE={Epic:"#e5484d",Story:"#3e7bfa",Enhancement:"#8b5cf6",Bug:"#f43f5e"};
+const BOARD=[
+  {n:"Backlog",c:"#94a3b8",items:[["ITSM-145","Bug","Wide table overflows side panel",2,"RM","#f08c3a"],["ITSM-150","Enhancement","OAuth connect by words",5,"SA","#12a97e"]]},
+  {n:"To Do",c:"#3e7bfa",items:[["ITSM-131","Enhancement","Cost meter per action",3,"RM","#f08c3a"],["ITSM-140","Story","Change-failure score 0–100",13,"TC","#3e7bfa"]]},
+  {n:"In Progress",c:"#e8820c",items:[["ITSM-101","Epic","Natural-language dashboard builder",21,"SA","#12a97e"],["ITSM-118","Story","Create incident by one sentence",5,"TC","#3e7bfa"]]},
+  {n:"In Review",c:"#8b5cf6",items:[["ITSM-124","Story","Approve/reject on every AI change",8,"SA","#12a97e"],["ITSM-092","Epic","REST API Explorer (Postman-style)",21,"TC","#3e7bfa"]]},
+  {n:"Done",c:"#12a97e",items:[["ITSM-099","Story","Record producer: Report Outage",5,"SA","#12a97e"]]},
+];
+function vBoard(){
+  return `<div class="page-h"><div><h1>Sprint Board</h1><p class="sub">Jira-style Kanban · Epics → Stories → Enhancements → Bugs · Sprint 24</p></div>
+    <div class="r"><button class="btn ghost">Sprint 24 ▾</button><button class="btn teal">＋ New story</button></div></div>
+  <div class="board">${BOARD.map(col=>`<div class="col"><div class="col-h"><span class="dotc" style="background:${col.c}"></span>${col.n}<span class="n">${col.items.length}</span></div>
+    ${col.items.map(([k,ty,t,pts,who,wc])=>`<div class="scard"><span class="s-type" style="color:${BTYPE[ty]}">${ty}</span><div class="s-title">${esc(t)}</div><div class="s-foot"><span class="s-key">${k}</span><span class="pts">${pts} pts</span>${avatar(who,wc)}</div></div>`).join("")}</div>`).join("")}</div>`;
+}
+const MODULES={
+  epics:["❏","Epics & Stories","Agile hierarchy: Epics break into Stories, Enhancements and Bugs, tracked on the board.",["Epic → Story → Enhancement → Bug","Story points & sprint velocity","Backlog grooming by words"]],
+  catalog:["▚","Service Catalog","Catalog items and record producers, built with the Catalog Builder — no code.",["Record Producer Builder","Dynamic catalog client scripts","Approval + fulfillment steps"]],
+  failure:["⚡","Failure Detection","Correlate a new incident with recent completed changes on the same CI.",["Correlation score 0–100","Window & threshold set by words","Auto-notify the change owner"]],
+  flow:["⟐","Flow Designer","Orchestration by description — approvals, notifications, record actions. No script includes.",["Describe the flow in English","Visual preview before build","Approve each step before it runs"]],
+  integrations:["⇌","Integrations","Connect anything the easy way — describe it in English, confirm, done.",["OAuth set up by words","Connect any URL / endpoint","Email, SSO/LDAP, Slack, monitoring"]],
+  rest:["{ }","REST Explorer","Postman-style — method, URL, headers, auth, body, with a live response pane.",["Run calls & read responses","Saved requests & environments","Generate from an English description"]],
+  dashboards:["◳","Dashboards","Type what you want to see; answer a few questions; get a full dashboard.",["Built by one sentence","Drag tiles to rearrange","Share or set as home"]],
+  notifications:["✉","Notifications & Email","Notification rules and email templates, written and edited in plain language.",["Templates from a description","Inbound email → ticket","Per-event rules with approve/reject"]],
+  users:["◐","Users & Groups","People, teams and assignment groups mapped to people and teams.",["Teams & assignment groups","Delegation & coverage","Bulk membership by words"]],
+  roles:["⚿","Roles & Access","Base-user / fulfiller / admin tiers and contained-role bundles per persona.",["Role tiers per app","Contained-role bundles","Access Analyzer — who can see what"]],
+  spm:["◉","Portfolio (SPM)","Phase 3 — strategic portfolio management: demands, projects, roadmaps and capacity.",["Demand → project intake","Roadmaps & scenarios","Resource & capacity planning"]],
+};
+function sampleCmd(id){return ({epics:"break the billing epic into stories",catalog:"build a record producer Report Outage",failure:"set the failure-detection window to 48 hours",flow:"when a P1 is created, notify the on-call team",integrations:"connect to Jira and sync our bugs",rest:"test a GET on our incident API",dashboards:"a dashboard of SLA breaches by service",notifications:"email the caller when their incident is resolved",users:"add Talha to the Messaging team",roles:"give the service desk read access to changes",spm:"(available in Phase 3)"}[id]||"a dashboard of P1 incidents");}
+function vModule(id){
+  const m=MODULES[id];if(!m)return `<div class="page-h"><div><h1>${esc(id)}</h1></div></div>`;
+  const [ic,title,desc,feats]=m;const phase=id==='spm'?'Phase 3':null;
+  return `<div class="page-h"><div><h1>${title} ${phase?`<span class="tag">${phase}</span>`:''}</h1></div>
+    <div class="r">${phase?`<button class="btn ghost">Notify me</button>`:`<button class="btn teal" data-v="studio">✦ Build with words</button>`}</div></div>
+  <div class="mod-hero"><div class="mi">${ic}</div><div><div style="font-weight:800;font-size:16px">${title}</div><p class="sub" style="margin-top:4px">${esc(desc)}</p></div></div>
+  <div class="feat">${feats.map(f=>`<div class="ft"><b>${esc(f)}</b><span>Operated in plain English, with approve/reject and a cost estimate before anything changes.</span></div>`).join("")}</div>
+  <div class="banner" style="margin-top:16px" data-v="studio">✦ Try in Builder Studio: "${esc(sampleCmd(id))}" →</div>`;
+}
+
+/* ---------------- REST Explorer ---------------- */
+const REST_PRESETS=[
+  {n:"List incidents",m:"GET",u:"https://itsm-api.getservices.ai/?r=incidents"},
+  {n:"List assets",m:"GET",u:"https://itsm-api.getservices.ai/?r=assets"},
+  {n:"Create incident",m:"POST",u:"https://itsm-api.getservices.ai/?r=incidents",b:'{\n  "title": "Printer offline — 3rd floor",\n  "caller": "Aisha Khan",\n  "priority": 2\n}'},
+];
+let REST_TAB="Headers";
+let REST_ENV="Production";
+function restTab(t){
+  if(t==="Headers")return `<div class="kvrow"><b>Authorization</b> Bearer ••••••••••  (set by words)</div><div class="kvrow"><b>Accept</b> application/json</div><div class="kvrow"><b>X-Env</b> ${REST_ENV.toLowerCase()}</div>`;
+  if(t==="Auth")return `<div class="kvrow"><b>Type</b> OAuth 2.0</div><div class="kvrow"><b>Status</b> <span style="color:var(--teal)">Connected</span></div><div class="kvrow"><b>Token</b> ••••••••••••</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Say "reconnect" to re-run the OAuth flow.</div>`;
+  if(t==="Body")return `<textarea id="rBody" style="width:100%;min-height:148px;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--border-2);border-radius:8px;padding:10px;background:var(--surface-2);color:var(--fg);outline:none" placeholder="{ }"></textarea>`;
+  return `<div class="kvrow"><b>r</b> incidents</div><div class="kvrow"><b>limit</b> 200</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Query params are parsed from the URL.</div>`;
+}
+function vRest(){
+  return `<div class="page-h"><div><h1>REST API Explorer</h1><p class="sub">Postman-style — connect any URL, run calls, read responses. Or say "connect to Jira" and Floppy runs the OAuth.</p></div>
+    <div class="r"><button class="btn ghost" data-v="integrations">Integrations</button><select id="rEnv" class="btn ghost" title="Which environment requests go to. Production is your live data; Staging and Sandbox are for safe testing." style="cursor:pointer">${["Production","Staging","Sandbox"].map(e=>`<option ${e===REST_ENV?"selected":""}>${e}</option>`).join("")}</select></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${REST_PRESETS.map((p,i)=>`<button class="preset" data-preset="${i}"><span class="method" style="background:${p.m==='GET'?'var(--ok)':'var(--p3)'}">${p.m}</span>${p.n}</button>`).join("")}</div>
+  <div class="rest-grid">
+    <div class="rest-panel"><div class="rest-h">Request <span class="chip" style="margin-left:auto;background:var(--teal-soft);color:var(--teal-d)">OAuth 2.0 · connected</span></div>
+      <div class="urlrow"><select id="rMethod"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select>
+        <input id="rUrl" value="https://itsm-api.getservices.ai/?r=incidents"></div>
+      <div class="rtabs">${["Params","Headers","Auth","Body"].map(t=>`<button data-rtab="${t}" class="${t===REST_TAB?'on':''}">${t}</button>`).join("")}</div>
+      <div class="rbody" id="rTabBody">${restTab(REST_TAB)}</div>
+      <div style="padding:12px 15px;border-top:1px solid var(--border)"><button class="btn teal" id="rSend">▶ Send</button> <button class="btn ghost" id="rSave">Save</button></div>
+    </div>
+    <div class="rest-panel"><div class="rest-h">Response <span class="statusline" id="rStatus" style="color:var(--muted)">— send a request —</span></div>
+      <pre class="codebox" id="rResp">// Pick a preset above, or edit the request and hit Send.</pre></div>
+  </div>`;
+}
+function sendRest(){
+  const m=$("#rMethod").value,u=$("#rUrl").value,status=$("#rStatus"),resp=$("#rResp");const lu=u.toLowerCase();let out,code;
+  if(m==="POST"){code="201 Created · 96 ms";out={ok:true,created:true,id:"R-"+Math.floor(1000+Math.random()*9000),message:"Record created"};}
+  else if(lu.indexOf("r=incidents")>=0){code="200 OK · 142 ms";out={ok:true,resource:"incidents",count:SETS.incidents.length,rows:SETS.incidents.slice(0,3)};}
+  else if(lu.indexOf("r=assets")>=0){code="200 OK · 118 ms";out={ok:true,resource:"assets",count:SETS.assets.length,rows:SETS.assets.slice(0,3)};}
+  else if(lu.indexOf("r=")>=0){const r=(u.split("r=")[1]||"").split("&")[0];const rows=(SETS[r==="userrequests"?"requests":r]||[]).slice(0,3);code="200 OK · 120 ms";out={ok:true,resource:r,count:rows.length,rows};}
+  else{code="200 OK · 88 ms";out={ok:true,note:"Connected. Returns whatever the endpoint sends."};}
+  out=Object.assign({env:REST_ENV.toLowerCase()},out);if(REST_ENV!=="Production")code+=" · "+REST_ENV;
+  if(status){status.textContent=code;status.style.color="var(--ok)";}
+  if(resp)resp.textContent=JSON.stringify(out,null,2);toast("▶ "+code.split(" · ")[0]);
+}
+function wireRest(){
+  document.querySelectorAll("[data-rtab]").forEach(b=>b.onclick=()=>{REST_TAB=b.dataset.rtab;$("#rTabBody").innerHTML=restTab(REST_TAB);document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab===REST_TAB));});
+  document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{const p=REST_PRESETS[+b.dataset.preset];$("#rMethod").value=p.m;$("#rUrl").value=p.u;
+    if(p.b){REST_TAB="Body";$("#rTabBody").innerHTML=restTab("Body");document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab==="Body"));const ta=$("#rBody");if(ta)ta.value=p.b;}sendRest();});
+  const s=$("#rSend");if(s)s.onclick=sendRest;const sv=$("#rSave");if(sv)sv.onclick=()=>toast("Request saved to "+REST_ENV);
+  const ev=$("#rEnv");if(ev)ev.onchange=()=>{REST_ENV=ev.value;if(REST_TAB==="Headers")$("#rTabBody").innerHTML=restTab("Headers");toast("Environment: "+REST_ENV);};
+}
+
+/* ---------------- Integrations ---------------- */
+const CONNECTORS=[
+  ["JIRA","Jira","Project management","#2684ff",1],["SLACK","Slack","Messaging & alerts","#611f69",1],
+  ["M365","Microsoft 365","Email & identity","#d83b01",0],["SNOW","ServiceNow","Migration source","#1b7340",0],
+  ["DT","Dynatrace","Monitoring","#1496ff",0],["DD","Datadog","Monitoring","#632ca6",0],
+  ["OKTA","Okta","SSO / LDAP","#007dc1",0],["HOOK","Webhook","Any endpoint","#12a97e",0],
+];
+let CONN_STATE=null;
+function connHtml(i){return CONN_STATE[i]?`<span class="chip" style="background:var(--teal-soft);color:var(--teal-d)">● Connected</span>`:`<button class="btn ghost" data-conn="${i}">Connect</button>`;}
+function vIntegrations(){
+  if(!CONN_STATE)CONN_STATE=CONNECTORS.map(c=>c[4]);
+  return `<div class="page-h"><div><h1>Integrations</h1><p class="sub">Connect anything the easy way — describe it in English, confirm, done. No client IDs or redirect URLs to paste.</p></div>
+    <div class="r"><button class="btn ghost" data-v="rest">Open REST Explorer</button></div></div>
+  <div class="conn-words">🔗<input id="connWords" placeholder="Describe a connection… e.g. 'connect to Jira and sync our bugs'"><button class="btn teal" id="connGo">Connect</button></div>
+  <div class="conn-grid">${CONNECTORS.map((c,i)=>`<div class="conn"><div class="cl" style="background:${c[3]}">${c[0]}</div>
+    <div style="min-width:0"><div class="cn">${c[1]}</div><div class="cc">${c[2]}</div></div>
+    <div class="cbtn" id="cbtn-${i}">${connHtml(i)}</div></div>`).join("")}</div>
+  <div class="help" style="margin-top:16px;max-width:640px">💡 "Connect by words" runs the OAuth for you. For a raw endpoint, use the <b>REST Explorer</b> — method, URL, headers, auth, body, live response. <a href="#">Docs →</a></div>`;
+}
+function connectAt(i){CONN_STATE[i]=1;const el=$("#cbtn-"+i);if(el)el.innerHTML=connHtml(i);}
+function wireIntegrations(){
+  document.querySelectorAll("[data-conn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.conn;b.textContent="Authorizing…";setTimeout(()=>{connectAt(i);toast("✓ Connected "+CONNECTORS[i][1]+" via OAuth");},600);});
+  const g=$("#connGo");if(g)g.onclick=()=>{const t=($("#connWords").value||"").toLowerCase();let hit=-1;CONNECTORS.forEach((c,i)=>{if(t.indexOf(c[1].toLowerCase())>=0)hit=i;});
+    if(hit>=0){toast("Connecting to "+CONNECTORS[hit][1]+" via OAuth…");setTimeout(()=>connectAt(hit),700);}else toast("Floppy will set up that connection and walk the OAuth");$("#connWords").value="";};
+}
+
+/* ---------------- Flow Designer ---------------- */
+let FLOW_STATE="Draft";
+let FLOW=[
+  {t:"Trigger",ic:"⚡",c:"#e5484d",label:"When a P1 incident is created"},
+  {t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the on-call team"},
+  {t:"Action",ic:"🌉",c:"#8b5cf6",label:"Open an incident bridge"},
+  {t:"Wait",ic:"⏳",c:"#e8820c",label:"Wait for acknowledgement (15 min)"},
+  {t:"Action",ic:"📣",c:"#12a97e",label:"Post a status update to Slack"},
+];
+function flowNodes(){return FLOW.map((n,i)=>`<div class="fnode"><div class="fic" style="background:${n.c}">${n.ic}</div><div><div class="ftype">${n.t}</div><div class="flabel">${esc(n.label)}</div></div></div>${i<FLOW.length-1?'<div class="fconn"></div>':''}`).join("");}
+function vFlow(){
+  return `<div class="page-h"><div><h1>Flow Designer</h1><p class="sub">Describe the flow in plain English — Floppy builds the steps. Approve before it runs. No script includes.</p></div>
+    <div class="r"><span class="tag" id="flowState" style="align-self:center">${FLOW_STATE}</span><button class="btn ghost" id="flowDraft" title="Save this flow as a draft without running it">Save draft</button><button class="btn ghost" id="flowTest" title="Run every step on a TEST record — nothing real is touched, and the test record is removed afterwards">▶ Test run</button><button class="btn teal" id="flowDeploy" title="Turn the flow on for real events">Approve &amp; activate</button></div></div>
+  <div class="conn-words" style="max-width:700px">✦<input id="flowIn" placeholder="Describe a flow… e.g. 'when a P1 is created, notify on-call and open a bridge'"><button class="btn teal" id="flowBuild">Build</button></div>
+  <div class="flowcanvas" id="flowCanvas">${flowNodes()}</div>
+  <div class="card" style="margin-top:14px" id="flowLogCard" hidden><div class="c-h"><h3>Test run log</h3><span class="tag" id="flowRes" style="margin-left:auto">running</span></div>
+    <div id="flowLog" style="padding:10px 18px 14px;font:12.5px/1.7 ui-monospace,Menlo,Consolas,monospace"></div></div>
+  <div class="help" style="margin-top:14px;max-width:700px">💡 <b>▶ Test run</b> runs each step on a TEST record and shows the result live. Activate only after a passing test. <a href="#" data-v="studio">Build bigger flows in Builder Studio →</a></div>`;
+}
+function wireFlow(){
+  const build=()=>{const t=($("#flowIn").value||"").toLowerCase();if(!t)return;
+    const steps=[{t:"Trigger",ic:"⚡",c:"#e5484d",label:"When "+(/p1|critical/.test(t)?"a P1 incident is created":/change/.test(t)?"a change is approved":/request/.test(t)?"a request is submitted":"a ticket is created")}];
+    if(/on-?call|notify|team|alert/.test(t))steps.push({t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the on-call team"});
+    if(/bridge|call|conference/.test(t))steps.push({t:"Action",ic:"🌉",c:"#8b5cf6",label:"Open an incident bridge"});
+    if(/task|assign/.test(t))steps.push({t:"Action",ic:"✓",c:"#0ea574",label:"Create and assign a task"});
+    if(/wait|ack|hold/.test(t))steps.push({t:"Wait",ic:"⏳",c:"#e8820c",label:"Wait for acknowledgement (15 min)"});
+    if(/slack|post|update|message/.test(t))steps.push({t:"Action",ic:"📣",c:"#12a97e",label:"Post a status update"});
+    if(steps.length<2)steps.push({t:"Action",ic:"👥",c:"#3e7bfa",label:"Notify the assignment team"});
+    FLOW=steps;FLOW_STATE="Draft";const fs=$("#flowState");if(fs)fs.textContent="Draft";$("#flowCanvas").innerHTML=flowNodes();toast("✦ Flow drafted — run a test, then activate");$("#flowIn").value="";};
+  const b=$("#flowBuild");if(b)b.onclick=build;const i=$("#flowIn");if(i)i.onkeydown=e=>{if(e.key==="Enter")build();};
+  const setState=st=>{FLOW_STATE=st;const e=$("#flowState");if(e)e.textContent=st;};
+  const dr=$("#flowDraft");if(dr)dr.onclick=()=>{setState("Draft");toast("Draft saved — not running yet");};
+  const ts=$("#flowTest");if(ts)ts.onclick=async()=>{
+    if(ts.disabled)return;ts.disabled=true;const card=$("#flowLogCard"),log=$("#flowLog"),res=$("#flowRes");card.hidden=false;log.innerHTML="";res.textContent="running";
+    const nodes=[...document.querySelectorAll("#flowCanvas .fnode")];const tid="TEST-INC"+Math.floor(1000+Math.random()*9000);
+    const line=(m,ok)=>{const d=document.createElement("div");d.innerHTML=`<span style="color:var(--muted)">${new Date().toLocaleTimeString()}</span> ${ok===false?'<b style="color:var(--crit)">✕</b>':'<b style="color:var(--teal)">✓</b>'} ${m}`;log.appendChild(d);};
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    line("Created test record <b>"+tid+"</b> (P1, tagged TEST) — real records untouched");await wait(500);
+    for(let i=0;i<FLOW.length;i++){const n=nodes[i];if(n){n.style.outline="3px solid var(--teal)";n.style.outlineOffset="3px";n.style.borderRadius="12px";}
+      await wait(700);const f=FLOW[i];
+      line(`Step ${i+1} · ${esc(f.t)} — ${esc(f.label)} → ${f.t==="Trigger"?"matched "+tid:f.t==="Wait"?"acknowledged by test user after 0s (simulated)":"done"}`);
+      if(n){n.style.outline="3px solid var(--ok,#16a34a)";}}
+    await wait(400);line("Removed "+tid+" — test data cleaned up");
+    res.textContent="passed · "+FLOW.length+" steps";setState("Tested");ts.disabled=false;toast("✓ Test run passed — ready to activate");
+    setTimeout(()=>nodes.forEach(n=>n.style.outline=""),2500);};
+  const d=$("#flowDeploy");if(d)d.onclick=()=>{if(FLOW_STATE!=="Tested"&&FLOW_STATE!=="Active"&&!confirm("This flow hasn't passed a test run yet. Activate anyway?"))return;setState("Active");toast("✓ Flow activated — runs on the next matching event");};
+}
+
+/* ---------------- Service Catalog + Record Producer Builder ---------------- */
+const CATALOG=[["🖥️","New Laptop","Standard build, manager approval"],["🔑","Access Request","Apps, drives, permissions"],["✉️","New Mailbox","Shared or individual"],["🛠️","Software Install","From the approved catalog"],["⚠️","Report Outage","Raise a P1/P2 incident"],["🔁","Password Reset","Self-service reset"]];
+function vCatalog(){
+  return `<div class="page-h"><div><h1>Service Catalog</h1><p class="sub">Browse items, or build a new one in plain English with the Record Producer Builder.</p></div></div>
+  <div class="cat-grid">${CATALOG.map(c=>`<div class="cat" data-cat="${esc(c[1])}"><div class="ci">${c[0]}</div><b>${c[1]}</b><span>${c[2]}</span></div>`).join("")}</div>
+  <div class="card" style="margin-top:4px"><div class="c-h"><h3>✦ Record Producer Builder</h3><span class="tag" style="margin-left:auto">no code</span></div>
+    <div style="padding:16px 18px">
+      <div class="conn-words" style="max-width:100%;margin-bottom:14px">✦<input id="rpIn" placeholder="Describe a catalog item… e.g. 'Report Outage that creates a P1 incident, no approval'"><button class="btn teal" id="rpBuild">Generate</button></div>
+      <div id="rpSpec" class="feat"></div>
+    </div></div>`;
+}
+function wireCatalog(){
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>openTicket(b.dataset.cat));
+  const build=()=>{const t=($("#rpIn").value||"").trim();if(!t)return;
+    const name=t.split(/\bthat\b|\bwhich\b|,/)[0].trim().replace(/^(a|an|the)\s+/i,'')||"New item";
+    const table=/incident|outage/i.test(t)?"Incident":/change/i.test(t)?"Change":"User Request";
+    const appr=/no approval|without approval/i.test(t)?"None":/manager/i.test(t)?"Manager":"Team-lead";
+    $("#rpSpec").innerHTML=[["Item name",name],["Target table",table],["Approval",appr],["Fields","Caller, Service, Description, Urgency"],["Visibility","Everyone"],["Est. cost","$0.008"]].map(([k,v])=>`<div class="ft"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")+`<div class="ft" style="grid-column:1/-1;border-color:var(--teal)"><button class="btn teal" id="rpApprove" style="width:100%">Approve &amp; publish</button></div>`;
+    const ap=$("#rpApprove");if(ap)ap.onclick=()=>{
+      if(!CATALOG.some(c=>c[1].toLowerCase()===name.toLowerCase()))CATALOG.push(["🆕",name,"New · creates "+(table==="User Request"?"a ":"an ")+table+(appr==="None"?", no approval":", "+appr.toLowerCase()+" approval")]);
+      render();toast("✓ "+name+" published — opening it");
+      setTimeout(()=>{const card=[...document.querySelectorAll("[data-cat]")].find(c=>c.dataset.cat===name);
+        if(card){card.style.outline="3px solid var(--teal)";card.style.outlineOffset="3px";card.scrollIntoView({block:"center",behavior:"smooth"});}
+        setTimeout(()=>openTicket(name),700);},80);};toast("Producer spec drafted — review & publish");};
+  const b=$("#rpBuild");if(b)b.onclick=build;const i=$("#rpIn");if(i)i.onkeydown=e=>{if(e.key==="Enter")build();};
+}
+
+/* ---------------- Notifications & Email ---------------- */
+let NOTIF=[["P1 incident created","On-call team + manager","Email + Slack",1],["Incident resolved","The caller","Email",1],["SLA breach imminent","Assignment team","Slack",1],["Change approved","Change owner","Email",0],["New request submitted","Fulfillment team","In-app",1]];
+function vNotifications(){
+  return `<div class="page-h"><div><h1>Notifications & Email</h1><p class="sub">Rules and templates, written and edited in plain language.</p></div>
+    <div class="r"><button class="btn teal" data-v="studio">✦ New rule by words</button></div></div>
+  <div class="rest-grid" style="grid-template-columns:1.25fr 1fr">
+    <div class="card" style="margin:0"><div class="c-h"><h3>Notification rules</h3></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Event</th><th>Recipients</th><th>Channel</th><th>On</th></tr></thead>
+      <tbody>${NOTIF.map((n,i)=>`<tr><td style="font-weight:600">${esc(n[0])}</td><td>${esc(n[1])}</td><td>${esc(n[2])}</td><td><button class="toggle ${n[3]?'on':''}" data-notif="${i}"><span></span></button></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card" style="margin:0"><div class="c-h"><h3>Email template</h3><span class="tag" style="margin-left:auto">Incident resolved</span></div>
+      <div style="padding:16px 18px">
+        <label class="mfield"><span>Subject</span><input id="tplSubj" value="Your incident {{ref}} is resolved"></label>
+        <label class="mfield"><span>Body</span><textarea id="tplBody" style="min-height:140px">Hi {{caller}},
+
+Good news — your incident {{ref}} ("{{title}}") has been resolved by {{agent}}.
+
+If it isn't fully fixed, just reply to reopen it.
+
+— GetServices.ai Service Desk</textarea></label>
+        <div style="display:flex;gap:9px"><button class="btn teal" id="tplSave">Save template</button><button class="btn ghost" id="tplTest">Send test</button></div>
+        <div class="help" style="margin-top:12px">Merge fields: <b>{{ref}} {{caller}} {{title}} {{agent}} {{service}}</b></div>
+      </div></div>
+  </div>`;
+}
+function wireNotifications(){
+  document.querySelectorAll("[data-notif]").forEach(b=>b.onclick=()=>{const i=+b.dataset.notif;NOTIF[i][3]=NOTIF[i][3]?0:1;b.classList.toggle("on");toast(NOTIF[i][3]?"Rule enabled":"Rule disabled");});
+  const s=$("#tplSave");if(s)s.onclick=()=>toast("✓ Template saved");const t=$("#tplTest");if(t)t.onclick=()=>toast("Test email sent to you");
+}
+
+/* ---------------- Users & Groups / Roles & Access ---------------- */
+const USERS=[["Shaheen Arif","shaheen@getservices.ai","Service Desk","Administrator",1],["Talha Choudary","talha@getservices.ai","App Support","Fulfiller",3],["S. Malik","smalik@getservices.ai","Network","Fulfiller",3],["R. Mehta","rmehta@getservices.ai","Deskside","Fulfiller",3],["Aisha Khan","aisha@getservices.ai","Finance","End user",4],["Marcus Lee","marcus@getservices.ai","Sales","End user",4]];
+function vUsers(){
+  return `<div class="page-h"><div><h1>Users & Groups</h1><p class="sub">People, teams and assignment groups — mapped to people and teams.</p></div>
+    <div class="r"><button class="btn ghost">＋ Team</button><button class="btn teal">＋ User</button></div></div>
+  <div class="card" style="margin:0"><div class="tbl-wrap"><table>
+    <thead><tr><th>Name</th><th>Email</th><th>Team</th><th>Role</th><th>Status</th></tr></thead>
+    <tbody>${USERS.map(u=>`<tr><td>${avatar(u[0],'#12a97e')} <span style="font-weight:600">${esc(u[0])}</span></td><td>${esc(u[1])}</td><td>${esc(u[2])}</td><td><span class="pill p${u[4]}">${esc(u[3])}</span></td><td><span class="stt resolved">Active</span></td></tr>`).join("")}</tbody>
+  </table></div></div>`;
+}
+const ROLES=["End user","Service Desk","Fulfiller","Approver","Administrator"];
+const RMODS=["Incidents","Requests","Changes","CMDB & Assets","Admin"];
+const ACCESS={"End user":[1,2,0,0,0],"Service Desk":[2,2,1,1,0],"Fulfiller":[2,2,2,2,0],"Approver":[1,1,2,1,0],"Administrator":[2,2,2,2,2]};
+function lvl(n){return n===2?'<span class="acc w">Write</span>':n===1?'<span class="acc r">Read</span>':'<span class="acc n">—</span>';}
+function vRoles(){
+  return `<div class="page-h"><div><h1>Roles & Access</h1><p class="sub">Role tiers and contained-role bundles — with the Access Analyzer showing who can see what.</p></div>
+    <div class="r"><button class="btn teal" data-v="studio">✦ New role by words</button></div></div>
+  <div class="card" style="margin:0"><div class="c-h"><h3>Access Analyzer</h3><span class="tag" style="margin-left:auto">live</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Role</th>${RMODS.map(m=>`<th>${m}</th>`).join("")}</tr></thead>
+    <tbody>${ROLES.map(r=>`<tr><td style="font-weight:700">${r}</td>${ACCESS[r].map(n=>`<td>${lvl(n)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+  <div class="help" style="margin-top:14px;max-width:700px">💡 Change access in words: <b>"give Service Desk write access to Changes"</b> — Floppy updates the role and shows the diff for your approval. <a href="#">Docs →</a></div>`;
+}
+function wireRoles(){}
+
+/* ---------------- New Ticket / Self-Service create ---------------- */
+function openTicket(cat){
+  let m=document.getElementById("ticketModal");
+  if(!m){m=document.createElement("div");m.id="ticketModal";m.className="modal-wrap";document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal"><div class="modal-h"><b>New ${cat?esc(cat):'Ticket'}</b><button class="ic-btn" id="tkClose" style="border:none">✕</button></div>
+    <div class="modal-b">
+      <label class="mfield"><span>Short description</span><input id="tkTitle" placeholder="What's the issue or request?" value="${cat?esc(cat)+' — ':''}"></label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <label class="mfield" style="flex:1;min-width:140px"><span>Caller</span><input id="tkCaller" value="Shaheen Arif"></label>
+        <label class="mfield" style="flex:1;min-width:140px"><span>Priority</span><select id="tkPri"><option value="3">P3 Moderate</option><option value="2">P2 High</option><option value="1">P1 Critical</option><option value="4">P4 Low</option></select></label>
+      </div>
+      <label class="mfield"><span>Description</span><textarea id="tkDesc" placeholder="Add any detail…"></textarea></label>
+      <div class="help">✦ Or just describe it to Floppy and it fills this in. <a href="#" id="tkAI">Ask Floppy →</a></div>
+    </div>
+    <div class="modal-f"><button class="btn ghost" id="tkCancel">Cancel</button><button class="btn teal" id="tkSubmit">Submit ticket</button></div></div>`;
+  m.classList.add("open");
+  const close=()=>m.classList.remove("open");
+  $("#tkClose").onclick=close;$("#tkCancel").onclick=close;m.onclick=e=>{if(e.target===m)close();};
+  $("#tkAI").onclick=e=>{e.preventDefault();close();go("studio");};
+  $("#tkSubmit").onclick=async ()=>{
+    const title=($("#tkTitle").value||"").trim()||"New ticket";const pri=+$("#tkPri").value||3;
+    const caller=($("#tkCaller").value||"").trim();const desc=($("#tkDesc").value||"").trim();
+    const btn=$("#tkSubmit");btn.disabled=true;btn.textContent="Submitting…";
+    let ref=null,live=false;
+    try{
+      const r=await fetch(IOP_BASE+"/intake",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({type:"incident",title,description:desc,caller,urgency:pri})});
+      const j=await r.json();
+      if(j&&j.ok&&j.ticket&&j.ticket.ref){ref=j.ticket.ref;live=true;}
+    }catch(e){}
+    const id=ref||("INC"+String(10426+Math.floor(Math.random()*500)).padStart(7,"0"));
+    SETS.incidents.unshift({id,sub:title,pri,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:(caller||"—"),org:"IT",svc:cat||"General",team:"Service Desk",cat:(cat||"General")});
+    close();go("incidents");toast(live?("✓ "+id+" created in iTop"):("✓ "+id+" created"));};
+}
+
+/* ---------------- render / route ---------------- */
+function render(){
+  const c=$("#canvas");
+  if(view==="dashboard")c.innerHTML=vDashboard();
+  else if(["incidents","requests","problems","changes","tasks","assets","cmdb"].includes(view))c.innerHTML=vList(view);
+  else if(view==="record")c.innerHTML=vRecord();
+  else if(view==="reports")c.innerHTML=vReports();
+  else if(view==="portal")c.innerHTML=vPortal();
+  else if(view==="studio")c.innerHTML=vStudio();
+  else if(view==="bhaddru")c.innerHTML=vBhaddru();
+  else if(view==="board")c.innerHTML=vBoard();
+  else if(view==="rest")c.innerHTML=vRest();
+  else if(view==="integrations")c.innerHTML=vIntegrations();
+  else if(view==="flow")c.innerHTML=vFlow();
+  else if(view==="catalog")c.innerHTML=vCatalog();
+  else if(view==="notifications")c.innerHTML=vNotifications();
+  else if(view==="users")c.innerHTML=vUsers();
+  else if(view==="roles")c.innerHTML=vRoles();
+  else c.innerHTML=vModule(view);
+  c.scrollTop=0;
+  c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
+  c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
+  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Floppy drafts it for approval"));
+  c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Floppy applied it");});
+  c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>openTicket(b.dataset.portal));
+  if(view==="portal")wirePortal();
+  if(view==="studio")wireStudio();
+  if(view==="rest")wireRest();
+  if(view==="integrations")wireIntegrations();
+  if(view==="flow")wireFlow();
+  if(view==="catalog")wireCatalog();
+  if(view==="notifications")wireNotifications();
+  if(view==="roles")wireRoles();
+  renderNav();
+}
+function go(v){view=v;render();}
+
+const BUILD_FLOWS={
+  dashboard:{noun:"dashboard",qs:[
+    {k:"Shows",q:"What should it show?",o:["Open incidents & SLA risk","Team workload","Asset inventory","Change calendar"]},
+    {k:"Grouped by",q:"Group the data by…",o:["Assignment team","Priority","Service","Status"]},
+    {k:"Period",q:"Over what period?",o:["Today","Last 7 days","Last 30 days","This quarter"]},
+    {k:"Placement",q:"Where should it live?",o:["My home view","Share with team","Just preview"]},
+  ]},
+  "catalog item":{noun:"catalog item",qs:[
+    {k:"Request",q:"What does the user request?",o:["Report an outage","New hardware","Software install","Access request"]},
+    {k:"Creates",q:"Which record does it create?",o:["Incident","User Request","Change"]},
+    {k:"Approval",q:"Approval needed?",o:["No approval","Manager approval","Team-lead approval"]},
+    {k:"Visibility",q:"Who can see it?",o:["Everyone","Specific org","Internal only"]},
+  ]},
+  report:{noun:"report",qs:[
+    {k:"On",q:"Report on what?",o:["SLA breaches","Incidents by team","Change success rate","Asset lifecycle"]},
+    {k:"Grouped by",q:"Group by…",o:["Team","Service","Priority","Month"]},
+    {k:"Period",q:"Period?",o:["Last 7 days","Last 30 days","This quarter","This year"]},
+    {k:"Deliver",q:"Deliver how?",o:["On screen","Email weekly","Export CSV"]},
+  ]},
+  notification:{noun:"notification",qs:[
+    {k:"Trigger",q:"Trigger on which event?",o:["P1 created","Incident resolved","SLA breach","Change approved"]},
+    {k:"Notify",q:"Notify whom?",o:["The caller","Assignment team","On-call","A manager"]},
+    {k:"Channel",q:"Channel?",o:["Email","Slack","SMS","In-app"]},
+  ]},
+  flow:{noun:"flow",qs:[
+    {k:"Trigger",q:"Start the flow when…",o:["A P1 is created","A request is approved","A CI goes down"]},
+    {k:"First action",q:"First action?",o:["Notify on-call","Open a bridge","Create a task","Assign a team"]},
+    {k:"Then",q:"Then?",o:["Wait for ack","Escalate in 15m","Post an update"]},
+  ]},
+  role:{noun:"role",qs:[
+    {k:"For",q:"Role for whom?",o:["Service Desk","Fulfiller","Approver","Read-only auditor"]},
+    {k:"Access to",q:"Access to…",o:["Incidents","Changes","CMDB & Assets","Everything"]},
+    {k:"Approve",q:"Can they approve?",o:["Yes","No"]},
+  ]},
+};
+const TYPE_CHIPS=[["Build a dashboard","dashboard"],["Create a catalog item","catalog item"],["Make a report","report"],["Add a notification","notification"],["Build a flow","flow"],["Create a role","role"]];
+let S={flow:null,step:-1,ans:[]};
+function botMsg(t,chips){const b=$("#chatBody");if(!b)return;const d=document.createElement("div");d.className="msg b";
+  d.innerHTML=`<div class="mi">✦</div><div class="bub">${t}${chips?`<div class="chip-row">${chips.map(c=>`<button class="chip" data-chip="${esc(c.v)}">${esc(c.t)}</button>`).join("")}</div>`:''}</div>`;
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
+  if(chips)d.querySelectorAll("[data-chip]").forEach(x=>x.onclick=()=>onChip(x.dataset.chip));}
+function userMsg(t){const b=$("#chatBody");if(!b)return;const d=document.createElement("div");d.className="msg u";
+  d.innerHTML=`<div class="mi">SA</div><div class="bub">${esc(t)}</div>`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function wireStudio(){
+  S={flow:null,step:-1,ans:[]};const cb=$("#chatBody");if(cb)cb.innerHTML="";
+  botMsg("Hi Shaheen — I'm your ITSM builder. Tell me what to build and I'll do it. Pick one, or just type a request:",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));
+  $("#studioSend").onclick=()=>{const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}};
+  $("#studioIn").onkeydown=e=>{if(e.key==="Enter"){const t=($("#studioIn").value||"").trim();if(t){$("#studioIn").value="";handleFree(t);}}};
+  $("#studioApprove").onclick=()=>{toast("✓ Built & added — reversible");botMsg("Done ✓ Your "+(S.flow?BUILD_FLOWS[S.flow].noun:"item")+" is live in the workspace. Build something else?",TYPE_CHIPS.map(([t,f])=>({t,v:"type:"+f})));const ab=$("#approveBar");if(ab)ab.hidden=true;};
+}
+function onChip(v){if(v.indexOf("type:")===0){const f=v.slice(5);const found=TYPE_CHIPS.find(x=>x[1]===f);userMsg(found?found[0]:f);startFlow(f);}else answerStep(v);}
+function handleFree(t){const low=t.toLowerCase();userMsg(t);let f=null;
+  for(const k of Object.keys(BUILD_FLOWS))if(low.indexOf(k)>=0||low.indexOf(BUILD_FLOWS[k].noun)>=0)f=k;
+  if(!f){if(/report/.test(low))f="report";else if(/notif|email|alert/.test(low))f="notification";else if(/role|access|permission/.test(low))f="role";else if(/flow|workflow|orchestr/.test(low))f="flow";else if(/catalog|producer|request type/.test(low))f="catalog item";else f="dashboard";}
+  startFlow(f);}
+function startFlow(f){S.flow=f;S.step=0;S.ans=[];renderSpec();const fl=BUILD_FLOWS[f];
+  botMsg(`A ${fl.noun} — nice. ${fl.qs.length} quick questions and I'll build it.`);setTimeout(askStep,200);}
+function askStep(){const fl=BUILD_FLOWS[S.flow];const q=fl.qs[S.step];botMsg(`<b>${S.step+1}.</b> ${q.q}`,q.o.map(o=>({t:o,v:o})));}
+function answerStep(v){userMsg(v);S.ans[S.step]=v;S.step++;renderSpec();const fl=BUILD_FLOWS[S.flow];
+  if(S.step<fl.qs.length)setTimeout(askStep,150);
+  else{botMsg("Building the spec…");setTimeout(()=>{botMsg("Here's the spec on the right — review it and hit <b>Approve &amp; build</b>. Est. cost $0.012, fully reversible.");finishSpec();},450);}}
+function renderSpec(){const body=$("#specBody"),tag=$("#specTag");if(!body)return;
+  if(!S.flow){body.innerHTML=`<div class="sr" style="border:none;color:var(--muted)">Pick what to build…</div>`;if(tag)tag.textContent="waiting";return;}
+  const fl=BUILD_FLOWS[S.flow];if(tag)tag.textContent=S.step>=fl.qs.length?"ready":"draft";
+  let rows=`<div class="sr"><b>Type</b><span>${fl.noun.charAt(0).toUpperCase()+fl.noun.slice(1)}</span></div>`;
+  fl.qs.forEach((q,i)=>{rows+=`<div class="sr"><b>${q.k}</b><span>${S.ans[i]?esc(S.ans[i]):"…"}</span></div>`;});
+  rows+=`<div class="sr"><b>Data</b><span>ITSM records</span></div>`;body.innerHTML=rows;}
+function finishSpec(){const ab=$("#approveBar");if(ab)ab.hidden=false;const tag=$("#specTag");if(tag)tag.textContent="ready";
+  const body=$("#specBody");if(body)body.innerHTML+=`<div class="sr"><b>Est. cost</b><span>$0.012</span></div>`;}
+
+/* ---------------- misc ---------------- */
+let tt;function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";
+  t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:11px 18px;border-radius:11px;box-shadow:var(--shadow-md);z-index:80;transition:.3s;opacity:0";document.body.appendChild(t);}
+  t.textContent="✦ "+m;t.style.opacity="1";t.style.bottom="30px";clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity="0";t.style.bottom="24px";},2400);}
+function closeSide(){$("#side").classList.remove("open");$("#scrim").classList.remove("on");}
+
+$("#menuBtn").onclick=()=>{$("#side").classList.toggle("open");$("#scrim").classList.toggle("on");};
+$("#scrim").onclick=closeSide;
+$("#newTicket").onclick=()=>openTicket();
+$("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",cur==="dark"?"light":"dark");};
+$("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").value.toLowerCase();
+  const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
+  for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
+  go("studio");$("#globalSearch").value="";}};
+
+/* ---- IOP (Integration & Orchestration Platform) — intake + CMDB lookup ---- */
+const IOP_BASE="https://iop.getservices.ai";
+function iopToken(){ try{ return localStorage.getItem("iop_token")||""; }catch(e){ return ""; } }
+
+/* ---- live iTop data (auto-upgrades from sample once the API is deployed) ---- */
+const ITSM_API="https://itsm-api.getservices.ai";
+async function loadLive(){
+  const map={incidents:"incidents",requests:"userrequests",problems:"problems",changes:"changes",assets:"assets",cmdb:"cmdb"};
+  let ok=false;
+  await Promise.all(Object.entries(map).map(async([k,r])=>{
+    try{ const res=await fetch(ITSM_API+"/?r="+r+"&_="+Date.now(),{mode:"cors",cache:"no-store"}); if(!res.ok)return; const j=await res.json();
+      if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){ SETS[k]=j.rows; ok=true; } }catch(e){}
+  }));
+  const b=document.getElementById("srcBadge");
+  if(ok){ if(b){b.innerHTML="● Live data"; b.style.color="var(--teal)"; b.style.borderColor="var(--teal)";} render(); }
+}
+
+renderNav();render();loadLive();
+</script>
+<script src="dashboard-actions.js"></script>
+<script src="studio.js"></script>
+<script src="board.js"></script>
+<script src="record.js"></script>
+<script src="floppy.js"></script>
 </body>
 </html>
