@@ -121,6 +121,31 @@
   .card .c-h .link{margin-left:auto;color:var(--teal);font-weight:700;font-size:13px}
 
   .toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+  .filt{cursor:pointer}.filt.on{border-color:var(--teal);color:var(--teal-d);background:var(--teal-soft)}
+  .lsearch{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border-2);border-radius:9px;padding:6px 10px;min-width:200px}
+  .lsearch input{border:none;outline:none;background:none;color:var(--fg);min-width:0;flex:1}
+  .lsearch:focus-within{border-color:var(--teal)}
+  th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--teal-d)}th .arr{font-size:10px;margin-left:4px}
+  .fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+  .fbar label{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .fbar select{padding:6px 8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface);color:var(--fg)}
+  td .idlink{white-space:nowrap}
+  .empty-note{padding:28px 18px;text-align:center;color:var(--muted);font-weight:600}
+  .bell-dot{position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:9px;background:var(--p1);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+  .srch{position:relative}
+  .sres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-md);z-index:70;max-height:420px;overflow:auto;padding:6px}
+  .sres button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:8px;color:var(--fg)}
+  .sres button:hover,.sres button.on{background:var(--surface-2)}
+  .sres .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 10px 4px}
+  .sres .id{font-weight:700;color:var(--teal-d);white-space:nowrap}.sres .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pmenu{position:fixed;z-index:75;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-md);padding:6px;min-width:240px}
+  .pmenu .hd{padding:10px 12px;border-bottom:1px solid var(--border);margin-bottom:4px}.pmenu .hd b{display:block}.pmenu .hd span{font-size:12px;color:var(--muted)}
+  .pmenu button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:8px;color:var(--fg);font-weight:600}
+  .pmenu button:hover:not(:disabled){background:var(--surface-2)}.pmenu button:disabled{opacity:.5;cursor:not-allowed}.pmenu small{color:var(--muted);font-weight:500}
+  .pmenu .nt{padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px}.pmenu .nt:hover{background:var(--surface-2)}.pmenu .nt b{display:block;font-size:13px}.pmenu .nt span{color:var(--muted);font-size:12px}
+  .mfield select,.mfield input[type=date]{width:100%;padding:10px 12px;border:1px solid var(--border-2);border-radius:9px;background:var(--surface-2);color:var(--fg)}
+  .tk-err{color:var(--crit);font-weight:600;font-size:13px}.tk-err:empty{display:none}
+  @media print{.side,.top,#flPanel,#flFab,#flRun{display:none!important}.app{display:block}.main{margin:0!important}}
   .seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden}
   .seg button{padding:8px 13px;font-weight:600;font-size:13px;color:var(--muted);border-right:1px solid var(--border)}
   .seg button:last-child{border-right:none}
@@ -308,8 +333,9 @@
       <div class="srch">🔎<input id="globalSearch" placeholder="Search tickets, CIs, requests…  (or ask in plain English)"></div>
       <span id="srcBadge" title="Data source" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:6px 11px;white-space:nowrap">● Sample data</span>
       <button class="btn teal" id="newTicket">＋ New Ticket</button>
-      <button class="ic-btn" title="Notifications">🔔</button>
-      <button class="ic-btn" id="theme" title="Theme">◐</button>
+      <button class="ic-btn" id="bellBtn" title="Notifications" aria-label="Notifications" aria-haspopup="menu">🔔<span id="bellDot" class="bell-dot" hidden></span></button>
+      <button class="ic-btn" id="theme" title="Switch light / dark theme" aria-label="Switch light or dark theme">◐</button>
+      <button class="av" id="profileBtn" title="Your profile and settings" aria-label="Your profile menu" aria-haspopup="menu" style="border:none;cursor:pointer">··</button>
     </div>
     <div class="canvas" id="canvas"></div>
   </div>
@@ -321,18 +347,18 @@
 const NAV=[
   {g:"Operate"},
   {id:"dashboard",label:"Dashboard",live:true},
-  {id:"incidents",label:"Incidents",badge:"42",red:true},
-  {id:"requests",label:"User Requests",badge:"16"},
-  {id:"problems",label:"Problems",badge:"6"},
-  {id:"changes",label:"Changes",badge:"9"},
-  {id:"tasks",label:"Tasks",badge:"33"},
+  {id:"incidents",label:"Incidents",count:true,red:true},
+  {id:"requests",label:"User Requests",count:true},
+  {id:"problems",label:"Problems",count:true},
+  {id:"changes",label:"Changes",count:true},
+  {id:"tasks",label:"Tasks",count:true},
   {g:"Agile"},
   {id:"board",label:"Board (Kanban)"},
   {id:"epics",label:"Epics & Stories"},
   {g:"Build & Connect"},
   {id:"catalog",label:"Service Catalog"},
   {id:"cmdb",label:"CMDB"},
-  {id:"failure",label:"Failure Detection",badge:"3"},
+  {id:"failure",label:"Failure Detection"},
   {id:"flow",label:"Flow Designer"},
   {id:"integrations",label:"Integrations"},
   {id:"rest",label:"REST Explorer"},
@@ -415,31 +441,65 @@ function renderNav(){
   for(const n of NAV){
     if(n.g){h+=`<div class="grp">${n.g}</div>`;continue;}
     const on=n.id===view||(view==="record"&&recSet===n.id);
-    h+=`<a class="item ${on?'on':''}" data-v="${n.id}"><span class="dotb"></span><span class="lbl">${n.label}</span>`+
-      (n.badge?`<span class="badge ${n.red?'red':''}">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:n.tag?`<span class="tag">${n.tag}</span>`:'')+`</a>`;
+    const cnt=n.count?openRows(n.id).length:0, hot=n.red&&openRows(n.id).some(r=>r.pri===1);
+    const badge=n.count?(cnt?`<span class="badge ${hot?'red':''}" title="${cnt} open">${cnt}</span>`:''):n.badge?`<span class="badge">${n.badge}</span>`:n.liveBadge?`<span class="badge live">● LIVE</span>`:n.tag?`<span class="tag">${n.tag}</span>`:'';
+    h+=`<a class="item ${on?'on':''}" href="#/${n.id}" data-v="${n.id}" aria-label="${esc(n.label)}${n.count?', '+cnt+' open':''}"${on?' aria-current="page"':''}><span class="dotb" aria-hidden="true"></span><span class="lbl">${n.label}</span>${badge}</a>`;
   }
   $("#nav").innerHTML=h;
-  $("#nav").querySelectorAll("[data-v]").forEach(a=>a.onclick=()=>{go(a.dataset.v);closeSide();});
+  $("#nav").querySelectorAll("[data-v]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.v);closeSide();});
 }
 
+/* ---------------- helpers ---------------- */
+/* Placeholder until api.js loads (it replaces this with the real connection). */
+window.ITSM=window.ITSM||{mode:()=>"loading",live:()=>false,me:()=>null,backed:()=>true,writable:()=>false,showLogin:()=>{},need:()=>"loading",
+  state:{teams:[]},ask:()=>Promise.resolve(null),dialog:()=>{},errText:e=>e&&e.message||String(e),signOut:()=>{},create:()=>Promise.reject(new Error("Still connecting, try again in a moment."))};
+const CLOSED_RE=/^(resolved|closed|cancel|rejected|met)/i;
+function isOpen(r){return r&&!CLOSED_RE.test(r.st||"");}
+function openRows(set){return (SETS[set]||[]).filter(isOpen);}
+function meName(){const m=window.ITSM&&ITSM.me();return m?(m.name||m.login):"Shaheen Arif";}
+function meRole(){const m=window.ITSM&&ITSM.me();if(!m)return ITSM&&ITSM.mode()==="live"?"Agent":"Administrator (demo)";const r=(m.roles||[]);return r.length?r.join(", "):"Agent";}
+function initials(n){return String(n||"?").split(/\s+/).map(x=>x[0]).filter(Boolean).slice(0,2).join("").toUpperCase();}
+function dayStart(d){const x=new Date(d);x.setHours(0,0,0,0);return x.getTime();}
+function rangeDays(){const r=window.ITSM_RANGE||"7";return r==="today"?1:+r||7;}
+function dashStats(){
+  const rows=SETS.incidents||[],open=rows.filter(isOpen),live=rows.some(r=>r.live);
+  const days=rangeDays(),since=r=>dayStart(Date.now())-(days-1)*864e5;
+  const resolvedToday=rows.filter(r=>!isOpen(r)&&(r.resolvedAt?Date.parse(r.resolvedAt)>=dayStart(Date.now()):!live&&/^resolved/i.test(r.st))).length;
+  const inRange=rows.filter(r=>!isOpen(r)&&r.resolvedAt&&r.createdAt&&Date.parse(r.resolvedAt)>=since());
+  const avg=inRange.length?inRange.reduce((a,r)=>a+(Date.parse(r.resolvedAt)-Date.parse(r.createdAt))/36e5,0)/inRange.length:null;
+  const created=rows.filter(r=>r.createdAt&&Date.parse(r.createdAt)>=since()).length;
+  const prev=rows.filter(r=>r.createdAt&&Date.parse(r.createdAt)>=since()-days*864e5&&Date.parse(r.createdAt)<since()).length;
+  const risk=open.filter(r=>r.risk).length;
+  const fmtH=h=>h==null?"—":h<1?Math.round(h*60)+"m":h<48?h.toFixed(1)+"h":(h/24).toFixed(1)+"d";
+  return {open:open.length,risk,resolvedToday,avg:fmtH(avg),created,prev,live,days};
+}
+function sparkData(){
+  const rows=(SETS.incidents||[]).filter(r=>r.createdAt);
+  if(!rows.length)return null;
+  const out=[];for(let i=13;i>=0;i--){const d0=dayStart(Date.now())-i*864e5;out.push(rows.filter(r=>{const t=Date.parse(r.createdAt);return t>=d0&&t<d0+864e5;}).length);}
+  return out;
+}
 /* ---------------- views ---------------- */
 function vDashboard(){
+  const st=dashStats(),per=st.days===1?"today":"last "+st.days+" days";
+  const trend=st.live?(st.prev?((st.created>=st.prev?"▲ ":"▼ ")+Math.abs(Math.round((st.created-st.prev)/st.prev*100))+"% new vs previous period"):(st.created+" new in "+per)):"▼ 8% vs last week";
   const kpis=[
-    {l:"Open Incidents",v:"42",d:"▼ 8% vs last week",c:"up"},
-    {l:"SLA At Risk",v:"7",d:"⚠ breach within 2h",c:"dn",alert:true},
-    {l:"Resolved Today",v:"18",d:"▲ on target",c:"up"},
-    {l:"Avg Resolution",v:"4.2h",d:"SLA target 6h",c:"neu"},
+    {l:"Open Incidents",v:String(st.open),d:trend,c:st.live&&st.created>st.prev?"dn":"up"},
+    {l:"SLA At Risk",v:String(st.risk),d:st.risk?"⚠ breached or due within 2h":"✓ nothing at risk",c:st.risk?"dn":"up",alert:st.risk>0},
+    {l:"Resolved Today",v:String(st.resolvedToday),d:st.live?"since midnight":"▲ on target",c:"up"},
+    {l:"Avg Resolution",v:st.live?st.avg:"4.2h",d:st.live?"resolved in "+per:"SLA target 6h",c:"neu"},
   ];
+  const recent=(SETS.incidents||[]).slice().sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))).slice(0,5);
   return `
-  <div class="user-chip">${avatar('Shaheen Arif','#12a97e')}<div><div class="n">Shaheen Arif</div><div class="ro">Administrator</div></div></div>
+  <div class="user-chip">${avatar(meName(),'#12a97e')}<div><div class="n">${esc(meName())}</div><div class="ro">${esc(meRole())}</div></div></div>
   <div class="page-h"><div><h1>Service Desk</h1><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Live overview</p></div>
     <div class="r"><button class="btn ghost">Last 7 days ▾</button><button class="btn ghost">Export</button></div></div>
   <div class="kpis">${kpis.map(k=>`<div class="kpi ${k.alert?'alert':''}"><div class="l">${k.l}</div><div class="v">${k.v}</div><div class="d ${k.c}">${k.d}</div></div>`).join("")}</div>
   <div class="card"><div class="c-h"><h3>Recent Incidents</h3><a class="link" data-v="incidents">View all →</a></div>
-    ${listTable(INC.slice(0,5),META.incidents,"incidents")}</div>
+    ${recent.length?listTable(recent,META.incidents,"incidents"):'<div class="empty-note">No incidents yet. <a class="link" data-v="incidents">Create the first one →</a></div>'}</div>
   <div class="rep-grid">
     <div class="card"><div class="c-h"><h3>Incidents by priority · 14 days</h3></div><div style="padding:16px 18px">${sparkArea()}</div></div>
-    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3><span class="tag" style="margin-left:auto">live</span></div>
+    <div class="card"><div class="c-h"><h3>⚡ Change-failure detection</h3><span class="tag" style="margin-left:auto" title="This panel shows sample matches until change-failure detection is connected to live changes">sample</span></div>
       <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
         ${failRow("INC0010412","CHG0002231 · Payroll DB patch",82,"risk")}
         ${failRow("INC0010415","CHG0002228 · Firewall rule push",47,"")}
@@ -455,7 +515,7 @@ function failRow(inc,chg,score,cls){
     <span class="sla ${cls}" style="margin-left:auto">${cls==='risk'?'High match':'Low match'}</span></div>`;
 }
 function sparkArea(){
-  const d=[8,11,9,14,12,18,15,21,17,13,19,24,20,24],w=560,h=150,mx=Math.max(...d);
+  const d=sparkData()||[8,11,9,14,12,18,15,21,17,13,19,24,20,24],w=560,h=150,mx=Math.max(1,...d);
   const pts=d.map((v,i)=>[i*(w/(d.length-1)),h-10-(v/mx)*(h-28)]);
   const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" preserveAspectRatio="none">
@@ -465,29 +525,119 @@ function sparkArea(){
     <circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="4.5" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/></svg>`;
 }
 
-function listTable(rows,m,setId){
-  return `<div class="tbl-wrap"><table><thead><tr>${m.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
-    ${rows.map(r=>`<tr data-set="${setId}" data-id="${r.id}">
-      <td><span class="idlink">${r.id}</span></td>
-      <td style="font-weight:600;min-width:200px">${esc(r.sub)}</td>
-      <td><span class="pill p${r.pri}">${PRI[r.pri].split(' ')[0]} ${PRI[r.pri].split(' ')[1]||''}</span></td>
-      <td>${avatar(r.who,r.wc)} <span style="font-weight:600">${esc(r.who)}</span></td>
-      <td><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></td>
-      <td><span class="stt ${r.sc}">${esc(r.st)}</span></td></tr>`).join("")}
+const COLKEYS=["id","sub","pri","who","sla","st"];
+function cellVal(r,k){return k==="pri"?r.pri:k==="st"?r.st:String(r[k]==null?"":r[k]).toLowerCase();}
+function listTable(rows,m,setId,o){
+  o=o||{};const hide=o.hide||{},cols=m.cols.map((c,i)=>({c,k:COLKEYS[i],i})).filter(x=>!hide[x.k]);
+  rows=(rows||[]).filter(Boolean);
+  const head=cols.map(x=>o.sortable?`<th class="sortable" data-sort="${x.k}" title="Sort by ${esc(x.c)}" aria-sort="${o.sort===x.k?(o.dir>0?'ascending':'descending'):'none'}">${x.c}${o.sort===x.k?`<span class="arr">${o.dir>0?'▲':'▼'}</span>`:''}</th>`:`<th>${x.c}</th>`).join("");
+  const cell={id:r=>`<td><span class="idlink">${esc(r.id)}</span></td>`,sub:r=>`<td style="font-weight:600;min-width:200px">${esc(r.sub)}</td>`,
+    pri:r=>`<td><span class="pill p${r.pri}">${(PRI[r.pri]||"P"+r.pri).split(' ')[0]} ${(PRI[r.pri]||'').split(' ')[1]||''}</span></td>`,
+    who:r=>`<td>${avatar(r.who,r.wc)} <span style="font-weight:600">${esc(r.who)}</span></td>`,
+    sla:r=>`<td><span class="sla ${r.risk?'risk':'ok'}">${esc(r.sla)}</span></td>`,st:r=>`<td><span class="stt ${r.sc}">${esc(r.st)}</span></td>`};
+  return `<div class="tbl-wrap"><table><thead><tr>${head}</tr></thead><tbody>
+    ${rows.map(r=>`<tr data-set="${r._set||setId}" data-id="${esc(r.id)}" tabindex="0" title="Open ${esc(r.id)}">${cols.map(x=>cell[x.k](r)).join("")}</tr>`).join("")}
   </tbody></table></div>`;
 }
-function vList(setId){
-  const m=META[setId], rows=SETS[setId];
-  return `
-  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${rows.length} ${m.noun}${rows.length>1?'s':''} · live view</p></div>
-    <div class="r"><button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button></div></div>
-  <div class="toolbar">
-    <div class="seg"><button class="on">All</button><button>Open</button><button>Mine</button><button>Unassigned</button></div>
-    <div class="filt">⚲ Filter</div><div class="filt">↕ Sort</div><div class="filt">⚙ Columns</div>
-    <div class="filt" style="margin-left:auto">Saved views ▾</div>
-  </div>
-  <div class="card" style="margin:0">${listTable(rows,m,setId)}</div>`;
+/* list state per list: search, tab, filters, sort, hidden columns (remembered) */
+const LS={};
+function lstate(set){if(!LS[set]){let saved={};try{saved=JSON.parse(localStorage.getItem("itsm.list."+set)||"{}");}catch(e){}LS[set]=Object.assign({q:"",tab:"all",pri:"",st:"",sort:"",dir:1,hide:{},showF:false},saved,{q:""});}return LS[set];}
+function lsave(set){const s=LS[set];try{localStorage.setItem("itsm.list."+set,JSON.stringify({tab:s.tab,pri:s.pri,st:s.st,sort:s.sort,dir:s.dir,hide:s.hide}));}catch(e){}}
+function listRows(set){
+  const s=lstate(set),me=meName().toLowerCase(),q=s.q.trim().toLowerCase();
+  let rows=(SETS[set]||[]).filter(r=>{
+    if(s.tab==="open"&&!isOpen(r))return false;
+    if(s.tab==="mine"&&String(r.who).toLowerCase()!==me&&!(window.ITSM&&ITSM.mode()!=="live"&&r.who==="S. Arif"))return false;
+    if(s.tab==="unassigned"&&!/^(unassigned|—)$/i.test(r.who))return false;
+    if(s.pri&&String(r.pri)!==s.pri)return false;
+    if(s.st&&r.st!==s.st)return false;
+    if(q&&![r.id,r.sub,r.who,r.team,r.caller,r.cat,r.st].some(v=>String(v||"").toLowerCase().includes(q)))return false;
+    return true;});
+  if(s.sort)rows=rows.slice().sort((a,b)=>{const x=cellVal(a,s.sort),y=cellVal(b,s.sort);return (x>y?1:x<y?-1:0)*s.dir;});
+  return rows;
 }
+function vList(setId){
+  const m=META[setId],s=lstate(setId),all=SETS[setId]||[],rows=listRows(setId);
+  const canNew=["incidents","requests"].includes(setId),connected=!window.ITSM||ITSM.backed(setId);
+  const sts=[...new Set(all.map(r=>r.st))].filter(Boolean).sort();
+  const filtered=rows.length!==all.length;
+  const views=(()=>{try{return JSON.parse(localStorage.getItem("itsm.views."+setId)||"[]");}catch(e){return[];}})();
+  return `
+  <div class="page-h"><div><h1>${m.title}</h1><p class="sub">${filtered?rows.length+" of ":""}${all.length} ${m.noun}${all.length===1?'':'s'} · ${window.ITSM&&ITSM.live()?'live':'demo'} view</p></div>
+    <div class="r">${canNew?`<button class="btn teal" data-new="${setId}">＋ New ${m.noun}</button>`:''}</div></div>
+  <div class="toolbar">
+    <div class="lsearch" title="Search this list by number, title, person, team or status">🔎<input id="lsQ" placeholder="Search ${esc(m.title.toLowerCase())}…" value="${esc(s.q)}" aria-label="Search ${esc(m.title)}"></div>
+    <div class="seg" role="tablist">${[["all","All"],["open","Open"],["mine","Mine"],["unassigned","Unassigned"]].map(([k,l])=>`<button role="tab" aria-selected="${s.tab===k}" class="${s.tab===k?'on':''}" data-tab="${k}" title="${k==='mine'?'Assigned to you ('+esc(meName())+')':k==='open'?'Not resolved or closed':k==='unassigned'?'Nobody assigned yet':'Everything'}">${l}</button>`).join("")}</div>
+    <button class="filt ${s.showF||s.pri||s.st?'on':''}" id="lsFilter" title="Filter by priority and status">⚲ Filter${s.pri||s.st?' ·':''}</button>
+    <button class="filt ${s.sort?'on':''}" id="lsSort" title="Sort the list (or click a column header)">↕ Sort</button>
+    <button class="filt" id="lsCols" title="Show or hide columns">⚙ Columns</button>
+    <button class="filt" id="lsViews" title="Save this filter as a view, or open a saved one">Saved views ▾</button>
+    <span style="margin-left:auto;display:flex;gap:8px">
+      <button class="filt" id="lsExport" title="Download the rows shown as a CSV file (opens in Excel or Sheets)">⤓ Export</button>
+      ${canNew?`<button class="filt" id="lsImport" title="Create ${m.noun}s from a CSV file with Title, Description and Priority columns">⤒ Import</button><input type="file" id="lsFile" accept=".csv,text/csv" hidden>`:''}
+    </span>
+  </div>
+  ${s.showF?`<div class="fbar"><label>Priority <select id="lsPri"><option value="">Any</option>${[1,2,3,4].map(p=>`<option value="${p}" ${s.pri==p?'selected':''}>${PRI[p]}</option>`).join("")}</select></label>
+    <label>Status <select id="lsSt"><option value="">Any</option>${sts.map(x=>`<option ${s.st===x?'selected':''}>${esc(x)}</option>`).join("")}</select></label>
+    <button class="link" id="lsClear" style="font-weight:700;color:var(--teal-d)">Clear filters</button></div>`:''}
+  <div class="card" style="margin:0">${!connected?`<div class="empty-note">${esc(m.title)} aren't connected to the service desk yet, so there's nothing live to show. They'll appear here once this module is switched on.</div>`
+    :rows.length?listTable(rows,m,setId,{sortable:true,sort:s.sort,dir:s.dir,hide:s.hide})
+    :`<div class="empty-note">${all.length?'No '+m.noun+'s match. <button class="link" id="lsClear2" style="font-weight:700;color:var(--teal-d)">Clear search and filters</button>':'No '+m.noun+'s yet.'}</div>`}</div>`;
+}
+function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function parseCsv(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++;}else if(c=='"')q=false;else f+=c;}else if(c=='"')q=true;else if(c==","){row.push(f);f="";}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()))rows.push(row);row=[];}else f+=c;}row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+function popMenu(anchor,items,help){
+  document.querySelectorAll(".pmenu").forEach(x=>x.remove());
+  const m=document.createElement("div");m.className="pmenu";m.setAttribute("role","menu");
+  items.forEach(it=>{if(it.html){const d=document.createElement("div");d.innerHTML=it.html;m.appendChild(d.firstElementChild||d);return;}
+    const b=document.createElement("button");b.setAttribute("role","menuitem");b.innerHTML=`<span>${it.on?'✓ ':''}${esc(it.label)}</span>${it.hint?`<small>${esc(it.hint)}</small>`:''}`;
+    if(it.disabled){b.disabled=true;b.title=it.why||"";}else b.onclick=e=>{e.stopPropagation();m.remove();it.run();};m.appendChild(b);});
+  if(help){const h=document.createElement("div");h.style.cssText="padding:8px 12px;font-size:12px;color:var(--muted)";h.innerHTML=help;m.appendChild(h);}
+  document.body.appendChild(m);const r=anchor.getBoundingClientRect();
+  m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+"px";m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+"px";
+  setTimeout(()=>document.addEventListener("click",function off(e){if(!m.contains(e.target)){m.remove();document.removeEventListener("click",off);}}),0);
+  return m;
+}
+function wireList(set){
+  const s=lstate(set),re=()=>{lsave(set);render();};
+  const q=$("#lsQ");if(q){q.oninput=()=>{s.q=q.value;const pos=q.selectionStart;render();const n=$("#lsQ");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};}
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{s.tab=b.dataset.tab;re();});
+  const f=$("#lsFilter");if(f)f.onclick=()=>{s.showF=!s.showF;re();};
+  const pr=$("#lsPri");if(pr)pr.onchange=()=>{s.pri=pr.value;re();};
+  const so=$("#lsSt");if(so)so.onchange=()=>{s.st=so.value;re();};
+  const cl=()=>{s.q="";s.pri="";s.st="";s.tab="all";re();};const c1=$("#lsClear");if(c1)c1.onclick=cl;const c2=$("#lsClear2");if(c2)c2.onclick=cl;
+  document.querySelectorAll("th[data-sort]").forEach(th=>th.onclick=()=>{const k=th.dataset.sort;if(s.sort===k)s.dir=-s.dir;else{s.sort=k;s.dir=1;}re();});
+  const cols=META[set].cols;
+  const sb=$("#lsSort");if(sb)sb.onclick=e=>{e.stopPropagation();popMenu(sb,cols.map((c,i)=>({label:c+(s.sort===COLKEYS[i]?(s.dir>0?' (A–Z)':' (Z–A)'):''),on:s.sort===COLKEYS[i],run:()=>{const k=COLKEYS[i];if(s.sort===k)s.dir=-s.dir;else{s.sort=k;s.dir=1;}re();}})).concat([{label:"No sorting",run:()=>{s.sort="";re();}}]),"Tip: click a column header to sort; click again to reverse.");};
+  const cb=$("#lsCols");if(cb)cb.onclick=e=>{e.stopPropagation();popMenu(cb,cols.map((c,i)=>({label:c,on:!s.hide[COLKEYS[i]],disabled:i<2,why:"Number and title always show",run:()=>{const k=COLKEYS[i];s.hide[k]=!s.hide[k];re();}})),"Choices are remembered on this device.");};
+  const vb=$("#lsViews");if(vb)vb.onclick=e=>{e.stopPropagation();let views=[];try{views=JSON.parse(localStorage.getItem("itsm.views."+set)||"[]");}catch(_){}
+    popMenu(vb,[{label:"Save current view…",run:()=>{ITSM.ask("Save this view","Name it, e.g. \"My P1s\". It keeps the tab, filters and sort.","View name","Save").then(n=>{if(!n)return;views=views.filter(v=>v.name!==n);views.push({name:n,s:{tab:s.tab,pri:s.pri,st:s.st,sort:s.sort,dir:s.dir}});try{localStorage.setItem("itsm.views."+set,JSON.stringify(views));}catch(_){}toast("Saved view “"+n+"”");});}}]
+      .concat(views.map(v=>({label:v.name,hint:"open",run:()=>{Object.assign(s,v.s);re();toast("Opened view “"+v.name+"”");}})))
+      .concat(views.length?[{label:"Delete all saved views",run:()=>{try{localStorage.removeItem("itsm.views."+set);}catch(_){}toast("Saved views deleted");}}]:[]),"Saved views live on this device.");};
+  const ex=$("#lsExport");if(ex)ex.onclick=()=>{const rows=listRows(set);const lines=[["Number","Title","Priority","Assignee","Team","Caller","SLA","Status"].join(",")].concat(rows.map(r=>[r.id,r.sub,PRI[r.pri]||r.pri,r.who,r.team,r.caller,r.sla,r.st].map(csvCell).join(",")));
+    download(set+"-"+new Date().toISOString().slice(0,10)+".csv",lines.join("\r\n"));toast("Exported "+rows.length+" "+META[set].noun+(rows.length===1?'':'s')+" to CSV");};
+  const im=$("#lsImport"),fi=$("#lsFile");if(im&&fi){im.onclick=()=>fi.click();fi.onchange=()=>{const file=fi.files&&fi.files[0];fi.value="";if(file)importCsv(set,file);};}
+}
+function importCsv(set,file){
+  file.text().then(t=>{
+    const rows=parseCsv(t);if(rows.length<2)return toast("That file has no rows to import");
+    const h=rows[0].map(x=>x.trim().toLowerCase()),ti=h.findIndex(x=>/^(title|subject|short description)$/.test(x)),di=h.findIndex(x=>/^desc/.test(x)),pi=h.findIndex(x=>/^(priority|urgency)$/.test(x));
+    if(ti<0)return toast("The CSV needs a Title column (and optionally Description, Priority)");
+    const items=rows.slice(1).map(r=>({title:(r[ti]||"").trim(),description:((di>-1?r[di]:"")||"").trim()||"Imported from "+file.name,urgency:Math.min(4,Math.max(1,parseInt(String(pi>-1?r[pi]:"3").replace(/\D/g,""),10)||3))})).filter(x=>x.title).slice(0,200);
+    if(!items.length)return toast("No rows with a title were found");
+    ITSM.dialog(`<h3>Import ${items.length} ${META[set].noun}${items.length===1?'':'s'}?</h3><p>From <b>${esc(file.name)}</b>. First rows:</p><ul style="margin:0 0 6px 18px;font-size:13px">${items.slice(0,5).map(x=>`<li>${esc(x.title)} · P${x.urgency}</li>`).join("")}</ul>
+      <p>${ITSM.live()?'Each row becomes a real '+META[set].noun+' in the service desk.':'Demo mode: rows are added to this screen only and not saved.'}</p><div class="err" id="imErr"></div>
+      <div class="row"><button class="btn ghost" data-c>Cancel</button><button class="btn teal" data-ok>Import</button></div>`,(w,close)=>{
+      w.querySelector("[data-c]").onclick=close;
+      w.querySelector("[data-ok]").onclick=async()=>{const b=w.querySelector("[data-ok]");b.disabled=true;let ok=0,fail=0;
+        for(const it of items){b.textContent="Importing "+(ok+fail+1)+"/"+items.length+"…";
+          if(ITSM.live()){try{await ITSM.create(set,set==="requests"?Object.assign({requestType:"service_request"},it):it);ok++;}catch(e){fail++;w.querySelector("#imErr").textContent=ITSM.errText(e);}}
+          else{SETS[set].unshift({id:(set==="requests"?"REQ":"INC")+String(Date.now()%1e7+ok).padStart(7,"0"),sub:it.title,pri:it.urgency,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:meName(),org:"—",svc:"—",team:"Service Desk",cat:"Imported"});ok++;}}
+        close();render();toast("Imported "+ok+(fail?", "+fail+" failed":"")+(ITSM.live()?"":" (demo, not saved)"));};});
+  });
+}
+
 
 function vRecord(){
   const r=(SETS[recSet]||INC).find(x=>x.id===recId)||INC[0];
@@ -583,7 +733,8 @@ function vPortal(){
       <div id="myDevOut"></div>
     </div></div>
   <div class="card"><div class="c-h"><h3>My open tickets</h3><a class="link" data-v="requests">View all →</a></div>
-    ${listTable([INC[0],REQ[1],REQ[3]],{cols:["ID","Subject","Priority","Owner","SLA","Status"]},"requests")}</div>`;
+    ${(()=>{const me=meName().toLowerCase(),mine=[...(SETS.incidents||[]),...(SETS.requests||[])].filter(r=>isOpen(r)&&(String(r.caller).toLowerCase()===me||!ITSM.live())).slice(0,5);
+    return mine.length?listTable(mine,{cols:["ID","Subject","Priority","Owner","SLA","Status"]},"requests"):'<div class="empty-note">You have no open tickets. Pick a catalog item above to raise one.</div>';})()}</div>`;
 }
 function wirePortal(){
   const btn=document.getElementById("myDevBtn");if(!btn)return;
@@ -695,14 +846,16 @@ function vModule(id){
 
 /* ---------------- REST Explorer ---------------- */
 const REST_PRESETS=[
-  {n:"List incidents",m:"GET",u:"https://itsm-api.getservices.ai/?r=incidents"},
-  {n:"List assets",m:"GET",u:"https://itsm-api.getservices.ai/?r=assets"},
-  {n:"Create incident",m:"POST",u:"https://itsm-api.getservices.ai/?r=incidents",b:'{\n  "title": "Printer offline — 3rd floor",\n  "caller": "Aisha Khan",\n  "priority": 2\n}'},
+  {n:"List incidents",m:"GET",u:"https://itsm-api.getservices.ai/api/incidents?limit=5"},
+  {n:"List CIs",m:"GET",u:"https://itsm-api.getservices.ai/api/cis?limit=5"},
+  {n:"Who am I",m:"GET",u:"https://itsm-api.getservices.ai/api/me"},
+  {n:"Create incident",m:"POST",u:"https://itsm-api.getservices.ai/api/incidents",b:'{\n  "title": "Printer offline — 3rd floor",\n  "description": "Created from the REST Explorer",\n  "urgency": 3\n}'},
 ];
 let REST_TAB="Headers";
 let REST_ENV="Production";
 function restTab(t){
   if(t==="Headers")return `<div class="kvrow"><b>Authorization</b> Bearer ••••••••••  (set by words)</div><div class="kvrow"><b>Accept</b> application/json</div><div class="kvrow"><b>X-Env</b> ${REST_ENV.toLowerCase()}</div>`;
+  if(t==="Auth"&&window.ITSM)return `<div class="kvrow"><b>Type</b> Signed-in session (cookie)</div><div class="kvrow"><b>Status</b> <span style="color:${ITSM.live()?'var(--teal)':'var(--warn)'}">${ITSM.live()?'Signed in as '+esc(meName()):'Not signed in (demo)'}</span></div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Calls to itsm-api.getservices.ai use your sign-in automatically. No keys to paste.</div>`;
   if(t==="Auth")return `<div class="kvrow"><b>Type</b> OAuth 2.0</div><div class="kvrow"><b>Status</b> <span style="color:var(--teal)">Connected</span></div><div class="kvrow"><b>Token</b> ••••••••••••</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Say "reconnect" to re-run the OAuth flow.</div>`;
   if(t==="Body")return `<textarea id="rBody" style="width:100%;min-height:148px;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--border-2);border-radius:8px;padding:10px;background:var(--surface-2);color:var(--fg);outline:none" placeholder="{ }"></textarea>`;
   return `<div class="kvrow"><b>r</b> incidents</div><div class="kvrow"><b>limit</b> 200</div><div style="margin-top:8px;color:var(--muted);font-size:12.5px">Query params are parsed from the URL.</div>`;
@@ -714,7 +867,7 @@ function vRest(){
   <div class="rest-grid">
     <div class="rest-panel"><div class="rest-h">Request <span class="chip" style="margin-left:auto;background:var(--teal-soft);color:var(--teal-d)">OAuth 2.0 · connected</span></div>
       <div class="urlrow"><select id="rMethod"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select>
-        <input id="rUrl" value="https://itsm-api.getservices.ai/?r=incidents"></div>
+        <input id="rUrl" value="https://itsm-api.getservices.ai/api/incidents?limit=5" aria-label="Request URL"></div>
       <div class="rtabs">${["Params","Headers","Auth","Body"].map(t=>`<button data-rtab="${t}" class="${t===REST_TAB?'on':''}">${t}</button>`).join("")}</div>
       <div class="rbody" id="rTabBody">${restTab(REST_TAB)}</div>
       <div style="padding:12px 15px;border-top:1px solid var(--border)"><button class="btn teal" id="rSend">▶ Send</button> <button class="btn ghost" id="rSave">Save</button></div>
@@ -723,16 +876,21 @@ function vRest(){
       <pre class="codebox" id="rResp">// Pick a preset above, or edit the request and hit Send.</pre></div>
   </div>`;
 }
-function sendRest(){
-  const m=$("#rMethod").value,u=$("#rUrl").value,status=$("#rStatus"),resp=$("#rResp");const lu=u.toLowerCase();let out,code;
-  if(m==="POST"){code="201 Created · 96 ms";out={ok:true,created:true,id:"R-"+Math.floor(1000+Math.random()*9000),message:"Record created"};}
-  else if(lu.indexOf("r=incidents")>=0){code="200 OK · 142 ms";out={ok:true,resource:"incidents",count:SETS.incidents.length,rows:SETS.incidents.slice(0,3)};}
-  else if(lu.indexOf("r=assets")>=0){code="200 OK · 118 ms";out={ok:true,resource:"assets",count:SETS.assets.length,rows:SETS.assets.slice(0,3)};}
-  else if(lu.indexOf("r=")>=0){const r=(u.split("r=")[1]||"").split("&")[0];const rows=(SETS[r==="userrequests"?"requests":r]||[]).slice(0,3);code="200 OK · 120 ms";out={ok:true,resource:r,count:rows.length,rows};}
-  else{code="200 OK · 88 ms";out={ok:true,note:"Connected. Returns whatever the endpoint sends."};}
-  out=Object.assign({env:REST_ENV.toLowerCase()},out);if(REST_ENV!=="Production")code+=" · "+REST_ENV;
-  if(status){status.textContent=code;status.style.color="var(--ok)";}
-  if(resp)resp.textContent=JSON.stringify(out,null,2);toast("▶ "+code.split(" · ")[0]);
+// Sends the request for real. Calls to this service desk's API use your signed-in session;
+// other URLs are called directly (they must allow browser requests). Demo mode simulates the answer.
+async function sendRest(){
+  const m=$("#rMethod").value,u=($("#rUrl").value||"").trim(),status=$("#rStatus"),resp=$("#rResp");
+  const ta=$("#rBody");let body;
+  if(m!=="GET"&&m!=="DELETE"){const raw=ta?ta.value:"{}";try{body=JSON.parse(raw||"{}");}catch(e){status.textContent="Body isn't valid JSON";status.style.color="var(--crit)";return;}}
+  const show=(code,ok,out)=>{status.textContent=code;status.style.color=ok?"var(--ok)":"var(--crit)";resp.textContent=typeof out==="string"?out:JSON.stringify(out,null,2);};
+  if(!/^https?:\/\//i.test(u))return show("Enter a full URL starting with https://",false,"");
+  const own=/^https:\/\/itsm-api\.getservices\.ai\//i.test(u);
+  if(own&&!ITSM.live()){return show("Demo · simulated",true,{note:"You're in demo mode, so nothing was sent. Sign in to call the live API.",method:m,url:u,sample:(SETS.incidents||[]).slice(0,2)});}
+  status.textContent="Sending…";status.style.color="var(--muted)";const t0=performance.now();
+  try{
+    if(own){const path=u.replace(/^https:\/\/itsm-api\.getservices\.ai/i,"");const j=await ITSM.call(m,path,body);show((m==="POST"?"201 Created":"200 OK")+" · "+Math.round(performance.now()-t0)+" ms",true,j);toast("▶ "+m+" done");}
+    else{const r=await fetch(u,{method:m,headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined});const txt=await r.text();let out=txt;try{out=JSON.parse(txt);}catch(e){}show(r.status+" "+r.statusText+" · "+Math.round(performance.now()-t0)+" ms",r.ok,out);}
+  }catch(e){show((e.status?e.status+" ":"")+"Error · "+Math.round(performance.now()-t0)+" ms",false,{error:e.message,hint:own?"":"The other site may not allow requests from a browser (CORS). Use Integrations to connect it server-side."});}
 }
 function wireRest(){
   document.querySelectorAll("[data-rtab]").forEach(b=>b.onclick=()=>{REST_TAB=b.dataset.rtab;$("#rTabBody").innerHTML=restTab(REST_TAB);document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x.dataset.rtab===REST_TAB));});
@@ -897,38 +1055,69 @@ function vRoles(){
 function wireRoles(){}
 
 /* ---------------- New Ticket / Self-Service create ---------------- */
-function openTicket(cat){
+/* ---------------- new ticket / catalog request ----------------
+   Each catalog item asks its own questions. Requests become User Requests, outages become Incidents.
+   Live: saved to the service desk and opened. Demo: added to this screen only (clearly labelled). */
+const CAT_FORMS={
+  "New Laptop":{type:"requests",q:[["Laptop model","select",["Standard 14\" (recommended)","Developer 16\"","Lightweight 13\""]],["Needed by","date"],["Manager who approves","text","Name of your manager"]]},
+  "Access Request":{type:"requests",q:[["System or folder","text","e.g. Finance shared drive, CRM"],["Access level","select",["Read only","Read and write","Admin"]],["Why you need it","text","Business reason"]]},
+  "New Mailbox":{type:"requests",q:[["Mailbox type","select",["Shared","Individual"]],["Mailbox name or address","text","e.g. finance-team@"],["Who should have access","text","Names or emails"]]},
+  "Software Install":{type:"requests",q:[["Software","text","e.g. Adobe Acrobat Pro"],["Device or asset tag","text","e.g. AST-PC-1042"],["Licence","select",["Company licence needed","I already have a licence","Free software"]]]},
+  "Report Outage":{type:"incidents",q:[["Affected service","text","e.g. Email, VPN, CRM"],["Who is affected","select",["Just me","My team","Several teams","Whole company"]],["Started at","text","e.g. 9:15 today"]]},
+  "Password Reset":{type:"requests",q:[["Account or system","text","e.g. Windows, CRM, VPN"],["Locked out?","select",["Yes, locked out","No, just forgot it"]]]},
+  "Hardware":{type:"requests",q:[["Item","text","e.g. monitor, keyboard, dock"],["Device or asset tag","text","If it's about an existing device"]]},
+  "Access":{type:"requests",q:[["System or folder","text",""],["Access level","select",["Read only","Read and write","Admin"]]]},
+  "Network":{type:"incidents",q:[["What isn't working","select",["VPN","Wi-Fi","Wired network","Internet"]],["Location","text","Office, floor or home"]]}
+};
+function openTicket(cat,setHint){
+  cat=cat||"";const form=CAT_FORMS[cat]||null;
+  const set=form?form.type:(setHint==="requests"?"requests":"incidents");
+  const noun=set==="requests"?"request":"incident";
+  const heading=cat?cat:("New "+noun);
   let m=document.getElementById("ticketModal");
-  if(!m){m=document.createElement("div");m.id="ticketModal";m.className="modal-wrap";document.body.appendChild(m);}
-  m.innerHTML=`<div class="modal"><div class="modal-h"><b>New ${cat?esc(cat):'Ticket'}</b><button class="ic-btn" id="tkClose" style="border:none">✕</button></div>
+  if(!m){m=document.createElement("div");m.id="ticketModal";m.className="modal-wrap";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m);}
+  const fld=(q,i)=>{const id="tkQ"+i,lab=`<span>${esc(q[0])}</span>`;
+    if(q[1]==="select")return `<label class="mfield"><span>${esc(q[0])}</span><select id="${id}">${q[2].map(o=>`<option>${esc(o)}</option>`).join("")}</select></label>`;
+    return `<label class="mfield">${lab}<input id="${id}" type="${q[1]==="date"?"date":"text"}" placeholder="${esc(q[2]||"")}"></label>`;};
+  const known=!!CAT_FORMS[cat],mode=window.ITSM?ITSM.mode():"demo";
+  m.innerHTML=`<div class="modal"><div class="modal-h"><b>${esc(heading)}</b><button class="ic-btn" id="tkClose" style="border:none" aria-label="Close">✕</button></div>
     <div class="modal-b">
-      <label class="mfield"><span>Short description</span><input id="tkTitle" placeholder="What's the issue or request?" value="${cat?esc(cat)+' — ':''}"></label>
+      <label class="mfield"><span>Short description</span><input id="tkTitle" placeholder="${set==="requests"?"What do you need?":"What's not working?"}" value="${cat&&!known?esc(cat):""}"></label>
+      ${form?form.q.map(fld).join(""):""}
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <label class="mfield" style="flex:1;min-width:140px"><span>Caller</span><input id="tkCaller" value="Shaheen Arif"></label>
-        <label class="mfield" style="flex:1;min-width:140px"><span>Priority</span><select id="tkPri"><option value="3">P3 Moderate</option><option value="2">P2 High</option><option value="1">P1 Critical</option><option value="4">P4 Low</option></select></label>
+        <label class="mfield" style="flex:1;min-width:140px"><span>Requested for</span><input id="tkCaller" value="${esc(meName())}" ${mode==="live"?'readonly title="Tickets are raised as you, the signed-in user"':''}></label>
+        <label class="mfield" style="flex:1;min-width:140px"><span>Urgency</span><select id="tkPri"><option value="3">Normal</option><option value="2">High</option><option value="1">Critical — work is stopped</option><option value="4">Low</option></select></label>
       </div>
-      <label class="mfield"><span>Description</span><textarea id="tkDesc" placeholder="Add any detail…"></textarea></label>
-      <div class="help">✦ Or just describe it to Floppy and it fills this in. <a href="#" id="tkAI">Ask Floppy →</a></div>
+      <label class="mfield"><span>Description</span><textarea id="tkDesc" placeholder="Add any detail that helps us…"></textarea></label>
+      <div class="tk-err" id="tkErr" role="alert"></div>
+      <div class="help">${mode==="live"?`✓ Saved to the service desk as a${set==="incidents"?"n incident":" user request"}. You'll see it right away.`:mode==="demo"?"Demo mode: this is added to the screen only and not saved. <a href=\"#\" id=\"tkSignIn\">Sign in →</a>":"Sign in to submit tickets. <a href=\"#\" id=\"tkSignIn\">Sign in →</a>"} · <a href="#" id="tkAI">Or describe it to Floppy →</a></div>
     </div>
-    <div class="modal-f"><button class="btn ghost" id="tkCancel">Cancel</button><button class="btn teal" id="tkSubmit">Submit ticket</button></div></div>`;
-  m.classList.add("open");
+    <div class="modal-f"><button class="btn ghost" id="tkCancel">Cancel</button><button class="btn teal" id="tkSubmit">Submit ${noun}</button></div></div>`;
+  m.classList.add("open");setTimeout(()=>{const t=$("#tkTitle");if(t)t.focus();},40);
   const close=()=>m.classList.remove("open");
   $("#tkClose").onclick=close;$("#tkCancel").onclick=close;m.onclick=e=>{if(e.target===m)close();};
-  $("#tkAI").onclick=e=>{e.preventDefault();close();go("studio");};
+  m.onkeydown=e=>{if(e.key==="Escape")close();};
+  $("#tkAI").onclick=e=>{e.preventDefault();close();if(window.ITSM_FLOPPY&&ITSM_FLOPPY.open)ITSM_FLOPPY.open("create an incident: ");};
+  const si=$("#tkSignIn");if(si)si.onclick=e=>{e.preventDefault();close();ITSM.showLogin();};
   $("#tkSubmit").onclick=async ()=>{
-    const title=($("#tkTitle").value||"").trim()||"New ticket";const pri=+$("#tkPri").value||3;
-    const caller=($("#tkCaller").value||"").trim();const desc=($("#tkDesc").value||"").trim();
+    const err=$("#tkErr");err.textContent="";
+    const ans=form?form.q.map((q,i)=>[q[0],(document.getElementById("tkQ"+i).value||"").trim()]):[];
+    let title=($("#tkTitle").value||"").trim();
+    if(!title&&form)title=cat+(ans[0]&&ans[0][1]?" — "+ans[0][1]:"");
+    if(!title){err.textContent="Add a short description first.";$("#tkTitle").focus();return;}
+    const urg=+$("#tkPri").value||3,desc=($("#tkDesc").value||"").trim();
+    const details=ans.filter(x=>x[1]).map(x=>"- "+x[0]+": "+x[1]).join("\n");
+    const description=(desc||title)+(cat?"\n\nCatalog item: "+cat:"")+(details?"\n"+details:"");
+    if(mode!=="live"&&mode!=="demo"){err.innerHTML='Sign in to submit. <a href="#" id="tkSI2">Sign in →</a>';$("#tkSI2").onclick=e=>{e.preventDefault();close();ITSM.showLogin();};return;}
     const btn=$("#tkSubmit");btn.disabled=true;btn.textContent="Submitting…";
-    let ref=null,live=false;
-    try{
-      const r=await fetch(IOP_BASE+"/intake",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({type:"incident",title,description:desc,caller,urgency:pri})});
-      const j=await r.json();
-      if(j&&j.ok&&j.ticket&&j.ticket.ref){ref=j.ticket.ref;live=true;}
-    }catch(e){}
-    const id=ref||("INC"+String(10426+Math.floor(Math.random()*500)).padStart(7,"0"));
-    SETS.incidents.unshift({id,sub:title,pri,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:(caller||"—"),org:"IT",svc:cat||"General",team:"Service Desk",cat:(cat||"General")});
-    close();go("incidents");toast(live?("✓ "+id+" created in iTop"):("✓ "+id+" created"));};
+    if(mode==="live"){
+      const body={title,description,urgency:urg};if(set==="requests")body.requestType="service_request";
+      try{const row=await ITSM.create(set,body);close();toast("✓ "+row.id+" created");recSet=set;recId=row.id;go("record");}
+      catch(e){btn.disabled=false;btn.textContent="Submit "+noun;err.textContent="Not saved: "+ITSM.errText(e);}
+      return;}
+    const id=(set==="requests"?"REQ":"INC")+String(10426+Math.floor(Math.random()*500)).padStart(7,"0");
+    SETS[set].unshift({id,sub:title,pri:urg,who:"Unassigned",wc:"#8a96a6",sla:"New",risk:false,st:"New",sc:"new",caller:meName(),org:"—",svc:cat||"General",team:"Service Desk",cat:cat||"General"});
+    close();recSet=set;recId=id;go("record");toast("✓ "+id+" added (demo — not saved)");};
 }
 
 /* ---------------- render / route ---------------- */
@@ -951,9 +1140,10 @@ function render(){
   else if(view==="roles")c.innerHTML=vRoles();
   else c.innerHTML=vModule(view);
   c.scrollTop=0;
-  c.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");});
+  c.querySelectorAll("tr[data-id]").forEach(tr=>{tr.onclick=()=>{recSet=tr.dataset.set;recId=tr.dataset.id;go("record");};tr.onkeydown=e=>{if(e.key==="Enter")tr.onclick();};});
   c.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>go(el.dataset.v));
-  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>toast("Say or type the details — Floppy drafts it for approval"));
+  c.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>openTicket("",b.dataset.new));
+  if(["incidents","requests","problems","changes","tasks","assets","cmdb"].includes(view))wireList(view);
   c.querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>{b.closest("div[style]").style.opacity=.5;b.textContent="✓ Approved";toast("Approved — Floppy applied it");});
   c.querySelectorAll("[data-portal]").forEach(b=>b.onclick=()=>openTicket(b.dataset.portal));
   if(view==="portal")wirePortal();
@@ -966,7 +1156,14 @@ function render(){
   if(view==="roles")wireRoles();
   renderNav();
 }
-function go(v){view=v;render();}
+/* routing: every page has its own address (#/incidents, #/incidents/I-000012), so Back, reload and links work */
+function routeHash(){return view==="record"&&recSet&&recId?"#/"+recSet+"/"+encodeURIComponent(recId):"#/"+view;}
+function readHash(){const p=(location.hash||"").replace(/^#\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+  if(!p.length)return false;
+  if(p.length>1&&SETS[p[0]]){recSet=p[0];recId=p[1];view="record";return true;}
+  if(NAV.some(n=>n.id===p[0])||p[0]==="record"){view=p[0]==="record"?"dashboard":p[0];return true;}return false;}
+function go(v){view=v;const h=routeHash();if(location.hash!==h)history.pushState(null,"",h);render();}
+window.addEventListener("popstate",()=>{if(readHash())render();});
 
 const BUILD_FLOWS={
   dashboard:{noun:"dashboard",qs:[
@@ -1048,30 +1245,81 @@ $("#menuBtn").onclick=()=>{$("#side").classList.toggle("open");$("#scrim").class
 $("#scrim").onclick=closeSide;
 $("#newTicket").onclick=()=>openTicket();
 $("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",cur==="dark"?"light":"dark");};
-$("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){const t=$("#globalSearch").value.toLowerCase();
-  const map=[["dashboard","dashboard"],["incident","incidents"],["request","requests"],["problem","problems"],["change","changes"],["asset","assets"],["cmdb","cmdb"],["ci","cmdb"],["report","reports"],["portal","portal"],["self","portal"],["studio","studio"],["build","studio"],["bhaddru","bhaddru"],["agent","bhaddru"]];
-  for(const[k,v]of map)if(t.includes(k)){go(v);$("#globalSearch").value="";toast("Opened "+v);return;}
-  go("studio");$("#globalSearch").value="";}};
+/* global search: finds records by number or words; Enter opens the top hit. Commands go to Floppy, build requests to Studio. */
+const SEARCH_SETS=[["incidents","Incidents"],["requests","Requests"],["problems","Problems"],["changes","Changes"],["cmdb","CIs"],["assets","Assets"],["tasks","Tasks"]];
+let sHits=[],sAt=0;
+function searchHits(t){t=t.trim().toLowerCase();if(!t)return[];const out=[];
+  for(const[set,l] of SEARCH_SETS)for(const r of (SETS[set]||[])){const id=String(r.id).toLowerCase(),sub=String(r.sub||"").toLowerCase();
+    const score=id===t?0:id.startsWith(t)?1:sub.startsWith(t)?2:id.includes(t)?3:sub.includes(t)||String(r.who||"").toLowerCase().includes(t)||String(r.caller||"").toLowerCase().includes(t)?4:-1;
+    if(score>=0)out.push({set,l,r,score});}
+  const pages=NAV.filter(n=>n.id&&n.label.toLowerCase().includes(t)).map(n=>({page:n.id,l:"Pages",r:{id:"→",sub:n.label},score:5}));
+  return out.sort((a,b)=>a.score-b.score).slice(0,8).concat(pages.slice(0,3));}
+function paintSearch(){const box=$("#sres");const t=$("#globalSearch").value.trim();if(!t){if(box)box.remove();return;}
+  let b=box;if(!b){b=document.createElement("div");b.id="sres";b.className="sres";b.setAttribute("role","listbox");$(".srch").appendChild(b);}
+  const cmd=/^(build|create|make|resolve|close|reassign|move|set|how many|list|open|go to|show|help)\b/i.test(t);
+  let h="",last="";sHits.forEach((x,i)=>{if(x.l!==last){h+=`<div class="k">${x.l}</div>`;last=x.l;}h+=`<button role="option" data-hit="${i}" class="${i===sAt?'on':''}"><span class="id">${esc(x.r.id)}</span><span class="t">${esc(x.r.sub)}</span>${x.r.st?`<span class="stt ${x.r.sc}">${esc(x.r.st)}</span>`:''}</button>`;});
+  h+=`<div class="k">Ask</div><button data-hit="ask" class="${sHits.length===sAt?'on':''}"><span class="id">✦</span><span class="t">${cmd?'Do it with Floppy':'Ask Floppy'}: “${esc(t)}”</span></button>`;
+  b.innerHTML=h;b.querySelectorAll("[data-hit]").forEach(x=>x.onmousedown=e=>{e.preventDefault();pickHit(x.dataset.hit==="ask"?"ask":+x.dataset.hit);});}
+function pickHit(i){const t=$("#globalSearch").value.trim();const box=$("#sres");if(box)box.remove();
+  if(i==="ask"||!sHits[i]){$("#globalSearch").value="";if(/^(build|make)\b|\b(dashboard|catalog item|report|flow|notification|integration)\b/i.test(t)&&!/^(create|log|raise|open)\s+(an?\s+)?(incident|ticket|request)/i.test(t)){go("studio");setTimeout(()=>{const i2=document.getElementById("bsIn");if(i2){i2.value=t;i2.focus();}},300);return;}
+    if(window.ITSM_FLOPPY&&ITSM_FLOPPY.send){ITSM_FLOPPY.send(t);}return;}
+  const x=sHits[i];$("#globalSearch").value="";if(x.page)return go(x.page);recSet=x.set;recId=x.r.id;go("record");}
+$("#globalSearch").oninput=()=>{sHits=searchHits($("#globalSearch").value);sAt=0;paintSearch();};
+$("#globalSearch").onkeydown=e=>{const n=sHits.length+1;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sAt=(sAt+(e.key==="ArrowDown"?1:n-1))%n;paintSearch();}
+  else if(e.key==="Enter"){e.preventDefault();if(!$("#globalSearch").value.trim())return;pickHit(sAt<sHits.length?sAt:"ask");}
+  else if(e.key==="Escape"){$("#globalSearch").value="";paintSearch();}};
+$("#globalSearch").onblur=()=>setTimeout(()=>{const b=$("#sres");if(b)b.remove();},150);
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$("#globalSearch").focus();}});
 
+/* ---- notifications (bell): what changed for you and what needs attention, from the live records ---- */
+function notifItems(){const me=meName().toLowerCase(),seen=+(localStorage.getItem("itsm.seen")||0),out=[];
+  for(const set of ["incidents","requests"])for(const r of (SETS[set]||[])){if(!isOpen(r))continue;
+    const t=Date.parse(r.updatedAt||r.createdAt||"")||0,mine=String(r.who).toLowerCase()===me;
+    if(r.risk)out.push({r,set,why:r.sla==="Breached"?"SLA breached":"SLA due soon · "+r.sla,t,hot:1});
+    else if(r.pri===1)out.push({r,set,why:"P1 open",t,hot:1});
+    else if(mine&&t>seen)out.push({r,set,why:"Updated · assigned to you",t});
+    else if(/^unassigned$/i.test(r.who)&&t>Date.now()-864e5)out.push({r,set,why:"New and unassigned",t});}
+  return out.sort((a,b)=>(b.hot||0)-(a.hot||0)||b.t-a.t).slice(0,12);}
+function paintBell(){const n=notifItems().filter(x=>x.hot||x.t>(+(localStorage.getItem("itsm.seen")||0))).length,d=$("#bellDot");if(!d)return;d.hidden=!n;d.textContent=n>9?"9+":n;$("#bellBtn").setAttribute("aria-label","Notifications"+(n?", "+n+" new":""));}
+$("#bellBtn").onclick=e=>{e.stopPropagation();const items=notifItems();
+  const m=popMenu($("#bellBtn"),[{html:`<div class="hd"><b>Notifications</b><span>${items.length?'Needs your attention':'You’re all caught up'}</span></div>`}]
+    .concat(items.map((x,i)=>({html:`<div class="nt" data-n="${i}" role="menuitem" tabindex="0"><b>${esc(x.r.id)} · ${esc(x.why)}</b><span>${esc(x.r.sub)}</span></div>`})))
+    .concat([{label:"Mark all as read",run:()=>{localStorage.setItem("itsm.seen",Date.now());paintBell();toast("All caught up");}}]),"Shows SLA risks, P1s, new unassigned tickets and updates to your tickets.");
+  m.querySelectorAll("[data-n]").forEach(el=>el.onclick=()=>{const x=items[+el.dataset.n];m.remove();recSet=x.set;recId=x.r.id;go("record");});};
+/* ---- profile menu ---- */
+function paintProfile(){const b=$("#profileBtn");if(b)b.textContent=initials(meName());}
+function infoDialog(title,rows,extra){ITSM.dialog(`<h3>${esc(title)}</h3><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>${extra||""}<div class="row"><button class="btn teal" data-ok>Close</button></div>`,(w,close)=>{w.querySelector("[data-ok]").onclick=close;});}
+$("#profileBtn").onclick=e=>{e.stopPropagation();const me=ITSM.me(),live=ITSM.live(),admin=me&&(me.roles||[]).some(r=>/admin/i.test(r));
+  popMenu($("#profileBtn"),[
+    {html:`<div class="hd"><b>${esc(meName())}</b><span>${esc(me?me.email||me.login:(ITSM.mode()==="demo"?"Demo mode — not signed in":"Not signed in"))}</span></div>`},
+    {label:"My profile",run:()=>infoDialog("My profile",[["Name",esc(meName())],["Sign-in",esc(me?me.login:"—")],["Email",esc(me&&me.email||"—")],["Roles",esc(meRole())],["Data",live?"Live service desk":"Demo data (not saved)"]],'<p style="margin-top:12px">Your name, email and roles come from your service desk account. To change them, ask your administrator.</p>')},
+    {label:"Preferences",run:()=>{const dark=(document.documentElement.getAttribute("data-theme")||"")==="dark",fl=localStorage.getItem("itsm.floppy.open")!=="0";
+      ITSM.dialog(`<h3>Preferences</h3><p>Saved on this device.</p><label class="mfield"><span>Theme</span><select id="pfTheme"><option value="">Match my system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="pfFloppy" ${fl?'checked':''} style="width:auto"> Keep Floppy open on every page</label>
+        <div class="row"><button class="btn ghost" data-c>Cancel</button><button class="btn teal" data-ok>Save</button></div>`,(w,close)=>{const sel=w.querySelector("#pfTheme");sel.value=localStorage.getItem("itsm.theme")||"";
+        w.querySelector("[data-c]").onclick=close;w.querySelector("[data-ok]").onclick=()=>{const v=sel.value;try{v?localStorage.setItem("itsm.theme",v):localStorage.removeItem("itsm.theme");localStorage.setItem("itsm.floppy.open",w.querySelector("#pfFloppy").checked?"1":"0");}catch(_){}
+          if(v)document.documentElement.setAttribute("data-theme",v);else document.documentElement.removeAttribute("data-theme");close();toast("Preferences saved");};});}},
+    {label:"Keyboard shortcuts",hint:"?",run:showShortcuts},
+    {label:"Impersonate user",disabled:true,why:admin?"Needs the access-control service (next release). Your account can’t switch users yet.":"Administrators only"},
+    {label:"Elevate role",disabled:true,why:"Needs the access-control service (next release)."},
+    {label:"Print this page",hint:"Ctrl+P",run:()=>window.print()},
+    live?{label:"Sign out",run:()=>ITSM.signOut()}:{label:"Sign in",run:()=>ITSM.showLogin()}
+  ],'<a href="#/roles" style="color:var(--teal-d);font-weight:600">Roles &amp; access →</a>');};
+function showShortcuts(){infoDialog("Keyboard shortcuts",[["/","Search"],["n","New ticket"],["g then i","Go to Incidents"],["g then r","Go to Requests"],["g then d","Go to Dashboard"],["?","This list"],["Esc","Close a menu or dialog"]]);}
+let gKey=0;document.addEventListener("keydown",e=>{if(/input|textarea|select/i.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="?"){showShortcuts();return;}if(e.key==="n"&&!gKey){openTicket();return;}
+  if(e.key==="g"){gKey=Date.now();return;}if(gKey&&Date.now()-gKey<1200){const m={i:"incidents",r:"requests",d:"dashboard",c:"changes",p:"problems"}[e.key];gKey=0;if(m)go(m);}});
 /* ---- IOP (Integration & Orchestration Platform) — intake + CMDB lookup ---- */
 const IOP_BASE="https://iop.getservices.ai";
 function iopToken(){ try{ return localStorage.getItem("iop_token")||""; }catch(e){ return ""; } }
 
-/* ---- live iTop data (auto-upgrades from sample once the API is deployed) ---- */
-const ITSM_API="https://itsm-api.getservices.ai";
-async function loadLive(){
-  const map={incidents:"incidents",requests:"userrequests",problems:"problems",changes:"changes",assets:"assets",cmdb:"cmdb"};
-  let ok=false;
-  await Promise.all(Object.entries(map).map(async([k,r])=>{
-    try{ const res=await fetch(ITSM_API+"/?r="+r+"&_="+Date.now(),{mode:"cors",cache:"no-store"}); if(!res.ok)return; const j=await res.json();
-      if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length){ SETS[k]=j.rows; ok=true; } }catch(e){}
-  }));
-  const b=document.getElementById("srcBadge");
-  if(ok){ if(b){b.innerHTML="● Live data"; b.style.color="var(--teal)"; b.style.borderColor="var(--teal)";} render(); }
-}
-
-renderNav();render();loadLive();
+/* live data, sign-in and saving: see api.js (loaded right after this script) */
+try{const th=localStorage.getItem("itsm.theme");if(th)document.documentElement.setAttribute("data-theme",th);}catch(e){}
+readHash();renderNav();render();
+const _renderMain=render;render=function(){const o=_renderMain.apply(this,arguments);try{paintProfile();}catch(e){console.warn("profile",e);}try{paintBell();}catch(e){console.warn("bell",e);}return o;};
 </script>
+<script src="api.js"></script>
 <script src="dashboard-actions.js"></script>
 <script src="studio.js"></script>
 <script src="board.js"></script>

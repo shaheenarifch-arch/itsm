@@ -89,6 +89,9 @@ systemctl enable itsm-api.service >/dev/null
 
 # 5. Caddy: own snippet; main Caddyfile only gets the import line if missing
 install -d -m 755 /etc/caddy/conf.d
+# Use the versioned PHP-FPM socket (the generic php-fpm.sock link can vanish after a restart).
+PHP_SOCK=$(basename "$(ls /run/php/php*-fpm.sock 2>/dev/null | grep -v '/php-fpm.sock$' | sort -V | tail -1)" 2>/dev/null)
+PHP_SOCK=${PHP_SOCK:-php8.3-fpm.sock}
 cat > "$CADDY_SNIPPET" <<CADDY
 # Managed by deploy/api/install.sh
 # CORS is handled by the API itself (only $UI_ORIGIN, with credentials).
@@ -99,7 +102,19 @@ $API_HOST {
 		X-Content-Type-Options nosniff
 		-Server
 	}
-	reverse_proxy 127.0.0.1:$PORT
+	# The UI's read-only lists (?r=incidents, problems, assets...) come from a small PHP reader in
+	# /var/www/itsm-api; everything under /api and /healthz goes to this Node API.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+	handle /healthz {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+	handle {
+		root * /var/www/itsm-api
+		rewrite * /api.php
+		php_fastcgi unix//run/php/$PHP_SOCK
+	}
 }
 CADDY
 

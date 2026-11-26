@@ -16,8 +16,8 @@
   }
   var KPI = {
     'Open Incidents': { label: 'Open incidents', test: function (r) { return !CLOSED.test(r.st); } },
-    'SLA At Risk': { label: 'SLA at risk (breach within 2h)', test: function (r) { return !CLOSED.test(r.st) && hoursLeft(r.sla) <= 2; } },
-    'Resolved Today': { label: 'Resolved', test: function (r) { return /^resolved/i.test(r.st); } },
+    'SLA At Risk': { label: 'SLA at risk (breached or due within 2h)', test: function (r) { return !CLOSED.test(r.st) && (r.risk || hoursLeft(r.sla) <= 2); } },
+    'Resolved Today': { label: 'Resolved today', test: function (r) { return CLOSED.test(r.st) && (!r.resolvedAt || Date.parse(r.resolvedAt) >= new Date().setHours(0, 0, 0, 0)); } },
     'Avg Resolution': { view: 'reports' }
   };
   var KPI_HELP = {
@@ -147,8 +147,18 @@
 
   /* ---------- record actions ---------- */
   function curRec() { return (SETS[recSet] || []).find(function (x) { return x.id === recId; }); }
+  function isLive(r) { return r && r.live && window.ITSM && ITSM.live(); }
+  // Live records change through the service desk; the screen updates only after it accepts the change.
+  function liveDo(promise, okMsg) {
+    return promise.then(function (row) { if (row) { recId = row.id; render(); say(okMsg(row)); } }, function (e) { say('Not saved: ' + ITSM.errText(e)); });
+  }
   function setState(st, sc, msg) {
     var r = curRec(); if (!r) return say('Record not found');
+    if (isLive(r)) {
+      if (/^resolved/i.test(st)) return liveDo(ITSM.resolve(r), function (x) { return x.id + ' resolved'; });
+      if (/^on hold/i.test(st)) return liveDo(ITSM.patch(r, { status: 'pending' }), function (x) { return x.id + ' is pending'; });
+      return say('That step isn\u2019t available for live tickets yet');
+    }
     r.st = st; r.sc = sc; if (/^resolved/i.test(st)) { r.sla = 'Met'; r.risk = 0; }
     render(); say(r.id + ' ' + msg);
   }
@@ -168,14 +178,35 @@
     if (btn && view === 'dashboard' && /^(Today|Last \d+ days)/.test(label)) {
       e.stopPropagation();
       menu(btn, RANGES.map(function (r) {
-        return { label: r[1], on: r[0] === range, run: function () { range = r[0]; render(); say('Showing ' + r[1].toLowerCase()); } };
-      }), 'Sample data: numbers refresh when live data is connected');
+        return { label: r[1], on: r[0] === range, run: function () { range = r[0]; window.ITSM_RANGE = range; render(); say('Showing ' + r[1].toLowerCase()); } };
+      }), window.ITSM && ITSM.live() ? 'Changes the period for new and resolved counts and average resolution time' : 'Demo data: sign in to see live numbers');
       return;
     }
     if (btn && view === 'dashboard' && label === 'Export') { exportDashboard(); return; }
-    if (btn && view === 'record' && /^Resolve/.test(label)) { setState('Resolved', 'resolved', 'resolved'); return; }
-    if (btn && view === 'record' && /^Reopen/.test(label)) { setState('In Progress', 'inprog', 'reopened'); return; }
-    if (btn && view === 'record' && label === '⋯') {
+    if (btn && view === 'record' && btn.closest('.rec-top') && /^Resolve/.test(label)) { setState('Resolved', 'resolved', 'resolved'); return; }
+    if (btn && view === 'record' && btn.closest('.rec-top') && /^Reopen/.test(label)) { setState('In Progress', 'inprog', 'reopened'); return; }
+    if (btn && view === 'record' && btn.closest('.rec-top') && label === '⋯' && isLive(curRec())) {
+      e.stopPropagation();
+      var lr = curRec(), canWrite = ITSM.writable(lr._set) && !lr.readOnly, me = ITSM.myPerson();
+      var items = [];
+      if (canWrite) {
+        if (me) items.push({ label: 'Assign to me', run: function () { liveDo(ITSM.patch(lr, { agent: me.id }), function (x) { return x.id + ' is assigned to you'; }); } });
+        items.push({ label: 'Reassign team…', run: function () {
+          var teams = ITSM.state.teams || [];
+          if (!teams.length) return say('No teams found in the service desk');
+          menu(btn, teams.slice(0, 12).map(function (t) { return { label: t.name, on: t.id === lr.teamId, run: function () { liveDo(ITSM.patch(lr, { team: t.id }), function (x) { return x.id + ' moved to ' + t.name; }); } }; }), 'Pick the team that should work on it');
+        } });
+        items.push({ label: 'Change urgency…', run: function () {
+          menu(btn, [[1, 'Critical'], [2, 'High'], [3, 'Normal'], [4, 'Low']].map(function (u) { return { label: u[1], on: lr.urgency === u[0], run: function () { liveDo(ITSM.patch(lr, { urgency: u[0] }), function (x) { return x.id + ' is now P' + x.pri; }); } }; }), 'Priority is worked out from urgency and impact');
+        } });
+        if (!CLOSED.test(lr.st)) items.push({ label: 'Put on hold (pending)', run: function () { setState('On Hold', 'pending', 'put on hold'); } });
+      }
+      items.push({ label: 'Copy link to this ticket', run: function () { var u = location.origin + location.pathname + '#/' + recSet + '/' + encodeURIComponent(lr.id); if (navigator.clipboard) navigator.clipboard.writeText(u); say('Copied link to ' + lr.id); } });
+      items.push({ label: 'Print', run: function () { window.print(); } });
+      menu(btn, items, canWrite ? 'Changes are saved to the service desk' : 'This record is read-only here');
+      return;
+    }
+    if (btn && view === 'record' && btn.closest('.rec-top') && label === '⋯') {
       e.stopPropagation();
       var r = curRec();
       menu(btn, [
@@ -207,7 +238,11 @@
     _decorate();
     if (view !== 'record') return;
     var r = curRec(), rb = qa('.rec-top button').find(function (b) { return /^(Resolve|Reopen)/.test(txt(b)); });
-    if (r && rb) { var done = CLOSED.test(r.st); rb.textContent = done ? 'Reopen' : 'Resolve'; rb.title = done ? 'Move this ticket back to In Progress' : 'Mark this ticket resolved (SLA marked Met)'; }
+    if (r && rb) {
+      var done = CLOSED.test(r.st);
+      if (isLive(r)) { rb.hidden = done; rb.title = 'Resolve with a resolution note (saved to the service desk)'; }
+      else { rb.textContent = done ? 'Reopen' : 'Resolve'; rb.title = done ? 'Move this ticket back to In Progress' : 'Mark this ticket resolved (SLA marked Met)'; }
+    }
   };
   decorate();
 })();

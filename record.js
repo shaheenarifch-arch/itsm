@@ -9,10 +9,22 @@
 
   function all(set) { return (typeof SETS === 'object' && SETS[set]) || []; }
   function pri(p) { return (typeof PRI === 'object' && PRI[p]) || p || '—'; }
-  function ago(d) { var m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + 'h ago'; }
+  function ago(d) { var m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + ' days ago'; }
   function key() { return recSet + ':' + recId; }
   function cur() { return all(recSet).find(function (x) { return x.id === recId; }) || all(recSet)[0] || INC[0]; }
+  function live(r) { return !!(r && r.live && window.ITSM && ITSM.live()); }
+  function when(iso) { return Date.parse(iso || '') || Date.now(); }
+  // Live records: the journal is the real public comments + internal work notes from the service desk.
+  function liveJournal(r) {
+    var out = [];
+    (r.workNotes || []).forEach(function (c) { out.push({ t: 'work', who: c.author || 'Agent', at: when(c.date), text: c.message }); });
+    (r.comments || []).forEach(function (c) { out.push({ t: 'comment', who: c.author || 'Agent', at: when(c.date), text: c.message }); });
+    if (r.solution) out.push({ t: 'comment', who: 'Resolution', at: when(r.resolvedAt), text: r.solution });
+    if (r.createdAt) out.push({ t: 'system', who: 'System', at: when(r.createdAt), text: 'Created' + (r.team && r.team !== 'Unassigned' ? ' and assigned to ' + r.team : '') + '.' });
+    return out;
+  }
   function seed(r) {
+    if (live(r)) return liveJournal(r);
     var k = key(); if (J[k]) return J[k];
     var now = Date.now(), isCi = recSet === 'assets' || recSet === 'cmdb';
     J[k] = isCi ? [
@@ -42,8 +54,9 @@
       var inner = f[2] === 'who' && v !== '—' ? avatar(v, r.wc) + ' ' + esc(v) : f[2] === 'sla' ? '<span class="sla ' + (r.risk ? 'risk' : 'ok') + '">' + esc(v) + '</span>' : esc(v);
       return '<div class="rf"><label>' + f[0] + '</label><div class="fv">' + inner + '</div></div>';
     }).join('');
-    var desc = isCi ? (r.sub + ' — ' + (r.cat || '') + (r.svc ? ', supports ' + r.svc : '') + '.') : (r.sub + '. Reported via the self-service portal; impact on ' + (r.org || 'the business') + '.');
-    return '<div class="rf-grid">' + html + '<div class="rf full"><label>Description</label><div class="fv" style="font-weight:500">' + esc(desc) + '</div></div></div>';
+    var desc = live(r) || r.desc != null ? (r.desc || (r._detail || r.readOnly ? 'No description.' : 'Loading…')) : isCi ? (r.sub + ' — ' + (r.cat || '') + (r.svc ? ', supports ' + r.svc : '') + '.') : (r.sub + '. Reported via the self-service portal; impact on ' + (r.org || 'the business') + '.');
+    return '<div class="rf-grid">' + html + '<div class="rf full"><label>Description</label><div class="fv" style="font-weight:500;white-space:pre-wrap">' + esc(desc) + '</div></div>' +
+      (r.solution ? '<div class="rf full"><label>Resolution</label><div class="fv" style="font-weight:500;white-space:pre-wrap">' + esc(r.solution) + '</div></div>' : '') + '</div>';
   }
 
   /* ---------- work notes / comments ---------- */
@@ -76,14 +89,23 @@
       assets: [['Open incidents', 'incidents', pick(I, 2)], ['Changes', 'changes', pick(C, 1)], ['Requests', 'requests', pick(Q, 1)]],
       cmdb: [['Open incidents', 'incidents', pick(I, 2)], ['Changes', 'changes', pick(C, 2)], ['Depends on', 'cmdb', pick(CI, 2, r.id)], ['Problems', 'problems', pick(P, 1)]]
     };
+    if (live(r)) {
+      var same = function (set, f) { return all(set).filter(function (x) { return x.id !== r.id && f(x); }).slice(0, 6); };
+      map[recSet] = [
+        ['Same caller', 'incidents', same('incidents', function (x) { return r.caller !== '—' && x.caller === r.caller; }).concat(same('requests', function (x) { return r.caller !== '—' && x.caller === r.caller; })).slice(0, 6)],
+        ['Same team, open', recSet === 'requests' ? 'requests' : 'incidents', same(recSet === 'requests' ? 'requests' : 'incidents', function (x) { return r.team !== 'Unassigned' && x.team === r.team && !/^(resolved|closed)/i.test(x.st); })],
+        ['Recent changes', 'changes', all('changes').slice(0, 5)]
+      ];
+    }
     var tabs = map[recSet] || map.incidents, sel = Math.min(RTAB[recSet] || 0, tabs.length - 1), t = tabs[sel];
     var cols = (META[t[1]] || META.incidents).cols;
+    var relHelp = live(r) ? 'Click a row to open it. These lists are worked out from the caller, team and recent changes.' : null;
     return '<div class="fieldset rs"><div class="fs-h">Related items</div>' +
       '<div class="rtabs2">' + tabs.map(function (x, i) { return '<button data-rt="' + i + '" class="' + (i === sel ? 'on' : '') + '">' + x[0] + ' <span class="n">' + x[2].length + '</span></button>'; }).join('') + '</div>' +
       (t[2].length ? '<div class="tbl-wrap"><table><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
         t[2].map(function (x) { return '<tr data-rel="' + t[1] + '" data-rid="' + esc(x.id) + '" title="Open ' + esc(x.id) + '"><td><span class="idlink">' + esc(x.id) + '</span></td><td>' + esc(x.sub || '') + '</td><td>' + esc(String(t[1] === 'cmdb' || t[1] === 'assets' ? (x.cat || '') : pri(x.pri))) + '</td><td>' + esc(x.who || '') + '</td><td>' + esc(x.sla || '') + '</td><td><span class="stt ' + (x.sc || '') + '">' + esc(x.st || '') + '</span></td></tr>'; }).join('') +
         '</tbody></table></div>' : '<div style="padding:16px 18px;color:var(--muted);font-size:13px">No related ' + t[0].toLowerCase() + '.</div>') +
-      '<div class="help" style="margin:12px 18px 16px">💡 Click a row to open it. To link more, tell Floppy: <b>"link ' + esc(r.id) + ' to CHG0002231"</b>.</div></div>';
+      '<div class="help" style="margin:12px 18px 16px">💡 ' + (relHelp || 'Click a row to open it. To link more, tell Floppy: <b>"link ' + esc(r.id) + ' to CHG0002231"</b>.') + '</div></div>';
   }
 
   /* ---------- styles ---------- */
@@ -112,9 +134,9 @@
   vRecord = function () {
     var r = cur(), m = META[recSet] || META.incidents, isCi = recSet === 'assets' || recSet === 'cmdb';
     return '<div class="banner" data-v="' + recSet + '">← Back to ' + m.title + '</div>' +
-      '<div class="rec-top"><div class="meta"><h1>' + esc(r.sub) + '</h1><p class="sub"><span class="idlink">' + r.id + '</span> · ' + (isCi ? esc(r.cat || '') : 'opened 2h ago · origin Portal') + '</p></div>' +
+      '<div class="rec-top"><div class="meta"><h1>' + esc(r.sub) + '</h1><p class="sub"><span class="idlink">' + esc(r.id) + '</span> · ' + (isCi ? esc(r.cat || '') : r.createdAt ? 'opened ' + ago(when(r.createdAt)) + (r.cat ? ' · ' + esc(r.cat) : '') : 'opened 2h ago · origin Portal') + '</p></div>' +
       '<div class="r" style="margin-left:auto;display:flex;gap:9px;align-items:center">' + (isCi ? '' : '<span class="pill p' + r.pri + '" style="align-self:center">' + pri(r.pri) + '</span>') +
-      '<span class="stt ' + (r.sc || '') + '" style="align-self:center">' + esc(r.st || '') + '</span><button class="btn ghost">⋯</button><button class="btn teal">' + (isCi ? 'Edit' : 'Resolve') + '</button></div></div>' +
+      '<span class="stt ' + (r.sc || '') + '" style="align-self:center">' + esc(r.st || '') + '</span><button class="btn ghost" aria-label="More actions" title="More actions">⋯</button>' + (isCi || r.readOnly || (r.live && recSet === 'changes') ? '' : '<button class="btn teal">Resolve</button>') + '</div></div>' +
       '<div class="fieldset"><div class="fs-h">' + (isCi ? 'Asset details' : 'Details') + '</div>' + fields(r) + '</div>' +
       journal(r) + rel(r) +
       '<div class="help" style="margin-top:14px">💡 Say to Floppy: <b>"reassign ' + r.id + ' to ' + (isCi ? 'procurement' : 'the network team') + '"</b> — it drafts the change for your approval.</div>';
@@ -123,8 +145,20 @@
   function post() {
     var ta = document.getElementById('jText'); var text = (ta && ta.value || '').trim();
     if (!text) { if (ta) { ta.focus(); ta.style.borderColor = 'var(--crit)'; } return; }
-    seed(cur()).push({ t: mode, who: 'Shaheen Arif', wc: '#12a97e', at: Date.now(), text: text });
-    render(); toast(mode === 'work' ? 'Work note added (internal)' : 'Comment added — caller notified');
+    var r = cur(), btn = document.getElementById('jPost');
+    if (live(r)) {
+      if (!ITSM.writable(recSet) || r.readOnly) { toast('This record is read-only here'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Posting…'; }
+      ITSM.note(r, text, mode === 'work').then(function () {
+        render(); toast(mode === 'work' ? 'Work note saved (internal)' : 'Comment saved — visible to the caller');
+      }, function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Post'; }
+        toast('Not saved: ' + ITSM.errText(e));
+      });
+      return;
+    }
+    seed(r).push({ t: mode, who: (typeof meName === 'function' ? meName() : 'You'), wc: '#12a97e', at: Date.now(), text: text });
+    render(); toast((mode === 'work' ? 'Work note added' : 'Comment added') + (window.ITSM && ITSM.mode() !== 'live' ? ' (demo — not saved)' : ''));
   }
   function wire() {
     if (view !== 'record') return;
@@ -139,7 +173,7 @@
   var lastSt = {};
   var _render = render;
   render = function () {
-    if (view === 'record') { try { var r = cur(), k = key(); seed(r); if (lastSt[k] && lastSt[k] !== r.st) J[k].push({ t: 'system', who: 'System', at: Date.now(), text: 'Status changed from ' + lastSt[k] + ' to ' + r.st + ' by Shaheen Arif.' }); lastSt[k] = r.st; } catch (e) { } }
+    if (view === 'record') { try { var r = cur(), k = key(); if (live(r)) { lastSt[k] = r.st; } else seed(r); if (!live(r) && lastSt[k] && lastSt[k] !== r.st) J[k].push({ t: 'system', who: 'System', at: Date.now(), text: 'Status changed from ' + lastSt[k] + ' to ' + r.st + ' by Shaheen Arif.' }); lastSt[k] = r.st; } catch (e) { } }
     var o = _render.apply(this, arguments); try { wire(); } catch (e) { console.warn('record', e); } return o;
   };
   if (view === 'record') render();

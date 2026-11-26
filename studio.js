@@ -322,14 +322,37 @@
     setTimeout(function () {
       if (!c) return;
       c.querySelector('.bs-tools').innerHTML = '<li><span class="bs-ic ok">✓</span>Container ready — nothing is built inside it until you approve the plan.</li>';
-      bot('A <b>' + fl.noun + '</b> — nice. I\'ll ask <b>4 quick questions</b> first so I build the right thing. Loose answers are fine; type in your own words if none fit.');
-      ask(); side();
+      // Use what the request already says: answer those questions now and only ask the rest.
+      var pre = prefill(B.raw, fl.qs);
+      pre.forEach(function (v, i) { if (v) B.ans[i] = v; });
+      while (B.qi < 4 && B.ans[B.qi]) B.qi++;
+      var got = fl.qs.map(function (q, i) { return pre[i] ? '<b>' + E(q.k) + '</b>: ' + E(pre[i]) : ''; }).filter(Boolean);
+      var left = fl.qs.filter(function (q, i) { return !pre[i]; }).length;
+      bot('A <b>' + fl.noun + '</b> — nice. ' + (got.length ? 'From your request I already have ' + got.join(', ') + '. ' : '') +
+        (left ? 'I\'ll ask <b>' + left + ' quick question' + (left > 1 ? 's' : '') + '</b> so I build the right thing. Loose answers are fine; type in your own words if none fit.' : 'That covers all 4 questions, so here\'s the plan.'));
+      if (B.qi < 4) { ask(); side(); } else { side(); setTimeout(plan, 300 * speed); }
     }, 500 * speed);
     side();
   }
   function ask() {
     var q = FLOWS[B.type].qs[B.qi];
     bot('<b>' + (B.qi + 1) + ' of 4.</b> ' + E(q.q), q.o.map(function (o) { return { t: o, v: 'ans:' + o }; }));
+  }
+  // An option counts as already answered when its key words appear in the request
+  // ("dashboard of open incidents by priority" -> Shows: Open incidents…, Grouped by: Priority).
+  function prefill(raw, qs) {
+    var low = ' ' + String(raw || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ') + ' ';
+    var used = {};
+    return qs.map(function (q) {
+      var hit = null;
+      (q.o || []).forEach(function (o) {
+        if (hit) return;
+        var core = o.toLowerCase().split(/\s*[&(—-]\s*/)[0].replace(/[^a-z0-9 ]+/g, ' ').trim();
+        if (!core || core.length < 4 || used[core]) return;
+        if (low.indexOf(' ' + core + ' ') > -1 || (core.split(' ').length === 1 && low.indexOf(' by ' + core + ' ') > -1)) { hit = o; used[core] = 1; }
+      });
+      return hit;
+    });
   }
   function answer(v, free) {
     if (B.phase !== 'clarify') return;

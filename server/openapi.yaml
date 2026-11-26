@@ -856,6 +856,28 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+  /api/incidents/{id}/worknotes:
+    post:
+      tags: [incidents]
+      summary: Add an internal work note (agents only; never shown to the caller)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [message], properties: { message: { type: string, minLength: 1, maxLength: 10000 } } } } } }
+      responses:
+        '201': { description: Created }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/requests/{id}/worknotes:
+    post:
+      tags: [requests]
+      summary: Add an internal work note (agents only; never shown to the caller)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [message], properties: { message: { type: string, minLength: 1, maxLength: 10000 } } } } } }
+      responses:
+        '201': { description: Created }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     sessionCookie:
@@ -1032,6 +1054,10 @@ components:
           properties:
             solution: { type: [string, 'null'] }
             comments:
+              type: array
+              items: { $ref: '#/components/schemas/Comment' }
+            workNotes:
+              description: Internal work notes (agents only)
               type: array
               items: { $ref: '#/components/schemas/Comment' }
     Incident:
