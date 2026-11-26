@@ -110,7 +110,12 @@ $API_HOST {
 	handle /healthz {
 		reverse_proxy 127.0.0.1:$PORT
 	}
+	# The list reader needs a signed-in session: Caddy asks the API (/api/me) first.
+	# (api.php must send Access-Control-Allow-Credentials: true for the UI's cookie.)
 	handle {
+		forward_auth 127.0.0.1:$PORT {
+			uri /api/me
+		}
 		root * /var/www/itsm-api
 		rewrite * /api.php
 		php_fastcgi unix//run/php/$PHP_SOCK
