@@ -144,3 +144,25 @@ test('misc: 404, 405, bad JSON, wrong content-type, health', async () => {
     assert.deepEqual(h.body, { ok: true, mode: 'mock' });
   } finally { await s.close(); }
 });
+
+test('work notes: internal log, separate from caller comments', async () => {
+  const s = await session();
+  try {
+    const wn = await s.call('POST', '/api/incidents/1/worknotes', { message: 'Checked the mail queue' });
+    assert.equal(wn.status, 201);
+    assert.equal(wn.body.message, 'Checked the mail queue');
+    const one = await s.call('GET', '/api/incidents/1');
+    assert.ok(one.body.workNotes.some((n) => n.message === 'Checked the mail queue'));
+    assert.ok(!one.body.comments.some((c) => c.message === 'Checked the mail queue'), 'work notes never appear as caller comments');
+    assert.equal((await s.call('POST', '/api/incidents/1/worknotes', { message: '' })).status, 400);
+    assert.equal((await s.call('POST', '/api/requests/1/worknotes', { message: 'ok' })).status, 201);
+  } finally { await s.close(); }
+});
+
+test('work notes: portal-only users are refused', async () => {
+  const s = await start();
+  try {
+    await s.login('erin', 'demo');
+    assert.equal((await s.call('POST', '/api/incidents/1/worknotes', { message: 'x' })).status, 403);
+  } finally { await s.close(); }
+});

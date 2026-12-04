@@ -86,7 +86,7 @@ export function createMockBackend(config) {
         impact: 2, urgency: 3, origin: 'portal', description: '', requestType: 'service_request',
         caller: actor.contactId ? { id: actor.contactId, name: actor.name } : null,
         team: null, agent: null, service: null, solution: null,
-        createdAt: now, updatedAt: now, resolvedAt: null, closedAt: null, comments: [],
+        createdAt: now, updatedAt: now, resolvedAt: null, closedAt: null, comments: [], workNotes: [],
       };
       for (const [k, v] of Object.entries(values)) {
         const f = fieldByApi(ent, k);
@@ -113,10 +113,10 @@ export function createMockBackend(config) {
       return shape(ent, rec, true);
     },
 
-    async addComment(ent, id, message, actor) {
+    async addComment(ent, id, message, actor, internal = false) {
       const rec = find(ent, id);
       const c = { date: stamp(), author: actor.login, message };
-      rec.comments.push(c);
+      (rec[internal ? 'workNotes' : 'comments'] ||= []).push(c);
       rec.updatedAt = c.date;
       return c;
     },

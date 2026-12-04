@@ -41,6 +41,8 @@ const ticketFields = (extra = []) => [
   { api: 'resolvedAt', itop: 'resolution_date', type: 'date', ...ro },
   { api: 'closedAt', itop: 'close_date', type: 'date', ...ro },
   { api: 'comments', itop: 'public_log', type: 'log', detail: true, ...ro },
+  // Internal work notes (only agents see them; never shown to the caller).
+  { api: 'workNotes', itop: 'private_log', type: 'log', detail: true, ...ro },
 ];
 
 /** @typedef {{api:string,itop:string,type:string,ro?:boolean,w?:string,enum?:Array<string|number>,filter?:boolean,detail?:boolean}} Field */

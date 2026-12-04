@@ -157,11 +157,12 @@ export function createItopBackend(config, fetchImpl = fetch) {
       return getOne(ent, id);
     },
 
-    async addComment(ent, id, message, actor) {
+    async addComment(ent, id, message, actor, internal = false) {
+      const log = internal ? 'private_log' : 'public_log';
       const r = await rest('core/update', {
         class: ent.itop, key: id,
-        fields: { public_log: { add_item: { message, format: 'text' } } },
-        comment: `Comment via ITSM API by ${actor.login}`, output_fields: 'id',
+        fields: { [log]: { add_item: { message, format: 'text' } } },
+        comment: `${internal ? 'Work note' : 'Comment'} via ITSM API by ${actor.login}`, output_fields: 'id',
       });
       const [obj] = objectsOf(r);
       if (!obj) throw new HttpError(404, 'not_found', `${ent.itop} ${id} not found`);

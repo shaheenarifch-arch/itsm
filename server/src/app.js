@@ -170,6 +170,19 @@ export function createApp({ config, backend, audit }) {
       }
       return reply(201, await backend.addComment(ENTITIES[key], id, msg, ctx.session.user));
     });
+    // Internal work notes: agents only, never visible to the caller.
+    route('POST', `/api/${key}/:id/worknotes`, true, async (ctx) => {
+      // Portal-only users can't write internal notes. (Roles can be empty when the service account
+      // can't read profiles; those users are treated as agents here, as the back end still checks rights.)
+      const roles = ctx.session.user.roles ?? [];
+      if (roles.length && roles.every((r) => /^portal/i.test(r))) throw new HttpError(403, 'forbidden', 'Only agents can add work notes');
+      const id = idParam(ctx.params.id);
+      const msg = ctx.body?.message;
+      if (typeof msg !== 'string' || !msg.trim() || msg.length > 10000) {
+        throw new HttpError(400, 'validation_failed', 'message must be a non-empty string (max 10000 chars)');
+      }
+      return reply(201, await backend.addComment(ENTITIES[key], id, msg, ctx.session.user, true));
+    });
   }
 
   async function getStats() {
